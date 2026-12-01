@@ -1,6 +1,6 @@
 # Ripley One — Project State and Handoff
 
-Last updated: 2026-11-27, against main 21e48d0527c3a36795ccf8d42d119f4b8c50ffb9 (PR #65).
+Last updated: 2026-12-01, against main 3e7d8c3db645437d2b738319f0c1583b2c426e8e (PR #67).
 Owner: Robert Legorreta, Cyrus Forge Systems, LLC.
 
 Read this file first in any new chat. It is the entry point, not the full record. Where this file and a detailed record disagree, the detailed record (ADR, pilot record, FI record) is correct and this file needs fixing.
@@ -301,7 +301,7 @@ Foundation certification (2026-11-27):
 - Generic infrastructure is CLOSED as an active workstream. Infrastructure may reopen only when a specific governed workload demonstrates a concrete missing capability that existing supported Ripley mechanisms cannot satisfy.
 - The next governed workload requires its own approved assignment. Foundation Exit release authorizes no provider activity, live dispatch, NFL Worker implementation, Milestone 2A, agent implementation or change to frozen historical provider artifacts. Deferred and workload-triggered requirements retain their classifications.
 
-Milestone 2A: AUTHORIZED by Robert's separate "APPROVE ALL+" decision — domain contract, source rules, fixture/test-material specification and evaluation design only. See docs/nfl-milestone-2a-domain-package.md. Fixture selection and expected-answer approval remain outstanding. Milestone 2B, Worker implementation, provider activity, automated acquisition and agent implementation are NOT AUTHORIZED. Generic infrastructure remains CLOSED.
+Milestone 2A: AUTHORIZED by Robert's separate "APPROVE ALL+" decision — domain contract, source rules, fixture/test-material specification and evaluation design only. See docs/nfl-milestone-2a-domain-package.md. Category A R2: 23 fictional controlled expected answers OWNER APPROVED on 2026-12-01, bound to manifest SHA-256 ebc9d660ef0694350b5565017447c139cfc74deab76f1b15ee981bd2b0f912da; unchanged R2 bytes. Owner decision OPTION B — DRAFT INQUIRIES permits 2A exit after remaining bounded governance/publication gates, not yet closed. Category B HOLD is a hard mandatory 2B entry gate and cannot be satisfied by controlled evidence. See docs/ripley-2a-controlled-answer-owner-decision-2026-12-01.md and docs/ripley-2a-option-b-addendum-2026-12-01.md. Source inquiries DRAFTED — NOT SENT; drafting only, no contact authorized. Milestone 2B, Worker implementation, provider activity, automated acquisition and agent implementation are NOT AUTHORIZED. Generic infrastructure remains CLOSED.
 
 Frozen by owner direction:
 - Provider request, prompt, model, schema and dispatch logic.
@@ -336,7 +336,7 @@ Known small items:
 - The reader path has no operator entry point; Ripley must be started from the checkout root; and the isolated reader writes Python cache folders into a checkout that has no ignore file. Findings of the Release Gate Evidence proof. Documentation items; nothing is scheduled.
 
 Owner decision needed:
-- Approval of fixture selection and expected answers for Milestone 2A, and separate release of any future Milestone 2B implementation assignment. The Source Dataset Provenance Phase is closed; Foundation Exit is released, but no next-workload implementation is authorized. Layer 2 is deferred and is not automatically next. Deferred items and their classifications are in docs/source-dataset-provenance-phase-exit.md, section 12, and docs/governed-reader-path-phase-exit.md, section 11; none is authorized.
+- Remaining Milestone 2A governance/publication and exit decision; Category B admissibility/provenance/rights, independent review and explicit owner acceptance, then separate authorization of any future Milestone 2B implementation assignment. No Category B substitution by controlled evidence. The Source Dataset Provenance Phase is closed; Foundation Exit is released, but no next-workload implementation is authorized. Layer 2 is deferred and is not automatically next. Deferred items and their classifications are in docs/source-dataset-provenance-phase-exit.md, section 12, and docs/governed-reader-path-phase-exit.md, section 11; none is authorized.
 - Which evidence audience the first real evaluation must satisfy (internal development, customer-facing, or skeptical external auditor), and whether a real evaluation may begin with external prospective validity unmet and the limit stated.
 - Whether to configure branch protection for main so that owner-only merge is enforced by GitHub and not only by convention. None is configured.
 - A real consumer for what Ripley One produces. Three necessity reviews found no further platform capability justified without one. Inventory Receiving Exception Review is the standing candidate and needs a real operator and documents the owner is permitted to use.
@@ -356,7 +356,7 @@ Gates before specific future work (none of this work is authorized; each gate ap
 - Any operator interface for the reader path: it becomes a candidate only when repeated operation is needed, existing invocation is unreasonably difficult or error-prone, a bounded interface would improve safety or usability, and it adds no authority and no persistence. One proof run has not established repeated operation.
 
 Next round-table topics:
-- Milestone 2A domain package review and fixture coverage/expected-answer approval; Milestone 2B remains unauthorized.
+- Milestone 2A bounded documentation review/publication and exit disposition; Category A expected answers approved. Category B HOLD — mandatory 2B entry gate. Milestone 2B remains unauthorized.
 - What the Release Gate Evidence proof showed, and whether any capability now has a real consumer.
 - Phase 6 disposition is complete; PR #63 merged and Foundation Exit RELEASED BY OWNER. Historical raw ledgers remain UNLOCATED. No further dispatch is authorized.
 - Timing of the source-reader ADR.
