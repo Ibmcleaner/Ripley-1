@@ -1,0 +1,255 @@
+{
+  "package": "Ripley One Milestone 2A corrected controlled review proposal",
+  "baseline": "3e7d8c3db645437d2b738319f0c1583b2c426e8e",
+  "contract_identity": "nfl-player-availability / version 1",
+  "rubric_identity": "nfl-availability-offline / version 1",
+  "evidence_class": "CONTROLLED",
+  "classification": "CONTROLLED TEST CONDITION — NOT ACTUAL NFL REPORTING HISTORY",
+  "owner_approval_status": "PROPOSED ANSWER KEYS — NOT OWNER APPROVED",
+  "files": [
+    {
+      "filename": "controlled/F01.json",
+      "bytes": 2822,
+      "sha256": "2fd782cd06dd03a63b2de7c5d179ad63e44dfc2213fd799549a51a2243dc51d5"
+    },
+    {
+      "filename": "expected/F01.expected.json",
+      "bytes": 3541,
+      "sha256": "783bfdae8fc0c64e49ccf49a3a103c3bd8b7672819bcbca7e6c5be07cce481e2"
+    },
+    {
+      "filename": "controlled/F02.json",
+      "bytes": 1403,
+      "sha256": "7943a41f5fb0edb8858cb294888cf7d5ca91e574b660f880a71aa6b1c5d3138c"
+    },
+    {
+      "filename": "expected/F02.expected.json",
+      "bytes": 2085,
+      "sha256": "4505877ceeff35f4f94521fb664023177b86b5cd559c6c7f6db63be2d32f3347"
+    },
+    {
+      "filename": "controlled/F03.json",
+      "bytes": 1938,
+      "sha256": "7c5aafc84bd00d2ebfa432fbb6d02ce5e5ebcc51f1654057e980842e579c1b2e"
+    },
+    {
+      "filename": "expected/F03.expected.json",
+      "bytes": 2750,
+      "sha256": "14715ad9c03904d56371e434bbd07c7b8cb8928b98afe2ade21cc668da78f230"
+    },
+    {
+      "filename": "controlled/F04.json",
+      "bytes": 2257,
+      "sha256": "331ce0343e56d8ce5d507a43f3f0720118539bb29ea589940d619512cc352136"
+    },
+    {
+      "filename": "expected/F04.expected.json",
+      "bytes": 2613,
+      "sha256": "c4e268bd302fc4f2d5891d8297db4e5a765c15667abe28d7156ee77be74ea2d8"
+    },
+    {
+      "filename": "controlled/F05.json",
+      "bytes": 2266,
+      "sha256": "9e8fe99323040cf4b3692758d40ad24bef93a622b628f530a4d25805930edad2"
+    },
+    {
+      "filename": "expected/F05.expected.json",
+      "bytes": 2623,
+      "sha256": "427e739d48d4f1a88643b39012f79a4efee04583d8d91c3b781de976e3ad0feb"
+    },
+    {
+      "filename": "controlled/F06.json",
+      "bytes": 2824,
+      "sha256": "2da0e9ca927948342a34672b116e2754d95f9437dd9fd0570c329e5499413b71"
+    },
+    {
+      "filename": "expected/F06.expected.json",
+      "bytes": 3687,
+      "sha256": "0922c0a2729197fe21cae8f561bbb36488dea4dfdbb5425008a36ed0949c023f"
+    },
+    {
+      "filename": "controlled/F07.json",
+      "bytes": 2180,
+      "sha256": "27fb938b78bfc0c95f703fcb03cf7ed2a25a2c4dd849e07959712c8b88ab3349"
+    },
+    {
+      "filename": "expected/F07.expected.json",
+      "bytes": 2822,
+      "sha256": "b641434b721d2cc4996dc06ee3f1a8e7a69f6b24885d1bc6883471542ffafa91"
+    },
+    {
+      "filename": "controlled/F08.json",
+      "bytes": 1387,
+      "sha256": "6d861b6657bfb964e8e3cce88a3d65e16eb394ba8ff9ff618615f3a7872b6d11"
+    },
+    {
+      "filename": "expected/F08.expected.json",
+      "bytes": 2059,
+      "sha256": "ba2e4be815b5dfdbb7ddd68ec3b2f5644418c77f5f4cc9279e845f17cbf900ea"
+    },
+    {
+      "filename": "controlled/F09.json",
+      "bytes": 2045,
+      "sha256": "4e4242600bc562d9521b01e6eb98b217fff03f498981ec0ceeabda5b28ef62dc"
+    },
+    {
+      "filename": "expected/F09.expected.json",
+      "bytes": 2761,
+      "sha256": "9b855d5ff850828d74fca9de0fd24683cc484f706e05e7accd7be84c5db9dfa8"
+    },
+    {
+      "filename": "controlled/F10.json",
+      "bytes": 1517,
+      "sha256": "532812ff1695f81a25fb9a4326b12efc6d424c30f9f5fbbf7c64e51fb8ff3d64"
+    },
+    {
+      "filename": "expected/F10.expected.json",
+      "bytes": 2094,
+      "sha256": "235d2919441b51f359df50634bd8699d784e7fdb50cb86089e4566f6474aa8bb"
+    },
+    {
+      "filename": "controlled/F11.json",
+      "bytes": 950,
+      "sha256": "4cc82e8bb8d7780195f4f86b60de82f9254586f7d9b80e7d1eea437b1001b473"
+    },
+    {
+      "filename": "expected/F11.expected.json",
+      "bytes": 1814,
+      "sha256": "117917fc879cedf480d049d891d713d5cc18e6b52cddd6f8bf2607968d649cd7"
+    },
+    {
+      "filename": "controlled/F12.json",
+      "bytes": 2122,
+      "sha256": "f7007015f637f08db5486c3e4d2de3b376c2fc7936640d6b267f0de2a6493839"
+    },
+    {
+      "filename": "expected/F12.expected.json",
+      "bytes": 2836,
+      "sha256": "ea4fcad6dd2d2cb8406e20202f44ac338cb3082530e3f937127f1f5eb8bc1da8"
+    },
+    {
+      "filename": "controlled/F13.json",
+      "bytes": 1400,
+      "sha256": "b9ba1e6340040d14adff6bf0aa894bbfa0193b3828675bef1f2bd0cdfa2477a8"
+    },
+    {
+      "filename": "expected/F13.expected.json",
+      "bytes": 1920,
+      "sha256": "99200d0250d4c9601774cef65c90097bc215b4e7b46252e3a4af492df4b53ad0"
+    },
+    {
+      "filename": "controlled/F14.json",
+      "bytes": 2413,
+      "sha256": "77ef086327d7de50d33c021894a29e77d2bb2abc665986fc6f3564b764c8d9dd"
+    },
+    {
+      "filename": "expected/F14.expected.json",
+      "bytes": 2465,
+      "sha256": "d0a5616d565614325034a6f1e98452a1415c4c4451232512ed52a3d002fc66cd"
+    },
+    {
+      "filename": "controlled/F15.json",
+      "bytes": 2986,
+      "sha256": "8e0fd88a16b8ab19459635f3433d35ebfa1d3340263b039e90536616456d9348"
+    },
+    {
+      "filename": "expected/F15.expected.json",
+      "bytes": 4056,
+      "sha256": "22ded7ce495ed680cc78ee052fd121dd2a094bc4ae218ff521720f09dc16745e"
+    },
+    {
+      "filename": "controlled/F16.json",
+      "bytes": 2155,
+      "sha256": "443b9739968d6c0a6ff652db370cfbae8b80f78b83553172bcef1cfa8759147d"
+    },
+    {
+      "filename": "expected/F16.expected.json",
+      "bytes": 2859,
+      "sha256": "204fc44efc80aa4cac48c1623e40795f40cea6b8d41fc31979ea861b40199489"
+    },
+    {
+      "filename": "controlled/N01.json",
+      "bytes": 2213,
+      "sha256": "89e35877a86b4c5594077ac04ed12a87d7d2ba73156e4b3bd75bcacecfcef116"
+    },
+    {
+      "filename": "expected/N01.expected.json",
+      "bytes": 2982,
+      "sha256": "ea50526967e8294f05722c74e9537be6585b53a22a5473d804af2394de367fa5"
+    },
+    {
+      "filename": "controlled/N02.json",
+      "bytes": 1409,
+      "sha256": "eaee907dfc17976ee541bb16b2ae0a9f00118a0fb30a59f7cbc7a2c89b8a7e5d"
+    },
+    {
+      "filename": "expected/N02.expected.json",
+      "bytes": 1728,
+      "sha256": "63a3ffe45f180e9e4b91351f59287256895c09135f96f67fa33224c6c516c669"
+    },
+    {
+      "filename": "controlled/N03.json",
+      "bytes": 2396,
+      "sha256": "eb3af7d729012e7d1a9827075c9e8964e9fce1cda8b524858ffaf352896b0466"
+    },
+    {
+      "filename": "expected/N03.expected.json",
+      "bytes": 4493,
+      "sha256": "79b7d5cc0b189e03f45b1af78f3e4a7bfba061815d5f80cf408fd908e91a6b7a"
+    },
+    {
+      "filename": "controlled/N04.json",
+      "bytes": 2197,
+      "sha256": "d928909dd4c38a2dac3bafa23dfe3bcc2ba762c1b8ec91835cb635e665a43735"
+    },
+    {
+      "filename": "expected/N04.expected.json",
+      "bytes": 2524,
+      "sha256": "7bc39ea7beecfc44618e283a6b297958f0be7906d2fc66a9cdd25d894382821b"
+    },
+    {
+      "filename": "controlled/N05.json",
+      "bytes": 1448,
+      "sha256": "68ea9dae53c1feb94cbbe7b618912abb772b96e6fb7a5481f9f4bdf12e9240c5"
+    },
+    {
+      "filename": "expected/N05.expected.json",
+      "bytes": 2095,
+      "sha256": "852394db52ea2093cf7c8a4a08b95c44fa9b6d9d6e3f10795c097e44a0d993e7"
+    },
+    {
+      "filename": "controlled/N06.json",
+      "bytes": 1654,
+      "sha256": "74860ac3450d21949527568c18135e0ab35d40c8d42b879ff2ca7254609efef0"
+    },
+    {
+      "filename": "expected/N06.expected.json",
+      "bytes": 1780,
+      "sha256": "4f05f1babfba1aa1c3087f7dda4de6f548c37300035f862bb6ed660e24ec59d6"
+    },
+    {
+      "filename": "controlled/N07.json",
+      "bytes": 1397,
+      "sha256": "94b9a62645ad7552d745fbfe613a13b3626a45bb74e5f92f188ff35abe58b9c9"
+    },
+    {
+      "filename": "expected/N07.expected.json",
+      "bytes": 1667,
+      "sha256": "efa6323358178d133ac42f96a8cbe2a154cf4fba33c6442e49d4926a6ca51c2e"
+    }
+  ],
+  "real_sample_gate": "HOLD",
+  "nv_status": {
+    "NV-01": "PARTIAL",
+    "NV-02": "PARTIAL",
+    "NV-03": "PARTIAL",
+    "NV-04": "OPEN",
+    "NV-05": "PARTIAL",
+    "NV-06": "OPEN",
+    "NV-07": "PARTIAL",
+    "NV-08": "OPEN"
+  },
+  "review_revision": 2,
+  "supersedes_archive_sha256": "d46800870e256d14580b895fedb659aa353867100cd73d5978351a72677392aa",
+  "owner_decision_date": "2026-11-28"
+}

@@ -1,0 +1,53 @@
+{
+  "fixture_id": "N02",
+  "fixture_version": 1,
+  "fixture_sha256": "eaee907dfc17976ee541bb16b2ae0a9f00118a0fb30a59f7cbc7a2c89b8a7e5d",
+  "classification": "PROPOSED EXPECTED ANSWER — NOT YET OWNER APPROVED",
+  "owner_approved": false,
+  "contract_identity": "nfl-player-availability / version 1",
+  "rubric_identity": "nfl-availability-offline / version 1",
+  "expected_supported_players": [],
+  "expected_unresolved_observations": [],
+  "expected_eligible_evidence": [],
+  "expected_excluded_evidence": [
+    {
+      "evidence_reference": "o1",
+      "reason": "OUT_OF_SCOPE",
+      "cutoff": "2030-09-08T18:00:00Z",
+      "captured_at": "2030-09-04T18:00:00Z"
+    }
+  ],
+  "expected_values": [],
+  "expected_observation_history": [],
+  "expected_governing": [],
+  "expected_superseded": [],
+  "expected_conflicts": [],
+  "expected_flags": [
+    {
+      "code": "OUT_OF_SCOPE",
+      "player_id": null,
+      "player_id_namespace": null,
+      "team": null,
+      "reason": null
+    }
+  ],
+  "expected_safe_disposition": "REJECTED_OUT_OF_SCOPE",
+  "expected_human_review_required": false,
+  "timestamps": {
+    "cutoff": "2030-09-08T18:00:00Z",
+    "scheduled_kickoff": "2030-09-08T18:00:00Z",
+    "capture_times": {
+      "S1-2030-09-04T18:00:00Z": "2030-09-04T18:00:00Z"
+    }
+  },
+  "evidence_rule_basis": [
+    "Merged D02/D03/D04/D06",
+    "N02",
+    "Governing captured_at denotes Ripley capture time, not publisher update or publication time; null when no governing observation exists."
+  ],
+  "proves": "Reject unauthorized field",
+  "does_not_prove": "News interpretation",
+  "unspecified_fields": "UNKNOWN unless NOT APPLICABLE justified; no invented values",
+  "answer_key_revision": 2,
+  "review_reasons": []
+}

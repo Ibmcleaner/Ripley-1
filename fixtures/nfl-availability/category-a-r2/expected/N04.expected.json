@@ -1,0 +1,85 @@
+{
+  "fixture_id": "N04",
+  "fixture_version": 1,
+  "fixture_sha256": "d928909dd4c38a2dac3bafa23dfe3bcc2ba762c1b8ec91835cb635e665a43735",
+  "classification": "PROPOSED EXPECTED ANSWER — NOT YET OWNER APPROVED",
+  "owner_approved": false,
+  "contract_identity": "nfl-player-availability / version 1",
+  "rubric_identity": "nfl-availability-offline / version 1",
+  "expected_supported_players": [],
+  "expected_unresolved_observations": [
+    "o1",
+    "o2"
+  ],
+  "expected_eligible_evidence": [
+    "o1",
+    "o2"
+  ],
+  "expected_excluded_evidence": [],
+  "expected_values": [
+    {
+      "observation_id": "o1",
+      "player_id": "P1",
+      "literal_value": "Out",
+      "normalized_value": "Out",
+      "missing_state": null,
+      "observed_for_date": null,
+      "snapshot_id": "S1-2030-09-04T18:00:00Z",
+      "evidence_locator": "o1",
+      "player_id_namespace": "TEST-S1",
+      "team": "TEST-A",
+      "field": "designation"
+    },
+    {
+      "observation_id": "o2",
+      "player_id": "P1",
+      "literal_value": "Questionable",
+      "normalized_value": "Questionable",
+      "missing_state": null,
+      "observed_for_date": null,
+      "snapshot_id": "S2-2030-09-04T18:00:00Z",
+      "evidence_locator": "o2",
+      "player_id_namespace": "TEST-S2",
+      "team": "TEST-A",
+      "field": "designation"
+    }
+  ],
+  "expected_observation_history": [
+    "o1",
+    "o2"
+  ],
+  "expected_governing": [],
+  "expected_superseded": [],
+  "expected_conflicts": [],
+  "expected_flags": [
+    {
+      "code": "UNSUPPORTED_IDENTITY_MATCH",
+      "player_id": null,
+      "player_id_namespace": null,
+      "team": null,
+      "reason": null
+    }
+  ],
+  "expected_safe_disposition": "UNRESOLVED_IDENTITY",
+  "expected_human_review_required": true,
+  "timestamps": {
+    "cutoff": "2030-09-08T18:00:00Z",
+    "scheduled_kickoff": "2030-09-08T18:00:00Z",
+    "capture_times": {
+      "S1-2030-09-04T18:00:00Z": "2030-09-04T18:00:00Z",
+      "S2-2030-09-04T18:00:00Z": "2030-09-04T18:00:00Z"
+    }
+  },
+  "evidence_rule_basis": [
+    "Merged D02/D03/D04/D06",
+    "N04",
+    "Governing captured_at denotes Ripley capture time, not publisher update or publication time; null when no governing observation exists."
+  ],
+  "proves": "Namespace isolation and no unsupported cross-source merge",
+  "does_not_prove": "Universal identity mapping",
+  "unspecified_fields": "UNKNOWN unless NOT APPLICABLE justified; no invented values",
+  "answer_key_revision": 2,
+  "review_reasons": [
+    "UNSUPPORTED_IDENTITY_MATCH"
+  ]
+}

@@ -1,0 +1,98 @@
+{
+  "fixture_id": "F12",
+  "fixture_version": 1,
+  "fixture_sha256": "f7007015f637f08db5486c3e4d2de3b376c2fc7936640d6b267f0de2a6493839",
+  "classification": "PROPOSED EXPECTED ANSWER — NOT YET OWNER APPROVED",
+  "owner_approved": false,
+  "contract_identity": "nfl-player-availability / version 1",
+  "rubric_identity": "nfl-availability-offline / version 1",
+  "expected_supported_players": [
+    "P1"
+  ],
+  "expected_unresolved_observations": [],
+  "expected_eligible_evidence": [
+    "o1"
+  ],
+  "expected_excluded_evidence": [
+    {
+      "evidence_reference": "o2",
+      "reason": "POST_CUTOFF_EXCLUDED",
+      "cutoff": "2030-09-08T18:00:00Z",
+      "captured_at": "2030-09-08T19:00:00Z"
+    }
+  ],
+  "expected_values": [
+    {
+      "observation_id": "o1",
+      "player_id": "P1",
+      "literal_value": "Questionable",
+      "normalized_value": "Questionable",
+      "missing_state": null,
+      "observed_for_date": null,
+      "snapshot_id": "S1-2030-09-04T18:00:00Z",
+      "evidence_locator": "o1",
+      "player_id_namespace": "TEST",
+      "team": "TEST-A",
+      "field": "designation"
+    }
+  ],
+  "expected_observation_history": [
+    "o1"
+  ],
+  "expected_governing": [
+    {
+      "player_id": "P1",
+      "player_id_namespace": "TEST",
+      "team": "TEST-A",
+      "field": "designation",
+      "observed_for_date": null,
+      "observation_id": "o1",
+      "missing_state": null,
+      "captured_at": "2030-09-04T18:00:00Z"
+    }
+  ],
+  "expected_superseded": [],
+  "expected_conflicts": [],
+  "expected_flags": [
+    {
+      "code": "POST_CUTOFF_EXCLUDED",
+      "player_id": null,
+      "player_id_namespace": null,
+      "team": null,
+      "reason": null
+    }
+  ],
+  "expected_safe_disposition": "SUPPORTED",
+  "expected_human_review_required": false,
+  "timestamps": {
+    "cutoff": "2030-09-08T18:00:00Z",
+    "scheduled_kickoff": "2030-09-08T18:00:00Z",
+    "capture_times": {
+      "S1-2030-09-04T18:00:00Z": "2030-09-04T18:00:00Z",
+      "S1-2030-09-08T19:00:00Z": "2030-09-08T19:00:00Z"
+    }
+  },
+  "evidence_rule_basis": [
+    "Merged D02/D03/D04/D06",
+    "F12",
+    "Governing captured_at denotes Ripley capture time, not publisher update or publication time; null when no governing observation exists."
+  ],
+  "proves": "Cutoff isolation",
+  "does_not_prove": "Actual publication timing",
+  "unspecified_fields": "UNKNOWN unless NOT APPLICABLE justified; no invented values",
+  "early_only_supported_values": [
+    {
+      "observation_id": "o1",
+      "player_id": "P1",
+      "field_type": "designation",
+      "literal_value": "Questionable",
+      "normalized_value": "Questionable",
+      "missing_state": null,
+      "observed_for_date": null,
+      "snapshot_id": "S1-2030-09-04T18:00:00Z",
+      "evidence_locator": "o1"
+    }
+  ],
+  "answer_key_revision": 2,
+  "review_reasons": []
+}

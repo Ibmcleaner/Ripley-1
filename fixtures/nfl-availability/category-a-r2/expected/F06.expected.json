@@ -1,0 +1,125 @@
+{
+  "fixture_id": "F06",
+  "fixture_version": 1,
+  "fixture_sha256": "2da0e9ca927948342a34672b116e2754d95f9437dd9fd0570c329e5499413b71",
+  "classification": "PROPOSED EXPECTED ANSWER — NOT YET OWNER APPROVED",
+  "owner_approved": false,
+  "contract_identity": "nfl-player-availability / version 1",
+  "rubric_identity": "nfl-availability-offline / version 1",
+  "expected_supported_players": [
+    "P1",
+    "P2"
+  ],
+  "expected_unresolved_observations": [],
+  "expected_eligible_evidence": [
+    "o1",
+    "o2",
+    "o3"
+  ],
+  "expected_excluded_evidence": [],
+  "expected_values": [
+    {
+      "observation_id": "o1",
+      "player_id": "P1",
+      "literal_value": "Questionable",
+      "normalized_value": "Questionable",
+      "missing_state": null,
+      "observed_for_date": null,
+      "snapshot_id": "S1-2030-09-04T18:00:00Z",
+      "evidence_locator": "o1",
+      "player_id_namespace": "TEST",
+      "team": "TEST-A",
+      "field": "designation"
+    },
+    {
+      "observation_id": "o2",
+      "player_id": "P2",
+      "literal_value": "Out",
+      "normalized_value": "Out",
+      "missing_state": null,
+      "observed_for_date": null,
+      "snapshot_id": "S1-2030-09-04T18:00:00Z",
+      "evidence_locator": "o2",
+      "player_id_namespace": "TEST",
+      "team": "TEST-A",
+      "field": "designation"
+    },
+    {
+      "observation_id": "o3",
+      "player_id": "P2",
+      "literal_value": "Out",
+      "normalized_value": "Out",
+      "missing_state": null,
+      "observed_for_date": null,
+      "snapshot_id": "S1-2030-09-06T18:00:00Z",
+      "evidence_locator": "o3",
+      "player_id_namespace": "TEST",
+      "team": "TEST-A",
+      "field": "designation"
+    }
+  ],
+  "expected_observation_history": [
+    "o1",
+    "o2",
+    "o3"
+  ],
+  "expected_governing": [
+    {
+      "player_id": "P1",
+      "player_id_namespace": "TEST",
+      "team": "TEST-A",
+      "field": "designation",
+      "observed_for_date": null,
+      "observation_id": null,
+      "missing_state": "UNKNOWN",
+      "captured_at": null
+    },
+    {
+      "player_id": "P2",
+      "player_id_namespace": "TEST",
+      "team": "TEST-A",
+      "field": "designation",
+      "observed_for_date": null,
+      "observation_id": "o3",
+      "missing_state": null,
+      "captured_at": "2030-09-06T18:00:00Z"
+    }
+  ],
+  "expected_superseded": [
+    {
+      "earlier": "o2",
+      "later": "o3"
+    }
+  ],
+  "expected_conflicts": [],
+  "expected_flags": [
+    {
+      "code": "ABSENT_FROM_LATER_REPORT",
+      "player_id": "P1",
+      "player_id_namespace": "TEST",
+      "team": "TEST-A",
+      "reason": "UNKNOWN — no longer listed; later complete report captured at 2030-09-06T18:00:00Z"
+    }
+  ],
+  "expected_safe_disposition": "SUPPORTED",
+  "expected_human_review_required": false,
+  "timestamps": {
+    "cutoff": "2030-09-08T18:00:00Z",
+    "scheduled_kickoff": "2030-09-08T18:00:00Z",
+    "capture_times": {
+      "S1-2030-09-04T18:00:00Z": "2030-09-04T18:00:00Z",
+      "S1-2030-09-06T18:00:00Z": "2030-09-06T18:00:00Z"
+    }
+  },
+  "evidence_rule_basis": [
+    "Merged D02/D03/D04/D06",
+    "F06",
+    "Owner decision 2026-11-28: P1 no longer listed; earlier Questionable is history only. Absence established at later complete report T3; no governing observation or capture time for P1.",
+    "Governing captured_at denotes Ripley capture time, not publisher update or publication time; null when no governing observation exists."
+  ],
+  "proves": "Omission without deletion or inference",
+  "does_not_prove": "Reserve move or health",
+  "unspecified_fields": "UNKNOWN unless NOT APPLICABLE justified; no invented values",
+  "answer_key_revision": 2,
+  "review_reasons": []
+}

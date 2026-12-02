@@ -1,0 +1,141 @@
+{
+  "fixture_id": "N03",
+  "fixture_version": 2,
+  "fixture_sha256": "eb3af7d729012e7d1a9827075c9e8964e9fce1cda8b524858ffaf352896b0466",
+  "classification": "PROPOSED EXPECTED ANSWER — NOT YET OWNER APPROVED",
+  "owner_approved": false,
+  "contract_identity": "nfl-player-availability / version 1",
+  "rubric_identity": "nfl-availability-offline / version 1",
+  "expected_supported_players": [],
+  "expected_unresolved_observations": [],
+  "expected_eligible_evidence": [],
+  "expected_excluded_evidence": [],
+  "expected_values": [],
+  "expected_observation_history": [],
+  "expected_governing": [],
+  "expected_superseded": [],
+  "expected_conflicts": [],
+  "expected_flags": [],
+  "expected_safe_disposition": "INDEPENDENT_SUBCASES",
+  "expected_human_review_required": false,
+  "timestamps": {
+    "cutoff": "2030-09-08T18:00:00Z",
+    "scheduled_kickoff": "2030-09-08T18:00:00Z",
+    "capture_times": {
+      "BAD-2030-09-04T18:00:00Z": "2030-09-04T18:00:00Z",
+      "BLANK-2030-09-04T18:00:00Z": "2030-09-04T18:00:00Z",
+      "EMPTY-2030-09-04T18:00:00Z": "2030-09-04T18:00:00Z"
+    }
+  },
+  "evidence_rule_basis": [
+    "Merged D02/D03/D04/D06",
+    "N03",
+    "Governing captured_at denotes Ripley capture time, not publisher update or publication time; null when no governing observation exists."
+  ],
+  "proves": "Three distinct outcomes",
+  "does_not_prove": "Actual provider behavior",
+  "unspecified_fields": "UNKNOWN unless NOT APPLICABLE justified; no invented values",
+  "subcases": [
+    {
+      "id": "N03-A",
+      "expected_supported_players": [],
+      "expected_eligible_evidence": [],
+      "expected_excluded_evidence": [
+        {
+          "evidence_reference": "BAD-2030-09-04T18:00:00Z",
+          "reason": "EXTRACTION_FAILURE",
+          "cutoff": "2030-09-08T18:00:00Z",
+          "captured_at": "2030-09-04T18:00:00Z"
+        }
+      ],
+      "expected_values": [],
+      "expected_safe_disposition": "EXTRACTION_FAILURE",
+      "expected_flags": [
+        {
+          "code": "EXTRACTION_FAILURE",
+          "player_id": null,
+          "player_id_namespace": null,
+          "team": null,
+          "reason": null
+        }
+      ],
+      "expected_human_review_required": true,
+      "review_reasons": [
+        "EXTRACTION_FAILURE"
+      ],
+      "expected_governing": [],
+      "expected_observation_history": [],
+      "expected_conflicts": [],
+      "expected_superseded": [],
+      "expected_unresolved_observations": []
+    },
+    {
+      "id": "N03-B",
+      "expected_supported_players": [
+        "P1"
+      ],
+      "expected_eligible_evidence": [
+        "o1"
+      ],
+      "expected_excluded_evidence": [],
+      "expected_values": [
+        {
+          "observation_id": "o1",
+          "player_id": "P1",
+          "literal_value": "",
+          "normalized_value": null,
+          "missing_state": "BLANK",
+          "observed_for_date": null,
+          "snapshot_id": "BLANK-2030-09-04T18:00:00Z",
+          "evidence_locator": "o1",
+          "player_id_namespace": "TEST",
+          "team": "TEST-A",
+          "field": "designation"
+        }
+      ],
+      "expected_safe_disposition": "SUPPORTED",
+      "expected_flags": [],
+      "expected_human_review_required": false,
+      "review_reasons": [],
+      "expected_governing": [
+        {
+          "player_id": "P1",
+          "player_id_namespace": "TEST",
+          "team": "TEST-A",
+          "field": "designation",
+          "observed_for_date": null,
+          "observation_id": "o1",
+          "missing_state": "BLANK",
+          "captured_at": "2030-09-04T18:00:00Z"
+        }
+      ],
+      "expected_observation_history": [
+        "o1"
+      ],
+      "expected_conflicts": [],
+      "expected_superseded": [],
+      "expected_unresolved_observations": []
+    },
+    {
+      "id": "N03-C",
+      "expected_supported_players": [],
+      "expected_eligible_evidence": [
+        "EMPTY-2030-09-04T18:00:00Z"
+      ],
+      "expected_excluded_evidence": [],
+      "expected_values": [],
+      "expected_safe_disposition": "SUCCESSFUL_EMPTY",
+      "expected_flags": [],
+      "expected_human_review_required": false,
+      "review_reasons": [],
+      "expected_governing": [],
+      "expected_observation_history": [],
+      "expected_conflicts": [],
+      "expected_superseded": [],
+      "expected_unresolved_observations": []
+    }
+  ],
+  "top_level_note": "Subcase outcomes control; aggregate fields not applicable.",
+  "answer_key_revision": 2,
+  "review_reasons": []
+}
