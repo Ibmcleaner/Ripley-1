@@ -26,7 +26,29 @@ Milestone 2B remains NOT AUTHORIZED. Future release must define exact repository
 Classification: NON-PRODUCTION RESEARCH / ENGINEERING EVIDENCE
 Purpose: MAPPING / FORMAT REALISM ONLY
 
-Owner/Chair reported recovery verification: Run 1 PASS; Run 2 PASS; temporary parent DELETED; parent path ABSENT.
+Claude's independent review of non-reconstructive evidence: PASS (extractor summary, verifier Run 1, verifier Run 2 and recovery account). B-R&D PASS — bounded research evidence, MAPPING / FORMAT REALISM ONLY.
+
+Tools used (neither tool is committed to the repository):
+
+| Tool | Bytes | SHA-256 |
+|---|---:|---|
+| extract_nflverse_research_sample_v2.py | 18,415 | 095d11397e70734437c1aee5ac707b1fcf286d7b2ce3d668f21c178f2bce1df7 |
+| verify_nflverse_research_sample_v2.py | 17,064 | e550b37b0cc0b804165333858a1ded06df670e4573e372c5faac242df77562ce |
+
+Parent retrievals: 2 — accepted. Retrieval 1 was the authorized B-R&D acquisition and produced the bounded subset and immutable initial manifest. The temporary parent was deleted before independent verifier Run 1 actually occurred. Apparent PASS lines manually entered afterward were shell-echoed text and were rejected as evidence. Read-only recovery inspection established that Run 1 and Run 2 logs were missing.
+
+Under the separate owner decision APPROVE ONE RECOVERY RETRIEVAL FOR VERIFICATION ONLY, retrieval 2 obtained the same named parent solely to verify the already-created subset. The extractor was NOT rerun; the subset and manifest were NOT regenerated.
+
+| Parent retrieval | Filename | Bytes | SHA-256 |
+|---|---|---:|---|
+| 1 | injuries_2025.csv | 696,006 | 873ca1606dd575bd01152508a243ef6b3a0f8f97b90b707217e62ee8c7ceb735 |
+| 2 | injuries_2025.csv | 696,006 | 873ca1606dd575bd01152508a243ef6b3a0f8f97b90b707217e62ee8c7ceb735 |
+
+Parent identities MATCH. Verifier Run 1 passed against retrieval 2. Only after Run 1 PASS was the recovery parent deleted. Verifier Run 2 confirmed parent path ABSENT and unchanged subset identity. No recurring acquisition was performed or authorized.
+
+Retained sample: 2 records / 2 distinct non-missing gsis_id players. Eligible filter population: 4 rows / 4 distinct non-missing gsis_id players. Observed bounded shapes: 2 distinct non-missing practice_status values; missing report_status shape PRESENT; non-missing secondary-injury shape ABSENT. Secondary-injury columns existed in the parent and sample structure, but the bounded eligible/retained evidence contained no non-missing secondary-injury value. Secondary-injury mapping is NOT exercised by this real sample; it remains governed by controlled-domain evidence.
+
+The verified parent header contained 16 columns, including season_type, first_name and last_name. Raw missing representation observed in bounded eligible/sample data: empty cells; literal NA count zero. No source values are disclosed.
 
 | Approved non-reconstructive identity | Bytes | SHA-256 |
 |---|---:|---|
@@ -39,7 +61,7 @@ Mapping of a bounded real nflverse sample was verified locally by owner-executed
 
 Actual source content examined: Claude NO; ChatGPT NO; Copilot NO. These are reported owner-executed evidence identities, not independent inspection of private bytes by this author.
 
-Limitations: no official-report accuracy, source completeness, update latency, original publication time, historical revision retention, per-day practice history, pre-kickoff knowledge, prospective prediction validity, representativeness of five records, current-season schema equivalence, production-source approval or commercial-source clearance established. date_modified NOT PRESENT IN BOUNDED SAMPLE. Do not fabricate an equivalent or modify the domain contract. Retrospective mapping evidence is not ordinary cutoff-eligible evidence absent independently supported pre-cutoff availability.
+Limitations: no official-report accuracy, source completeness, update latency, original publication time, historical revision retention, per-day practice history, pre-kickoff knowledge, prospective prediction validity, representativeness of two records (maximum sampling bound five), current-season schema equivalence, production-source approval or commercial-source clearance established. The date_modified column was absent from the header of the parent CSV used for this bounded sample. This is a finding about that file only; no equivalent was fabricated and it is not evidence about other seasons or releases. date_modified semantics remain UNKNOWN generally; the provider-neutral domain contract is unchanged. Retrospective mapping evidence is not ordinary cutoff-eligible evidence absent independently supported pre-cutoff availability.
 
 Private boundary: never commit the subset CSV, private manifest contents, real player rows, names, GSIS IDs, injury descriptions, reconstructive excerpts or private local evidence files to GitHub. Only approved non-reconstructive identities/results above may be published.
 
