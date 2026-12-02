@@ -1,6 +1,6 @@
 # Ripley One — Project State and Handoff
 
-Last updated: 2026-12-01, against main 3e7d8c3db645437d2b738319f0c1583b2c426e8e (PR #67).
+Last updated: 2026-12-01, against main 037d56b1b2b7c9f83c6d4198e9d66ceba3056736 (PR #68).
 Owner: Robert Legorreta, Cyrus Forge Systems, LLC.
 
 Read this file first in any new chat. It is the entry point, not the full record. Where this file and a detailed record disagree, the detailed record (ADR, pilot record, FI record) is correct and this file needs fixing.
@@ -301,7 +301,7 @@ Foundation certification (2026-11-27):
 - Generic infrastructure is CLOSED as an active workstream. Infrastructure may reopen only when a specific governed workload demonstrates a concrete missing capability that existing supported Ripley mechanisms cannot satisfy.
 - The next governed workload requires its own approved assignment. Foundation Exit release authorizes no provider activity, live dispatch, NFL Worker implementation, Milestone 2A, agent implementation or change to frozen historical provider artifacts. Deferred and workload-triggered requirements retain their classifications.
 
-Milestone 2A: ACCEPTED AND CLOSED by owner; repository reconciliation pending merge. Category A R2: 23 controlled expected answers OWNER APPROVED, manifest SHA-256 ebc9d660ef0694350b5565017447c139cfc74deab76f1b15ee981bd2b0f912da; unchanged R2 bytes. OPTION B and APPROVE CATEGORY B TWO-GATE MODEL control: B-R&D PASS for bounded private mapping/format evidence only; B-PRODUCTION NOT CLEARED and a hard gate before production reliance. See docs/nfl-milestone-2a-domain-package.md and docs/ripley-2a-option-b-addendum-2026-12-01.md. Original APPROVE ALL+ date UNRESOLVED — NOT GUESSED. SportsDataIO owner inquiry and follow-up submitted, follow-up pending; Sportradar owner inquiry submitted, response pending; nflverse NOT CONTACTED. Milestone 2B, Worker implementation, live acquisition, database and agent implementation NOT AUTHORIZED. Generic infrastructure remains CLOSED.
+Milestone 2A: ACCEPTED AND CLOSED by owner; repository reconciliation merged through PR #68. Category A R2: 23 controlled expected answers OWNER APPROVED, manifest SHA-256 ebc9d660ef0694350b5565017447c139cfc74deab76f1b15ee981bd2b0f912da; unchanged R2 bytes. OPTION B and APPROVE CATEGORY B TWO-GATE MODEL control: B-R&D PASS for bounded private mapping/format evidence only; B-PRODUCTION NOT CLEARED and a hard gate before production reliance. See docs/nfl-milestone-2a-domain-package.md and docs/ripley-2a-option-b-addendum-2026-12-01.md. Original APPROVE ALL+ date UNRESOLVED — NOT GUESSED. SportsDataIO owner inquiry and follow-up submitted, follow-up pending; Sportradar owner inquiry submitted, response pending; nflverse NOT CONTACTED. Milestone 2B, Worker implementation, live acquisition, database and agent implementation NOT AUTHORIZED. Generic infrastructure remains CLOSED.
 
 Frozen by owner direction:
 - Provider request, prompt, model, schema and dispatch logic.
@@ -336,7 +336,7 @@ Known small items:
 - The reader path has no operator entry point; Ripley must be started from the checkout root; and the isolated reader writes Python cache folders into a checkout that has no ignore file. Findings of the Release Gate Evidence proof. Documentation items; nothing is scheduled.
 
 Owner decision needed:
-- Complete repository reconciliation of owner-accepted 2A closure; B-R&D PASS for bounded research only, B-PRODUCTION NOT CLEARED. Separate owner release required for any future Milestone 2B assignment; controlled evidence cannot substitute for real mapping evidence. The Source Dataset Provenance Phase is closed; Foundation Exit is released, but no next-workload implementation is authorized. Layer 2 is deferred and is not automatically next. Deferred items and their classifications are in docs/source-dataset-provenance-phase-exit.md, section 12, and docs/governed-reader-path-phase-exit.md, section 11; none is authorized.
+- Any future Milestone 2B implementation requires a separate owner release. Milestone 2A closure and PR #68 merge do not authorize implementation. B-R&D PASS for bounded research only, B-PRODUCTION NOT CLEARED; controlled evidence cannot substitute for real mapping evidence. The Source Dataset Provenance Phase is closed; Foundation Exit is released, but no next-workload implementation is authorized. Layer 2 is deferred and is not automatically next. Deferred items and their classifications are in docs/source-dataset-provenance-phase-exit.md, section 12, and docs/governed-reader-path-phase-exit.md, section 11; none is authorized.
 - Which evidence audience the first real evaluation must satisfy (internal development, customer-facing, or skeptical external auditor), and whether a real evaluation may begin with external prospective validity unmet and the limit stated.
 - Whether to configure branch protection for main so that owner-only merge is enforced by GitHub and not only by convention. None is configured.
 - A real consumer for what Ripley One produces. Three necessity reviews found no further platform capability justified without one. Inventory Receiving Exception Review is the standing candidate and needs a real operator and documents the owner is permitted to use.
@@ -356,7 +356,7 @@ Gates before specific future work (none of this work is authorized; each gate ap
 - Any operator interface for the reader path: it becomes a candidate only when repeated operation is needed, existing invocation is unreasonably difficult or error-prone, a bounded interface would improve safety or usability, and it adds no authority and no persistence. One proof run has not established repeated operation.
 
 Next round-table topics:
-- Milestone 2A ACCEPTED AND CLOSED by owner; exact-head documentation review/publication pending. Category A expected answers approved; B-R&D PASS for bounded mapping evidence; B-PRODUCTION NOT CLEARED. Milestone 2B remains unauthorized.
+- Milestone 2A ACCEPTED AND CLOSED by owner; repository reconciliation complete through PR #68. Category A expected answers approved; B-R&D PASS for bounded mapping evidence; B-PRODUCTION NOT CLEARED. Milestone 2B remains unauthorized.
 - What the Release Gate Evidence proof showed, and whether any capability now has a real consumer.
 - Phase 6 disposition is complete; PR #63 merged and Foundation Exit RELEASED BY OWNER. Historical raw ledgers remain UNLOCATED. No further dispatch is authorized.
 - Timing of the source-reader ADR.
@@ -414,6 +414,7 @@ Next round-table topics:
 | 2026-11-27 | Re-dated authorization merged (PR #60); Dispatch #3 completed once, validation passed, pending_owner_approval at execution; authorization consumed | docs/pilot/6d-dispatch-03.md |
 | 2026-11-27 | Governed task approved; Stage 6D owner accepted; ADR-010 revision 12 merged (PR #62); 15 documentary owner judgments explicitly accepted; Stage 6E accepted and Phase 6 closed by owner; final repository acceptance awaits reviewed merge; Foundation Exit HELD | docs/pilot/6e-pilot-report.md; docs/phase-6-provider-worker-phase-exit.md |
 | 2026-11-27 | PR #63 merged; Phase 6 repository acceptance complete; Foundation Exit released by owner; 3/3 Foundation certification complete; generic infrastructure closed as an active workstream | PR #63; owner release recorded in section 6 |
+| 2026-12-01 | PR #68 merged; Milestone 2A repository reconciliation complete; Milestone 2A ACCEPTED AND CLOSED; Category A approved; bounded B-R&D PASS; B-PRODUCTION NOT CLEARED; Milestone 2B NOT AUTHORIZED. | PR #68; main 037d56b1b2b7c9f83c6d4198e9d66ceba3056736 |
 
 ## 8. Future add-ons (ideas only)
 
