@@ -11,24 +11,46 @@ The independently reviewed 5,584-byte [controlled-answer owner-decision record](
 
 Category A is OWNER APPROVED at expected-answer level: Robert accepted 23 fictional controlled expected answers bound to R2 manifest SHA-256 `ebc9d660ef0694350b5565017447c139cfc74deab76f1b15ee981bd2b0f912da`. The R2 archive and its 23 answer keys remain unchanged. No Worker execution or evaluation pass is claimed.
 
-Milestone 2A domain-definition work may reach exit on independently reviewed and owner-approved controlled evidence after completion of the remaining bounded governance/publication requirements. This record does not itself close 2A. Category B is NOT waived. It becomes a HARD MANDATORY PRECONDITION of Milestone 2B. Controlled fixtures may NEVER substitute for Category B real-source evidence.
+## Reconciled owner decisions and exit
 
-Before ANY 2B source-adapter implementation, all of the following must occur:
+The earlier Option B single Category B gate is superseded by APPROVE CATEGORY B TWO-GATE MODEL. Owner decisions: APPROVE 23 CONTROLLED EXPECTED ANSWERS; OPTION B; APPROVE CATEGORY B TWO-GATE MODEL; APPROVE BOUNDED NFLVERSE R&D ACQUISITION AND REVIEW PLAN; APPROVE ONE RECOVERY RETRIEVAL FOR VERIFICATION ONLY (completed successfully); MILESTONE 2A — ACCEPTED AND CLOSED.
 
-1. A real-source format/sample is legally or contractually admissible for the intended evaluation.
-2. Its provenance and applicable rights are documented.
-3. The real-source sample/evidence is independently reviewed.
-4. Robert explicitly approves the Category B evidence.
-5. Robert separately authorizes Milestone 2B.
+2A completed source-neutral correctness and evidence boundaries for the first NFL Player Availability Worker: domain contract, 23 approved controlled answers, STRICT PASS, cutoff/kickoff protection, dropped-player and same-source later-reading behavior, conflict and missing-data rules, provenance/evidence semantics, Category A acceptance, two-gate model and bounded B-R&D mapping evidence. No successful Worker execution, 2B authorization, production nflverse clearance, commercial deployment, production provider selection or live ingestion is implied. Original APPROVE ALL+ date UNRESOLVED — NOT GUESSED.
 
-No real-source clearance is claimed. Category B remains HOLD; nflverse remains an INTERIM RESEARCH CANDIDATE, not a cleared production source. Milestone 2B remains NOT AUTHORIZED. STRICT PASS, game-specific cutoff no later than scheduled kickoff, and the inactive-list exclusion remain controlling. The exact original APPROVE ALL+ date remains UNRESOLVED — NOT GUESSED.
+B-R&D: bounded private/offline research clearance; PASS for the accepted research sample only. Controlled fixtures cannot substitute for real mapping evidence. B-PRODUCTION: NOT CLEARED; separate hard gate before live production acquisition, production pilots, customer-facing provider-data use, commercial deployment, long-term production dependency or production claims based on the provider. Passing B-R&D never implies B-PRODUCTION clearance.
+
+Milestone 2B remains NOT AUTHORIZED. Future release must define exact repository baseline, bounded implementation scope, permitted files, source/evidence boundary, tests, STRICT PASS, independent review and owner acceptance/merge gate. Game-specific cutoff no later than kickoff and inactive-list exclusion remain controlling. No new acquisition authorized.
+
+## B-R&D completion evidence
+
+Classification: NON-PRODUCTION RESEARCH / ENGINEERING EVIDENCE
+Purpose: MAPPING / FORMAT REALISM ONLY
+
+Owner/Chair reported recovery verification: Run 1 PASS; Run 2 PASS; temporary parent DELETED; parent path ABSENT.
+
+| Approved non-reconstructive identity | Bytes | SHA-256 |
+|---|---:|---|
+| Retained private subset | 425 | 672d3cf42547e8200b178c0ae19d7d30fd100fb5c86d1cf958c4a8bd5ebbab67 |
+| Immutable private initial manifest | 3,985 | ce801b5027cac786b22b4d4bf8dd4032b245999b903564e512c9878761596718 |
+| Run 1 log | — | df6c05d65e7c6f300ed51c5db65918ce07e01160a397385dc111e24f12609a85 |
+| Run 2 log | — | f43eac445f7af9c2848dfd155c1975229b3d229b7c3689cf9d593abfd81e0b25 |
+
+Mapping of a bounded real nflverse sample was verified locally by owner-executed checks authored by an independent reviewer. Actual source content was not examined by Claude, ChatGPT, or Copilot. Research evidence only.
+
+Actual source content examined: Claude NO; ChatGPT NO; Copilot NO. These are reported owner-executed evidence identities, not independent inspection of private bytes by this author.
+
+Limitations: no official-report accuracy, source completeness, update latency, original publication time, historical revision retention, per-day practice history, pre-kickoff knowledge, prospective prediction validity, representativeness of five records, current-season schema equivalence, production-source approval or commercial-source clearance established. date_modified NOT PRESENT IN BOUNDED SAMPLE. Do not fabricate an equivalent or modify the domain contract. Retrospective mapping evidence is not ordinary cutoff-eligible evidence absent independently supported pre-cutoff availability.
+
+Private boundary: never commit the subset CSV, private manifest contents, real player rows, names, GSIS IDs, injury descriptions, reconstructive excerpts or private local evidence files to GitHub. Only approved non-reconstructive identities/results above may be published.
+
+Provider-specific boundary: nflverse CSV reader/mapping, columns, GSIS namespace binding, raw missing representations, timestamp extraction, source row locators, registration and real-source mapping evidence. Provider-neutral: domain observation contract, cutoff/eligibility, missing-state semantics, observation history, supersession, conflict handling, human-review rules, provenance requirements, controlled evaluation and STRICT PASS. A future provider's format alone does not change the domain contract.
 
 ## Source rights and existing Cyrus workload
 
-Current public [nflverse organization material](https://github.com/nflverse) states that the majority of release datasets are broadly CC BY 4.0, identifies exceptions separately, permits commercial use from nflverse's perspective subject to applicable license and attribution obligations, and disclaims warranty/legal responsibility. This strengthens the published licensing evidence. It does not identify the private upstream injury API/operator, establish the complete upstream permission chain, or establish clearance for every intended Ripley commercial use. NV-01, NV-02, NV-03 and NV-07 remain PARTIAL; NV-04 OPEN, NV-05 PARTIAL, NV-06 OPEN and NV-08 OPEN carry forward unchanged. No Category B clearance follows from the licensing statement alone.
+Current public [nflverse organization material](https://github.com/nflverse) states that the majority of release datasets are broadly CC BY 4.0, identifies exceptions separately, permits commercial use from nflverse's perspective subject to applicable license and attribution obligations, and disclaims warranty/legal responsibility. This strengthens the published licensing evidence. It does not identify the private upstream injury API/operator, establish the complete upstream permission chain, or establish clearance for every intended Ripley commercial use. NV-01, NV-02, NV-03 and NV-07 remain PARTIAL; NV-04 OPEN, NV-05 PARTIAL, NV-06 OPEN and NV-08 OPEN carry forward unchanged. No B-PRODUCTION clearance follows from the licensing statement alone.
 
-KNOWN OPEN SOURCE-RIGHTS / PROVENANCE QUESTION: the same unresolved upstream-rights question applies to the existing Cyrus touchdown/passing-yards workload's nflverse injury source (repository `Ibmcleaner/cyrus-nfl-analytics`, historical commit `715d5c66c038857419efcbc5c847fd311f0c7621`, `weekly_props.py`, blob `36ce8d033d538a1726c67030c78c9ab07cc773ba`). This is a recorded source question, not a Ripley blocker independent of the existing Category B gate, not a finding of unlawful use, and not authorization to audit or modify the historical workload.
+KNOWN OPEN SOURCE-RIGHTS / PROVENANCE QUESTION: the same unresolved upstream-rights question applies to the existing Cyrus touchdown/passing-yards workload's nflverse injury source (repository `Ibmcleaner/cyrus-nfl-analytics`, historical commit `715d5c66c038857419efcbc5c847fd311f0c7621`, `weekly_props.py`, blob `36ce8d033d538a1726c67030c78c9ab07cc773ba`). This is a recorded source question, not a Ripley blocker independent of the existing source-rights questions, not a finding of unlawful use, and not authorization to audit or modify the historical workload.
 
 ## Inquiry boundary
 
-Owner authorizes drafting only for potential inquiries to nflverse maintainers, Sportradar and SportsDataIO. Status: DRAFTED — NOT SENT. Drafts are held outside the repository. No transmission, provider contact, trial signup, account creation, purchase or API call is authorized. There are no provider responses. No real-data acquisition, Worker or adapter implementation, database work, Foundation reopening or Milestone 2B authorization is granted.
+Historical drafting authorization was superseded by owner-submitted inquiries. SportsDataIO: OWNER INQUIRY SUBMITTED; first reply received; owner-authorized follow-up submitted; COMMERCIAL CANDIDATE — FOLLOW-UP PENDING. Sportradar: OWNER INQUIRY SUBMITTED; COMMERCIAL CANDIDATE — RESPONSE PENDING at last owner report. No account/trial/purchase created as part of either inquiry. nflverse: NOT CONTACTED. Vendor responses are future B-PRODUCTION evaluation input, not 2A acceptance or provider selection. No private correspondence or personal contact details recorded. No additional contact, acquisition, Worker/adapter implementation, database work, Foundation reopening or Milestone 2B authorization granted.
