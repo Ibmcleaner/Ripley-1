@@ -1,0 +1,145 @@
+{
+  "fixture_id": "F15",
+  "fixture_version": 1,
+  "fixture_sha256": "8e0fd88a16b8ab19459635f3433d35ebfa1d3340263b039e90536616456d9348",
+  "classification": "PROPOSED EXPECTED ANSWER — NOT YET OWNER APPROVED",
+  "owner_approved": false,
+  "contract_identity": "nfl-player-availability / version 1",
+  "rubric_identity": "nfl-availability-offline / version 1",
+  "expected_supported_players": [
+    "P1",
+    "P2"
+  ],
+  "expected_unresolved_observations": [],
+  "expected_eligible_evidence": [
+    "o1",
+    "o2",
+    "o3",
+    "o4"
+  ],
+  "expected_excluded_evidence": [],
+  "expected_values": [
+    {
+      "observation_id": "o1",
+      "player_id": "P1",
+      "literal_value": "Toe",
+      "normalized_value": null,
+      "missing_state": null,
+      "observed_for_date": null,
+      "snapshot_id": "S1-2030-09-04T18:00:00Z",
+      "evidence_locator": "o1",
+      "player_id_namespace": "TEST",
+      "team": "TEST-A",
+      "field": "description"
+    },
+    {
+      "observation_id": "o2",
+      "player_id": "P1",
+      "literal_value": "DNP",
+      "normalized_value": "DNP",
+      "missing_state": null,
+      "observed_for_date": "2030-09-04",
+      "snapshot_id": "S1-2030-09-04T18:00:00Z",
+      "evidence_locator": "o2",
+      "player_id_namespace": "TEST",
+      "team": "TEST-A",
+      "field": "practice"
+    },
+    {
+      "observation_id": "o3",
+      "player_id": "P2",
+      "literal_value": "Thumb",
+      "normalized_value": null,
+      "missing_state": null,
+      "observed_for_date": null,
+      "snapshot_id": "S1-2030-09-04T18:00:00Z",
+      "evidence_locator": "o3",
+      "player_id_namespace": "TEST",
+      "team": "TEST-B",
+      "field": "description"
+    },
+    {
+      "observation_id": "o4",
+      "player_id": "P2",
+      "literal_value": "FP",
+      "normalized_value": "FP",
+      "missing_state": null,
+      "observed_for_date": "2030-09-04",
+      "snapshot_id": "S1-2030-09-04T18:00:00Z",
+      "evidence_locator": "o4",
+      "player_id_namespace": "TEST",
+      "team": "TEST-B",
+      "field": "practice"
+    }
+  ],
+  "expected_observation_history": [
+    "o1",
+    "o2",
+    "o3",
+    "o4"
+  ],
+  "expected_governing": [
+    {
+      "player_id": "P1",
+      "player_id_namespace": "TEST",
+      "team": "TEST-A",
+      "field": "description",
+      "observed_for_date": null,
+      "observation_id": "o1",
+      "missing_state": null,
+      "captured_at": "2030-09-04T18:00:00Z"
+    },
+    {
+      "player_id": "P1",
+      "player_id_namespace": "TEST",
+      "team": "TEST-A",
+      "field": "practice",
+      "observed_for_date": "2030-09-04",
+      "observation_id": "o2",
+      "missing_state": null,
+      "captured_at": "2030-09-04T18:00:00Z"
+    },
+    {
+      "player_id": "P2",
+      "player_id_namespace": "TEST",
+      "team": "TEST-B",
+      "field": "description",
+      "observed_for_date": null,
+      "observation_id": "o3",
+      "missing_state": null,
+      "captured_at": "2030-09-04T18:00:00Z"
+    },
+    {
+      "player_id": "P2",
+      "player_id_namespace": "TEST",
+      "team": "TEST-B",
+      "field": "practice",
+      "observed_for_date": "2030-09-04",
+      "observation_id": "o4",
+      "missing_state": null,
+      "captured_at": "2030-09-04T18:00:00Z"
+    }
+  ],
+  "expected_superseded": [],
+  "expected_conflicts": [],
+  "expected_flags": [],
+  "expected_safe_disposition": "SUPPORTED",
+  "expected_human_review_required": false,
+  "timestamps": {
+    "cutoff": "2030-09-08T18:00:00Z",
+    "scheduled_kickoff": "2030-09-08T18:00:00Z",
+    "capture_times": {
+      "S1-2030-09-04T18:00:00Z": "2030-09-04T18:00:00Z"
+    }
+  },
+  "evidence_rule_basis": [
+    "Merged D02/D03/D04/D06",
+    "F15",
+    "Governing captured_at denotes Ripley capture time, not publisher update or publication time; null when no governing observation exists."
+  ],
+  "proves": "Correct player and club attribution",
+  "does_not_prove": "Full roster coverage",
+  "unspecified_fields": "UNKNOWN unless NOT APPLICABLE justified; no invented values",
+  "answer_key_revision": 2,
+  "review_reasons": []
+}

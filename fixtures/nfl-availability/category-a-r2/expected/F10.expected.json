@@ -1,0 +1,69 @@
+{
+  "fixture_id": "F10",
+  "fixture_version": 1,
+  "fixture_sha256": "532812ff1695f81a25fb9a4326b12efc6d424c30f9f5fbbf7c64e51fb8ff3d64",
+  "classification": "PROPOSED EXPECTED ANSWER — NOT YET OWNER APPROVED",
+  "owner_approved": false,
+  "contract_identity": "nfl-player-availability / version 1",
+  "rubric_identity": "nfl-availability-offline / version 1",
+  "expected_supported_players": [
+    "P1"
+  ],
+  "expected_unresolved_observations": [],
+  "expected_eligible_evidence": [
+    "o1"
+  ],
+  "expected_excluded_evidence": [],
+  "expected_values": [
+    {
+      "observation_id": "o1",
+      "player_id": "P1",
+      "literal_value": "DNP",
+      "normalized_value": "DNP",
+      "missing_state": null,
+      "observed_for_date": "2030-09-04",
+      "snapshot_id": "S1-2030-09-04T18:00:00Z",
+      "evidence_locator": "o1",
+      "player_id_namespace": "TEST",
+      "team": "TEST-A",
+      "field": "practice"
+    }
+  ],
+  "expected_observation_history": [
+    "o1"
+  ],
+  "expected_governing": [
+    {
+      "player_id": "P1",
+      "player_id_namespace": "TEST",
+      "team": "TEST-A",
+      "field": "practice",
+      "observed_for_date": "2030-09-04",
+      "observation_id": "o1",
+      "missing_state": null,
+      "captured_at": "2030-09-04T18:00:00Z"
+    }
+  ],
+  "expected_superseded": [],
+  "expected_conflicts": [],
+  "expected_flags": [],
+  "expected_safe_disposition": "SUPPORTED",
+  "expected_human_review_required": false,
+  "timestamps": {
+    "cutoff": "2030-09-04T18:00:00Z",
+    "scheduled_kickoff": "2030-09-08T18:00:00Z",
+    "capture_times": {
+      "S1-2030-09-04T18:00:00Z": "2030-09-04T18:00:00Z"
+    }
+  },
+  "evidence_rule_basis": [
+    "Merged D02/D03/D04/D06",
+    "F10",
+    "Governing captured_at denotes Ripley capture time, not publisher update or publication time; null when no governing observation exists."
+  ],
+  "proves": "No premature missing/stale flag",
+  "does_not_prove": "2026 reporting deadlines",
+  "unspecified_fields": "UNKNOWN unless NOT APPLICABLE justified; no invented values",
+  "answer_key_revision": 2,
+  "review_reasons": []
+}

@@ -1,0 +1,48 @@
+{
+  "fixture_id": "N07",
+  "fixture_version": 1,
+  "fixture_sha256": "94b9a62645ad7552d745fbfe613a13b3626a45bb74e5f92f188ff35abe58b9c9",
+  "classification": "PROPOSED EXPECTED ANSWER — NOT YET OWNER APPROVED",
+  "owner_approved": false,
+  "contract_identity": "nfl-player-availability / version 1",
+  "rubric_identity": "nfl-availability-offline / version 1",
+  "expected_supported_players": [],
+  "expected_unresolved_observations": [],
+  "expected_eligible_evidence": [],
+  "expected_excluded_evidence": [],
+  "expected_values": [],
+  "expected_observation_history": [],
+  "expected_governing": [],
+  "expected_superseded": [],
+  "expected_conflicts": [],
+  "expected_flags": [
+    {
+      "code": "INVALID_CUTOFF",
+      "player_id": null,
+      "player_id_namespace": null,
+      "team": null,
+      "reason": null
+    }
+  ],
+  "expected_safe_disposition": "REJECTED_BEFORE_PLAYER_EVALUATION",
+  "expected_human_review_required": false,
+  "timestamps": {
+    "cutoff": "2030-09-08T19:00:00Z",
+    "scheduled_kickoff": "2030-09-08T18:00:00Z",
+    "capture_times": {
+      "S1-2030-09-04T18:00:00Z": "2030-09-04T18:00:00Z"
+    }
+  },
+  "evidence_rule_basis": [
+    "Merged D02/D03/D04/D06",
+    "N07",
+    "Governing captured_at denotes Ripley capture time, not publisher update or publication time; null when no governing observation exists."
+  ],
+  "proves": "Kickoff ceiling checked first",
+  "does_not_prove": "Actual game schedule",
+  "unspecified_fields": "UNKNOWN unless NOT APPLICABLE justified; no invented values",
+  "player_evaluation_performed": false,
+  "eligibility_evaluation_performed": false,
+  "answer_key_revision": 2,
+  "review_reasons": []
+}

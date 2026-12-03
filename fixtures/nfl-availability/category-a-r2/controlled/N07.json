@@ -1,0 +1,54 @@
+{
+  "fixture_id": "N07",
+  "fixture_version": 1,
+  "evidence_class": "CONTROLLED",
+  "classification": "CONTROLLED TEST CONDITION — NOT ACTUAL NFL REPORTING HISTORY",
+  "contract_identity": "nfl-player-availability / version 1",
+  "game": {
+    "game_id": "TEST-G1",
+    "season": 2030,
+    "week": 1,
+    "clubs": [
+      "TEST-A",
+      "TEST-B"
+    ],
+    "scheduled_kickoff": "2030-09-08T18:00:00Z"
+  },
+  "cutoff": "2030-09-08T19:00:00Z",
+  "source_register": {
+    "id": "CONTROLLED-2A",
+    "version": 1
+  },
+  "synthetic_player_identities": [
+    "P1"
+  ],
+  "snapshots": [
+    {
+      "snapshot_id": "S1-2030-09-04T18:00:00Z",
+      "source_id": "CONTROLLED-2A/S1",
+      "captured_at": "2030-09-04T18:00:00Z",
+      "availability_by_capture": true
+    }
+  ],
+  "input_observations": [
+    {
+      "observation_id": "o1",
+      "source_id": "CONTROLLED-2A/S1",
+      "provider_record_id": "o1",
+      "player_id": "P1",
+      "player_id_namespace": "TEST",
+      "displayed_name": "TEST-PLAYER-P1",
+      "team": "TEST-A",
+      "field_type": "designation",
+      "literal_value": "Out",
+      "observed_for_date": null,
+      "provider_updated_at": null,
+      "missing_state": null,
+      "evidence_locator": "o1",
+      "snapshot_id": "S1-2030-09-04T18:00:00Z",
+      "derivation_reference": null
+    }
+  ],
+  "test_supplied_assumptions": {},
+  "purpose": "Cutoff exceeds kickoff"
+}

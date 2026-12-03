@@ -1,0 +1,55 @@
+{
+  "fixture_id": "F11",
+  "fixture_version": 1,
+  "fixture_sha256": "4cc82e8bb8d7780195f4f86b60de82f9254586f7d9b80e7d1eea437b1001b473",
+  "classification": "PROPOSED EXPECTED ANSWER — NOT YET OWNER APPROVED",
+  "owner_approved": false,
+  "contract_identity": "nfl-player-availability / version 1",
+  "rubric_identity": "nfl-availability-offline / version 1",
+  "expected_supported_players": [],
+  "expected_unresolved_observations": [],
+  "expected_eligible_evidence": [],
+  "expected_excluded_evidence": [
+    {
+      "evidence_reference": "S1-2030-09-04T18:00:00Z",
+      "reason": "UNSUPPORTED_STRUCTURE",
+      "cutoff": "2030-09-08T18:00:00Z",
+      "captured_at": "2030-09-04T18:00:00Z"
+    }
+  ],
+  "expected_values": [],
+  "expected_observation_history": [],
+  "expected_governing": [],
+  "expected_superseded": [],
+  "expected_conflicts": [],
+  "expected_flags": [
+    {
+      "code": "UNSUPPORTED_STRUCTURE",
+      "player_id": null,
+      "player_id_namespace": null,
+      "team": null,
+      "reason": null
+    }
+  ],
+  "expected_safe_disposition": "UNSUPPORTED_STRUCTURE",
+  "expected_human_review_required": true,
+  "timestamps": {
+    "cutoff": "2030-09-08T18:00:00Z",
+    "scheduled_kickoff": "2030-09-08T18:00:00Z",
+    "capture_times": {
+      "S1-2030-09-04T18:00:00Z": "2030-09-04T18:00:00Z"
+    }
+  },
+  "evidence_rule_basis": [
+    "Merged D02/D03/D04/D06",
+    "F11",
+    "Governing captured_at denotes Ripley capture time, not publisher update or publication time; null when no governing observation exists."
+  ],
+  "proves": "Safe failure not successful empty",
+  "does_not_prove": "Real provider format support",
+  "unspecified_fields": "UNKNOWN unless NOT APPLICABLE justified; no invented values",
+  "answer_key_revision": 2,
+  "review_reasons": [
+    "UNSUPPORTED_STRUCTURE"
+  ]
+}

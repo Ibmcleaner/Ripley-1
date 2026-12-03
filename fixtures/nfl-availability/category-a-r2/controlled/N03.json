@@ -1,0 +1,89 @@
+{
+  "fixture_id": "N03",
+  "fixture_version": 2,
+  "evidence_class": "CONTROLLED",
+  "classification": "CONTROLLED TEST CONDITION — NOT ACTUAL NFL REPORTING HISTORY",
+  "contract_identity": "nfl-player-availability / version 1",
+  "game": {
+    "game_id": "TEST-G1",
+    "season": 2030,
+    "week": 1,
+    "clubs": [
+      "TEST-A",
+      "TEST-B"
+    ],
+    "scheduled_kickoff": "2030-09-08T18:00:00Z"
+  },
+  "cutoff": "2030-09-08T18:00:00Z",
+  "source_register": {
+    "id": "CONTROLLED-2A",
+    "version": 1
+  },
+  "synthetic_player_identities": [
+    "P1"
+  ],
+  "snapshots": [
+    {
+      "snapshot_id": "BAD-2030-09-04T18:00:00Z",
+      "source_id": "CONTROLLED-2A/BAD",
+      "captured_at": "2030-09-04T18:00:00Z",
+      "availability_by_capture": true
+    },
+    {
+      "snapshot_id": "BLANK-2030-09-04T18:00:00Z",
+      "source_id": "CONTROLLED-2A/BLANK",
+      "captured_at": "2030-09-04T18:00:00Z",
+      "availability_by_capture": true
+    },
+    {
+      "snapshot_id": "EMPTY-2030-09-04T18:00:00Z",
+      "source_id": "CONTROLLED-2A/EMPTY",
+      "captured_at": "2030-09-04T18:00:00Z",
+      "availability_by_capture": true
+    }
+  ],
+  "input_observations": [
+    {
+      "observation_id": "o1",
+      "source_id": "CONTROLLED-2A/BLANK",
+      "provider_record_id": "o1",
+      "player_id": "P1",
+      "player_id_namespace": "TEST",
+      "displayed_name": "TEST-PLAYER-P1",
+      "team": "TEST-A",
+      "field_type": "designation",
+      "literal_value": "",
+      "observed_for_date": null,
+      "provider_updated_at": null,
+      "missing_state": null,
+      "evidence_locator": "o1",
+      "snapshot_id": "BLANK-2030-09-04T18:00:00Z",
+      "derivation_reference": null
+    }
+  ],
+  "test_supplied_assumptions": {
+    "source_rule": "Empty string in the designation cell is visibly blank; null alone does not establish BLANK or UNLISTED."
+  },
+  "purpose": "Unreadable versus blank versus successful empty",
+  "independent_subcases": [
+    {
+      "id": "N03-A",
+      "snapshot": "BAD-2030-09-04T18:00:00Z",
+      "payload_representation": "invalid JSON bytes: {",
+      "acquisition_succeeded": true
+    },
+    {
+      "id": "N03-B",
+      "snapshot": "BLANK-2030-09-04T18:00:00Z",
+      "observations": [
+        "o1"
+      ]
+    },
+    {
+      "id": "N03-C",
+      "snapshot": "EMPTY-2030-09-04T18:00:00Z",
+      "complete": true,
+      "observations": []
+    }
+  ]
+}

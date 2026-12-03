@@ -1,3 +1,4 @@
 *.py text eol=lf
 *.md text eol=lf
 fixtures/nfl-availability/*.json text eol=lf
+fixtures/nfl-availability/category-a-r2/** -text
