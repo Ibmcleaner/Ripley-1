@@ -1,6 +1,6 @@
 # Milestone 2B prerequisite — Category A R2 evidence and acceptance oracle
 
-PR #70 published the evidence and acceptance oracle only, without implementation authority. Milestone 2A is ACCEPTED AND CLOSED. Stage 2B-A was subsequently separately OWNER AUTHORIZED, independently verified, and ACCEPTED AND CLOSED upon owner merge of PR #71: deterministic offline Player Availability logic and bounded nflverse mapping proof only. Stage 2B-B is NOT AUTHORIZED. B-R&D is PASS for bounded mapping/format realism only; B-PRODUCTION NOT CLEARED. No registered Worker or runtime integration is authorized.
+PR #70 published the evidence and acceptance oracle only, without implementation authority. Milestone 2A is ACCEPTED AND CLOSED. Stage 2B-A was subsequently separately OWNER AUTHORIZED, independently verified, and ACCEPTED AND CLOSED upon owner merge of PR #71: deterministic offline Player Availability logic and bounded nflverse mapping proof only. Stage 2B-B was separately owner-authorized and is published as a Draft for exact-head review; it remains NOT YET ACCEPTED and requires owner merge. B-R&D is PASS for bounded mapping/format realism only; B-PRODUCTION NOT CLEARED. No registered Worker or runtime integration is authorized.
 
 ## Frozen corpus and approval
 
@@ -25,7 +25,7 @@ From repository root: `python tests/availability_acceptance_comparator.py --evid
 
 Stage A production and result-producing harness must not import the comparator, call reference_actual(), read expected-answer files, generate actual results from expected answers or branch on fixture/case IDs. The independent comparator consumes completed actual-result files outside production execution. Neutral rules must not import/use the source mapper or depend on DAL, Week 1 or the private sample. Reviewer-held fictional perturbations remain outside the frozen corpus and outside STRICT PASS. Exact 23/23 controlled acceptance remains required for the separately authorized Stage 2B-A implementation.
 
-No private real-source rows, private manifest, real mapping values or research utilities are published or used in hosted CI. The sample is mapping/format realism only, not cutoff-eligible historical evidence. No live acquisition, production use, new infrastructure or Stage 2B-B implementation is authorized.
+No private real-source rows, private manifest, real mapping values or research utilities are published or used in hosted CI. The sample is mapping/format realism only, not cutoff-eligible historical evidence. This Category A evidence record authorizes no live acquisition, production use, new infrastructure or Stage 2B-B implementation.
 
 ## Stage 2B-A corrected candidate publication status (2026-12-03)
 
