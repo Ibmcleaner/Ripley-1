@@ -1,9 +1,12 @@
 # Ripley One Workstream 2 fictional partition proof
 
-Overlay the three modules under ripley/ and tests/test_partition.py onto the
-accepted Ripley checkout. The bundled weekly reader is byte-identical to the
-accepted reader. Run the focused tests from the checkout root with
-python -B -m unittest discover -s tests -p test_partition.py.
+## Publication record
+
+Published by PR #76 upon owner merge. The independent reviewer accepted the fictional league-wide partition after one correction round. The partition records a single cutoff for selection and assembly, a test checks selection-path equivalence, and the corrected files use Unix line endings. This proof covers fictional data only. B-PRODUCTION NOT CLEARED.
+
+The independent reviewer ran the Linux suite at head `53e20ddd4483ff95e08113984860d69f85ae9198`. The adapter passed 46 of 46, partition 7 of 7, weekly reader 92 of 92, and Stage A/B 54 of 54. The full suite ran 662 tests with 0 failures, 0 errors, and 0 skips.
+
+The two modules are `ripley/sportsdataio_schedule_adapter.py` and `ripley/sportsdataio_partition_assembler.py`. They use the weekly reader already in the repository. Run the focused tests from the checkout root with `python -B -m unittest discover -s tests -p test_partition.py`.
 
 Call partition_batch_games with the original accepted weekly reader batch,
 an authenticated ScheduleSnapshot, a cutoff and evaluation time. The frozen
