@@ -6,7 +6,7 @@ Published by PR #76 upon owner merge. The independent reviewer accepted the game
 
 The sections below are the original candidate records, kept unchanged as history.
 
-The independent reviewer ran the Linux suite at head `53e20ddd4483ff95e08113984860d69f85ae9198`. The adapter passed 46 of 46, partition 7 of 7, weekly reader 92 of 92, and Stage A/B 54 of 54. The full suite ran 662 tests with 0 failures, 0 errors, and 0 skips.
+Claude, independent reviewer, ran the Linux suite at head `53e20ddd4483ff95e08113984860d69f85ae9198`. The adapter passed 46 of 46, partition 7 of 7, weekly reader 92 of 92, and Stage A/B 54 of 54. The full suite ran 662 tests with 0 failures, 0 errors, and 0 skips.
 
 The published adapter also contains `partition_batch_games`, documented in the [league-wide partition proof](sportsdataio-league-wide-partition-fictional-proof.md). Schedule comparison covers kickoff only. The bye rule is an owner-approved structural rule and lacks vendor confirmation.
 

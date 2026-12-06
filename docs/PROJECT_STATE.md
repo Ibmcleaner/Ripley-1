@@ -305,7 +305,7 @@ Milestone 2A: ACCEPTED AND CLOSED by owner; repository reconciliation merged thr
 
 PR #75 merged the offline SportsDataIO weekly injury reader and its fictional proof. The reader uses caller-supplied captures. Private owner-local SportsDataIO research remains outside Ripley runtime, GitHub and CI. B-PRODUCTION remains NOT CLEARED. See docs/sportsdataio-injury-reader-fictional-proof.md.
 
-Upon owner merge of PR #76, the accepted fictional proof covers game association with the owner-approved bye rule, league-wide partitioning, and per-game assembly, all outside Ripley runtime.
+Upon owner merge of PR #76, Ripley One publishes the independently accepted fictional SportsDataIO game-association adapter with the owner-approved bye-row structural rule, plus fictional league-wide partitioning and per-game assembly. Nothing is wired into Ripley runtime. B-PRODUCTION remains NOT CLEARED.
 
 Frozen by owner direction:
 - Provider request, prompt, model, schema and dispatch logic.
