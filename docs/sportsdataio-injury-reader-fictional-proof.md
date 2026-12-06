@@ -1,6 +1,6 @@
 # SportsDataIO weekly injury reader — fictional proof candidate v1
 
-**Status:** local implementation for independent review only; not accepted, not published, and not a release for real-capture execution. B-PRODUCTION NOT CLEARED.
+**Status:** published by PR #75 as an independently accepted offline fictional proof. Real-capture execution remains outside this publication. B-PRODUCTION NOT CLEARED.
 
 ## Scope and entry identity
 
