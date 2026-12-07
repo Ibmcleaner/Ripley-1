@@ -1,6 +1,6 @@
 # Ripley One — Project State and Handoff
 
-Last updated: 2026-12-04, against main 0bde1b1273c3da6deef6558943aada0cdce86cf6 (PR #73 merge).
+Last updated: 2026-12-07, against main dd98a885720f3335b5e39882437b31da27a8082e (PR #77 merge).
 Owner: Robert Legorreta, Cyrus Forge Systems, LLC.
 
 Read this file first in any new chat. It is the entry point, not the full record. Where this file and a detailed record disagree, the detailed record (ADR, pilot record, FI record) is correct and this file needs fixing.
@@ -306,6 +306,8 @@ Milestone 2A: ACCEPTED AND CLOSED by owner; repository reconciliation merged thr
 PR #75 merged the offline SportsDataIO weekly injury reader and its fictional proof. The reader uses caller-supplied captures. Private owner-local SportsDataIO research remains outside Ripley runtime, GitHub and CI. B-PRODUCTION remains NOT CLEARED. See docs/sportsdataio-injury-reader-fictional-proof.md.
 
 Upon owner merge of PR #76, Ripley One publishes the independently accepted fictional SportsDataIO game-association adapter with the owner-approved bye-row structural rule, plus fictional league-wide partitioning and per-game assembly. Nothing is wired into Ripley runtime. B-PRODUCTION remains NOT CLEARED.
+
+PR #77 merged the independently accepted SportsDataIO Game History V1-R1 fictional proof. It assembles per-game histories from accepted captures using one shared schedule snapshot and the existing Stage A rules. Status is PARTIALLY VERIFIED (fictional only). The owner decision on later absence or withheld status remains open. B-PRODUCTION remains NOT CLEARED.
 
 Frozen by owner direction:
 - Provider request, prompt, model, schema and dispatch logic.
