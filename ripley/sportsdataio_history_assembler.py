@@ -2,7 +2,7 @@
 from collections.abc import Mapping
 
 from .player_availability_domain import instant, normalize_case
-from .sportsdataio_injury_reader import WeeklyObservationBatch
+from .sportsdataio_injury_reader import PLAYER_NAMESPACE, WeeklyObservationBatch
 from .sportsdataio_partition_assembler import assemble_partitioned_case
 from .sportsdataio_schedule_adapter import PartitionResult, ScheduleSnapshot
 
@@ -210,5 +210,11 @@ def assemble_game_history(captures, game_id, *, evidence_policy):
         reader_version=reader_version, schema_version=schema_version,
         cutoff=cutoff, evaluation_at=evaluation_at,
         after_cutoff_count=sum(c['disposition'] == 'AFTER_CUTOFF' for c in examined),
+        latest_admitted_capture_ref=latest[0].capture_ref,
+        latest_admitted_received_at_utc=latest[0].received_at_utc,
+        players_present_in_latest=tuple(sorted((PLAYER_NAMESPACE, player, team)
+                                              for _, player, team in present)),
+        players_withheld_in_latest=tuple(sorted((PLAYER_NAMESPACE, player, team)
+                                               for _, player, team in withheld)),
         governing_players_not_in_latest=tuple(sorted(governing[k] for k in governing.keys() - present)),
         governing_players_withheld_in_latest=tuple(sorted(governing[k] for k in governing.keys() & withheld)))

@@ -307,7 +307,9 @@ PR #75 merged the offline SportsDataIO weekly injury reader and its fictional pr
 
 Upon owner merge of PR #76, Ripley One publishes the independently accepted fictional SportsDataIO game-association adapter with the owner-approved bye-row structural rule, plus fictional league-wide partitioning and per-game assembly. Nothing is wired into Ripley runtime. B-PRODUCTION remains NOT CLEARED.
 
-PR #77 merged the independently accepted SportsDataIO Game History V1-R1 fictional proof. It assembles per-game histories from accepted captures using one shared schedule snapshot and the existing Stage A rules. Status is PARTIALLY VERIFIED (fictional only). The owner decision on later absence or withheld status remains open. B-PRODUCTION remains NOT CLEARED.
+PR #77 merged the independently accepted SportsDataIO Game History V1-R1 fictional proof. It assembles per-game histories from accepted captures using one shared schedule snapshot and the existing Stage A rules. Status is PARTIALLY VERIFIED (fictional only). B-PRODUCTION remains NOT CLEARED.
+
+Upon owner merge of PR #85, Ripley One publishes the independently accepted fictional offline Option C reporting proof. It separates current designations from historical observations and refuses a mixed latest-row state for the affected player. Status is PARTIALLY VERIFIED (fictional only). See [the Option C decision record](decisions/option-c-offline-fictional-proof.md). B-PRODUCTION remains NOT CLEARED.
 
 Upon owner merge of PR #80, Ripley One publishes the independently accepted fictional proof of the first registered deterministic Availability Worker, limited to one game and four fictional captures. D2 and D3 were owner-authorized on December 11. D1 and D4 remain open for real data, and independent runtime validation of nested output remains open. See [the evidence-fed Worker decision record](decisions/evidence-fed-worker-fictional-proof.md). B-PRODUCTION remains NOT CLEARED.
 
