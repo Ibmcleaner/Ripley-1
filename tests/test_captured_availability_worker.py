@@ -1,4 +1,5 @@
 """Single-week Worker proof using only generated fictional captures."""
+import ast
 import json
 import os
 from pathlib import Path
@@ -10,7 +11,7 @@ import uuid
 from unittest.mock import patch
 
 from ripley.capture import capture_file, _object_path
-from ripley.core import Ripley, canonical_json, content_hash
+from ripley.core import MockWorker, Ripley, canonical_json, content_hash
 from ripley.isolation import ProcessObservation
 from ripley.player_availability_domain import normalize_case
 from ripley.player_availability_hosting import (CapturedAvailabilityAdapter,
@@ -38,10 +39,10 @@ class CapturedAvailabilityTests(unittest.TestCase):
                             source_id='fictional-sportsdataio', source_location=name,
                             supplied_by='fictional-fixture', content_type='application/json')
 
-    def bundle(self, *, change=None, schedule_received=RECEIVED):
+    def bundle(self, *, change=None, schedule_received=RECEIVED, weekly_received=RECEIVED):
         entries, receipts = [], []
         for ref, endpoint, raw, start, received, dep, season in (
-            ('fictional-week', 'injuries-week', [injury(1, 10)], REQUEST, RECEIVED,
+            ('fictional-week', 'injuries-week', [injury(1, 10)], REQUEST, weekly_received,
              'fictional-timeframe', None),
             ('fictional-timeframe', 'timeframes-current', {'ApiSeason': '2030REG', 'ApiWeek': '1'},
              START, TF_RECEIVED, None, None),
@@ -116,6 +117,42 @@ class CapturedAvailabilityTests(unittest.TestCase):
                     self.execute((bad, refs, receipts), execution=mode)
         self.assertFalse(any(r.kind == 'execution_attempt' for r in self.ledger.records.values()))
 
+    def test_captured_adapter_refuses_mock_before_ledger_writes(self):
+        prior_records = tuple(self.ledger.records)
+        for mode in ('inline', 'subprocess'):
+            with self.subTest(execution=mode):
+                with self.assertRaisesRegex(ValueError, '^WORKER_EVIDENCE_KIND_MISMATCH$'):
+                    self.execute(({'case': {}}, (), ()), MockWorker(), execution=mode)
+        self.assertEqual(tuple(self.ledger.records), prior_records)
+
+    def test_evidence_fed_dependency_boundary(self):
+        source = Path(sys.modules[CapturedAvailabilityAdapter.__module__].__file__)
+        tree = ast.parse(source.read_text(encoding='utf-8'))
+        path = {'CapturedAvailabilityAdapter', 'CapturedAvailabilityWorker',
+                '_descriptor_fields', '_bind_acquisition_record'}
+        imports = set()
+        for top in tree.body:
+            if not isinstance(top, (ast.Import, ast.ImportFrom)) and getattr(top, 'name', None) not in path:
+                continue
+            for node in ast.walk(top):
+                if isinstance(node, ast.Import):
+                    imports.update(alias.name for alias in node.names)
+                elif isinstance(node, ast.ImportFrom):
+                    prefix = '.' * node.level + (node.module or '')
+                    imports.update(f'{prefix}:{alias.name}' for alias in node.names)
+        self.assertEqual(imports, {
+            'collections.abc:Mapping', 'datetime:datetime', 'types:MappingProxyType',
+            '.core:IndependentValidator', '.core:Ledger', '.core:MockWorker',
+            '.core:canonical_json', '.core:freeze', '.core:decode_protocol_object',
+            '.:player_availability_domain',
+            '.sportsdataio_injury_reader:CaptureDescriptor',
+            '.sportsdataio_injury_reader:read_weekly_capture',
+            '.sportsdataio_partition_assembler:assemble_partitioned_case',
+            '.sportsdataio_schedule_adapter:ScheduleDescriptor',
+            '.sportsdataio_schedule_adapter:partition_batch_games',
+            '.sportsdataio_schedule_adapter:read_schedule_capture',
+        })
+
     def test_existing_capture_failure_codes(self):
         inputs, refs, receipts = self.bundle()
         for expected, ref in (
@@ -137,6 +174,14 @@ class CapturedAvailabilityTests(unittest.TestCase):
         after_cutoff = self.execute(self.bundle(schedule_received='2030-01-01T10:04:00.000001+00:00'))
         self.assertEqual(after_cutoff['outcome'], 'blocked_worker_failure')
         self.assertIsNone(after_cutoff['result'])
+
+    def test_weekly_capture_after_cutoff_yields_no_qualifying_evidence(self):
+        report = self.execute(self.bundle(weekly_received='2030-01-01T10:04:00.000001+00:00'))
+        self.assertEqual(report['outcome'], 'pending_owner_approval')
+        stage_a = report['result'].data['output']['availability_result']['stage_a']
+        self.assertEqual(stage_a['safe_disposition'], 'NO_QUALIFYING_EVIDENCE')
+        self.assertEqual(stage_a['eligible_evidence'], ())
+        self.assertEqual(stage_a['governing'], ())
 
     def test_host_packet_boundary_empty_directory_and_byte_integrity(self):
         bundle = self.bundle()

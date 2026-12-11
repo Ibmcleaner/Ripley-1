@@ -77,6 +77,7 @@ class CapturedAvailabilityAdapter:
     version = '1'
     task_type = 'reconcile'
     replay_policy = 'safe'
+    requires_evidence = True
     timeout_seconds = 15
     expected_output = {'availability_result': MappingProxyType}
 

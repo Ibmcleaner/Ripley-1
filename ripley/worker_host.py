@@ -84,7 +84,7 @@ def main():
     spec = spec_for(packet['worker_identity'])
     evidence_fed = spec.kind == 'evidence-fed'
     has_evidence = spec.kind in ('reader', 'evidence-fed')
-    if evidence_fed != (adapter_class is CapturedAvailabilityAdapter):
+    if evidence_fed != (getattr(adapter_class, 'requires_evidence', False) is True):
         return 2
     if has_evidence != ('evidence' in packet):
         return 2

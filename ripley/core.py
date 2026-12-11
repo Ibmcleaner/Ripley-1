@@ -247,8 +247,7 @@ class Ripley:
         timeout = self._timeout(adapter)
         self._check_provider(spec, execution, timeout)
         references = self._canonical_capture_references(capture_references)
-        if spec.kind == 'evidence-fed':
-            self._check_evidence_fed(adapter, inputs, execution, references)
+        self._check_evidence_contract(adapter, spec, inputs, execution, references)
         if references and spec.kind == 'provider':
             raise ValueError('capture references are not supported for provider workers')
         if references and self.capture_store is None:
@@ -278,7 +277,12 @@ class Ripley:
                              capture_references=references)
 
     @staticmethod
-    def _check_evidence_fed(adapter, inputs, execution, references):
+    def _check_evidence_contract(adapter, spec, inputs, execution, references):
+        evidence_fed = spec.kind == 'evidence-fed'
+        if evidence_fed != (getattr(adapter, 'requires_evidence', False) is True):
+            raise ValueError('WORKER_EVIDENCE_KIND_MISMATCH')
+        if not evidence_fed:
+            return
         if execution != 'subprocess' or not references:
             raise ValueError('evidence-fed execution requires subprocess and capture references')
         adapter.check_evidence_inputs(inputs, {reference['capture_id'] for reference in references})
@@ -464,9 +468,8 @@ class Ripley:
         timeout = self._timeout(adapter)
         self._check_provider(spec, execution, timeout)
         snapshot = self.ledger.records[task.data['input_snapshot_id']]
-        if spec.kind == 'evidence-fed':
-            self._check_evidence_fed(adapter, snapshot.data['inputs'], execution,
-                                     snapshot.data.get('capture_references', ()))
+        self._check_evidence_contract(adapter, spec, snapshot.data['inputs'], execution,
+                                      snapshot.data.get('capture_references', ()))
         if snapshot.data.get('capture_references') and self.capture_store is None:
             raise ValueError('capture store required')
         lineage = set()

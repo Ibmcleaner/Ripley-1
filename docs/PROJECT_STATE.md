@@ -309,6 +309,8 @@ Upon owner merge of PR #76, Ripley One publishes the independently accepted fict
 
 PR #77 merged the independently accepted SportsDataIO Game History V1-R1 fictional proof. It assembles per-game histories from accepted captures using one shared schedule snapshot and the existing Stage A rules. Status is PARTIALLY VERIFIED (fictional only). The owner decision on later absence or withheld status remains open. B-PRODUCTION remains NOT CLEARED.
 
+Draft PR #80 proposes the first registered deterministic Availability Worker, limited to one game and four fictional captures. D2 and D3 were owner-authorized on December 11. The correction head awaits independent review. D1 and D4 remain open for real data, and independent runtime validation of nested output remains open. See [the evidence-fed Worker decision record](decisions/evidence-fed-worker-fictional-proof.md). B-PRODUCTION remains NOT CLEARED.
+
 Frozen by owner direction:
 - Provider request, prompt, model, schema and dispatch logic.
 - No further sprint re-investigating the HTTP 400 without materially new evidence.
