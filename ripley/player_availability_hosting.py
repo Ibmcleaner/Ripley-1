@@ -7,12 +7,8 @@ from collections.abc import Mapping
 from datetime import datetime
 from types import MappingProxyType
 
-from .core import IndependentValidator, Ledger, MockWorker, canonical_json, decode_protocol_object, freeze
+from .core import IndependentValidator, Ledger, MockWorker, canonical_json, freeze
 from . import player_availability_domain
-from .sportsdataio_injury_reader import CaptureDescriptor, read_weekly_capture
-from .sportsdataio_partition_assembler import assemble_partitioned_case
-from .sportsdataio_schedule_adapter import (ScheduleDescriptor, partition_batch_games,
-                                            read_schedule_capture)
 
 
 class PlayerAvailabilityRulesAdapter:
@@ -107,6 +103,11 @@ class CapturedAvailabilityAdapter:
                 'data_quality': 'fictional-controlled'}
 
     def reconcile(self, inputs, evidence):
+        from .sportsdataio_injury_reader import CaptureDescriptor, read_weekly_capture
+        from .sportsdataio_partition_assembler import assemble_partitioned_case
+        from .sportsdataio_schedule_adapter import (ScheduleDescriptor, partition_batch_games,
+                                                    read_schedule_capture)
+
         entries, citations = _bind_acquisition_record(evidence, inputs['acquisition_capture_id'])
         linked = [entry for entry in entries.values() if entry[0]['depends_on_capture_id'] is not None]
         if len(linked) != 1:
@@ -147,6 +148,8 @@ def _descriptor_fields(entry):
 
 
 def _bind_acquisition_record(evidence, acquisition_id):
+    from .core import decode_protocol_object
+
     payloads = {}
     for item in evidence:
         if item['capture_id'] == acquisition_id:
