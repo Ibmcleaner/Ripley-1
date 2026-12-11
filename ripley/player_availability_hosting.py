@@ -1,4 +1,4 @@
-"""Bounded fictional-only inline hosting proof; not a production Worker.
+"""Bounded fictional availability hosting proofs.
 
 The existing mock-worker label and fictional declaration are proof metadata,
 not authenticated provenance or a privacy control.
@@ -70,3 +70,134 @@ def run_controlled_case(engine, inputs, *, execution='inline', worker=None):
     adapter._check_envelope(inputs)
     return engine.run(adapter, inputs, worker=worker, allowed_workers=('mock-worker',),
                       correction_budget=0, execution='inline')
+
+
+class CapturedAvailabilityAdapter:
+    domain_id = 'captured-player-availability'
+    version = '1'
+    task_type = 'reconcile'
+    replay_policy = 'safe'
+    requires_evidence = True
+    timeout_seconds = 15
+    expected_output = {'availability_result': MappingProxyType}
+
+    @staticmethod
+    def check_evidence_inputs(inputs, capture_ids):
+        if (not isinstance(inputs, Mapping) or set(inputs) != {
+                'game_id', 'cutoff', 'evaluation_at', 'evidence_policy', 'acquisition_capture_id'}
+                or type(inputs['game_id']) is not int
+                or inputs['evidence_policy'] != 'fictional-availability-by-capture'
+                or not isinstance(inputs['acquisition_capture_id'], str)):
+            raise ValueError('AVAILABILITY_PARAMETERS_INVALID')
+        if len(capture_ids) != 4 or inputs['acquisition_capture_id'] not in capture_ids:
+            raise ValueError('AVAILABILITY_BUNDLE_INVALID')
+        for key in ('cutoff', 'evaluation_at'):
+            try:
+                instant = datetime.fromisoformat(inputs[key].replace('Z', '+00:00'))
+                if instant.utcoffset() is None:
+                    raise ValueError
+            except (AttributeError, TypeError, ValueError):
+                raise ValueError('AVAILABILITY_PARAMETERS_INVALID') from None
+
+    def snapshot_metadata(self, inputs):
+        return {'observed_at': inputs['evaluation_at'], 'sources': ('captured-evidence',),
+                'data_quality': 'fictional-controlled'}
+
+    def reconcile(self, inputs, evidence):
+        from .sportsdataio_injury_reader import CaptureDescriptor, read_weekly_capture
+        from .sportsdataio_partition_assembler import assemble_partitioned_case
+        from .sportsdataio_schedule_adapter import (ScheduleDescriptor, partition_batch_games,
+                                                    read_schedule_capture)
+
+        entries, citations = _bind_acquisition_record(evidence, inputs['acquisition_capture_id'])
+        linked = [entry for entry in entries.values() if entry[0]['depends_on_capture_id'] is not None]
+        if len(linked) != 1:
+            raise ValueError('ACQUISITION_DEPENDENCY_INVALID')
+        weekly, weekly_bytes = linked[0]
+        timeframe_ref = weekly['depends_on_capture_id']
+        if timeframe_ref not in entries or timeframe_ref == weekly['capture_id']:
+            raise ValueError('ACQUISITION_DEPENDENCY_INVALID')
+        timeframe, timeframe_bytes = entries[timeframe_ref]
+        schedule, schedule_bytes = next(pair for ref, pair in entries.items()
+                                        if ref not in (weekly['capture_id'], timeframe_ref))
+        batch = read_weekly_capture(weekly_bytes,
+            CaptureDescriptor(*_descriptor_fields(weekly), timeframe_ref),
+            timeframe_bytes, CaptureDescriptor(*_descriptor_fields(timeframe)))
+        snapshot = read_schedule_capture(schedule_bytes,
+            ScheduleDescriptor(*_descriptor_fields(schedule), schedule.get('requested_season')))
+        partition = partition_batch_games(batch, snapshot, cutoff=inputs['cutoff'],
+                                          evaluation_at=inputs['evaluation_at'])
+        case, _ = assemble_partitioned_case(batch, partition, inputs['game_id'],
+                                             evidence_policy={'availability_by_capture': True})
+        result = player_availability_domain.normalize_case(case)
+        if set(result) - _STAGE_A_KEYS:
+            raise ValueError('AVAILABILITY_RESULT_INVALID')
+        return {'availability_result': {'stage_a': result, 'capture_citations': citations}}
+
+
+_STAGE_A_KEYS = frozenset((
+    'supported_players', 'unresolved_observations', 'eligible_evidence', 'observation_history',
+    'review_reasons', 'values', 'governing', 'excluded_evidence', 'superseded', 'conflicts',
+    'flags', 'safe_disposition', 'human_review_required', 'player_evaluation_performed',
+    'eligibility_evaluation_performed',
+))
+
+
+def _descriptor_fields(entry):
+    return (entry['capture_id'], entry['endpoint'], entry['bytes'], entry['sha256'],
+            entry['request_started_at_utc'], entry['response_received_at_utc'])
+
+
+def _bind_acquisition_record(evidence, acquisition_id):
+    from .core import decode_protocol_object
+
+    payloads = {}
+    for item in evidence:
+        if item['capture_id'] == acquisition_id:
+            manifest = item['text']
+        else:
+            key = (item['content_sha256'], item['size_bytes'])
+            if key in payloads:
+                raise ValueError('ACQUISITION_PAYLOAD_AMBIGUOUS')
+            payloads[key] = item
+    entries = {}
+    citations = [{'capture_id': acquisition_id, 'acquisition_capture_ref': None}]
+    for line in manifest.split('\n'):
+        if not line.strip():
+            continue
+        try:
+            entry = decode_protocol_object(line.lstrip().encode('utf-8'))
+            ref, endpoint, size, digest, start, received = _descriptor_fields(entry)
+            dependency = entry['depends_on_capture_id']
+            if (not all(isinstance(value, str) and value for value in
+                        (ref, endpoint, digest, start, received))
+                    or type(size) is not int or ref in entries
+                    or (dependency is not None and not isinstance(dependency, str))):
+                raise ValueError
+        except (KeyError, TypeError, ValueError, RecursionError):
+            raise ValueError('ACQUISITION_RECORD_INVALID') from None
+        item = payloads.pop((digest, size), None)
+        if item is None:
+            raise ValueError('ACQUISITION_PAYLOAD_MISMATCH')
+        entries[ref] = (entry, item['text'].encode('utf-8'))
+        citations.append({'capture_id': item['capture_id'], 'acquisition_capture_ref': ref})
+    if payloads or len(entries) != 3:
+        raise ValueError('ACQUISITION_PAYLOAD_MISMATCH')
+    return entries, citations
+
+
+class CapturedAvailabilityWorker:
+    identity = 'player-availability-worker'
+
+    def produce(self, task, snapshot, adapter):
+        return adapter.reconcile(snapshot['inputs'], snapshot['evidence'])
+
+
+class TestAvailabilityWorker(CapturedAvailabilityWorker):
+    identity = 'test-availability-worker'
+
+    def produce(self, task, snapshot, adapter):
+        import socket
+
+        with socket.create_connection(('127.0.0.1', 1), timeout=0.1):
+            raise AssertionError('connect unexpectedly succeeded')

@@ -247,6 +247,7 @@ class Ripley:
         timeout = self._timeout(adapter)
         self._check_provider(spec, execution, timeout)
         references = self._canonical_capture_references(capture_references)
+        self._check_evidence_contract(adapter, spec, inputs, execution, references)
         if references and spec.kind == 'provider':
             raise ValueError('capture references are not supported for provider workers')
         if references and self.capture_store is None:
@@ -274,6 +275,17 @@ class Ripley:
                              timeout, task_key, existing, execution=execution,
                              dispatch_authorization_id=dispatch_authorization,
                              capture_references=references)
+
+    @staticmethod
+    def _check_evidence_contract(adapter, spec, inputs, execution, references):
+        evidence_fed = spec.kind == 'evidence-fed'
+        if evidence_fed != (getattr(adapter, 'requires_evidence', False) is True):
+            raise ValueError('WORKER_EVIDENCE_KIND_MISMATCH')
+        if not evidence_fed:
+            return
+        if execution != 'subprocess' or not references:
+            raise ValueError('evidence-fed execution requires subprocess and capture references')
+        adapter.check_evidence_inputs(inputs, {reference['capture_id'] for reference in references})
 
     @staticmethod
     def _canonical_capture_references(references):
@@ -456,6 +468,8 @@ class Ripley:
         timeout = self._timeout(adapter)
         self._check_provider(spec, execution, timeout)
         snapshot = self.ledger.records[task.data['input_snapshot_id']]
+        self._check_evidence_contract(adapter, spec, snapshot.data['inputs'], execution,
+                                      snapshot.data.get('capture_references', ()))
         if snapshot.data.get('capture_references') and self.capture_store is None:
             raise ValueError('capture store required')
         lineage = set()
@@ -499,6 +513,7 @@ class Ripley:
         if spec.kind == 'reader':
             raise ValueError('reader workers run only through run_reader')
         provider = spec.kind == 'provider'
+        evidence_fed = spec.kind == 'evidence-fed'
         if spec.paid_correction_allowed is False:
             correction_budget = 0
         if replay_snapshot is None:
@@ -552,6 +567,25 @@ class Ripley:
                         snapshot=snapshot, failure=failure, capture_verification=capture_verification,
                         results=results, validations=validations, reviews=reviews,
                         corrections=corrections)
+            evidence_items = []
+            if evidence_fed:
+                from .grounding import _capture_evidence
+
+                for reference in snapshot.data['capture_references']:
+                    item, raw = _capture_evidence(self.ledger, self.capture_store, reference)
+                    if item['reason'] != 'verified':
+                        failure = self.ledger.add('execution_failure', {
+                            'task_id': task.id, 'stage': 'evidence_delivery', 'attempt_id': None,
+                            'capture_id': reference['capture_id'], 'message': item['reason']})
+                        self.ledger.transition(task.id, 'running', 'blocked', 'ripley',
+                                               'evidence_delivery')
+                        return self._run_return('blocked_evidence_delivery', task=task, snapshot=snapshot,
+                            failure=failure, capture_verification=capture_verification,
+                            results=results, validations=validations, reviews=reviews,
+                            corrections=corrections)
+                    evidence_items.append({'capture_id': reference['capture_id'],
+                        'receipt_hash': reference['receipt_hash'], 'content_sha256': item['content_sha256'],
+                        'size_bytes': item['size_bytes'], 'text': raw.decode('utf-8')})
             isolated = execution == 'subprocess'
             started_at = datetime.now(timezone.utc) if isolated else self.clock().astimezone(timezone.utc)
             deadline = started_at + timeout if timeout is not None else None
@@ -582,7 +616,12 @@ class Ripley:
                           'task_id': task.id, 'task_type': task_type, 'domain_id': task.data['domain_id'],
                           'domain_version': task.data['domain_version'], 'worker_identity': worker.identity,
                           'inputs': snapshot.data['inputs'], 'deadline_at': attempt.data['deadline_at']}
-                self.ledger.add('execution_request', {'attempt_id': attempt.id, 'packet': packet})
+                recorded = packet
+                if evidence_fed:
+                    packet['evidence'] = evidence_items
+                    recorded = dict(packet, evidence=[{key: value for key, value in item.items()
+                                                       if key != 'text'} for item in evidence_items])
+                self.ledger.add('execution_request', {'attempt_id': attempt.id, 'packet': recorded})
                 observation = observe_subprocess(packet, deadline, timeout, self._subprocess_wait,
                                                  spec.response_envelope_version)
                 result_fields = observation.result
