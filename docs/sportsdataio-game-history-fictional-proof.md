@@ -16,4 +16,6 @@ Captures received after the cutoff contribute no evidence to the neutral case. T
 
 Unchanged Stage A determines governing observations. It groups eligible observations by resolved identity, field, observed date and description component, then applies chronology within each source. A strictly later comparable observation supersedes an earlier one from that source. The existing confirmed-update and conflict rules still apply.
 
-Absence from a later incomplete capture creates no new availability conclusion. The history assembler records absent and withheld cases in private metadata. The owner decision about how to report an earlier governing designation when a later incomplete capture omits the player or withholds the status remains unresolved.
+Absence from a later incomplete capture creates no new availability conclusion. The history assembler records absent and withheld cases in private metadata.
+
+Upon owner merge of PR #85, the assembler also exposes the latest admitted capture reference and receipt time, and the full sets of player identities present and withheld in that capture. The assembler SHA-256 for this revision is `7d14f128c52a05a6eaafc665e84806129c9870c9408752adaf0e1ccf15d41d3e`. See [the Option C decision record](decisions/option-c-offline-fictional-proof.md) for reporting scope and limits.

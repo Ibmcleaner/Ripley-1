@@ -59,6 +59,8 @@ def report_game_history(assembled, *, subjects=()):
     snapshots = {snapshot['snapshot_id']: snapshot for snapshot in case['snapshots']}
     values = [value for value in normalized['values']
               if value['field'] == 'designation' and value['observation_id'] in history_ids]
+    if any(value['observed_for_date'] is not None for value in values):
+        raise ValueError('OPTION_C_DATED_OBSERVATION_UNSUPPORTED')
     values.sort(key=lambda value: (instant(snapshots[value['snapshot_id']]['captured_at']),
                                    value['observation_id']))
     conflicts = defaultdict(list)

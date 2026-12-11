@@ -228,3 +228,10 @@ class TestOptionC(unittest.TestCase):
                              injury(2, team=20, status=''), self.other)
         with self.assertRaisesRegex(ValueError, '^OPTION_C_AMBIGUOUS_IDENTITY$'):
             report_game_history(history(withheld))
+
+    def test_dated_designation_observation_refuses(self):
+        case, info = history(self.pair('early', EARLY, injury()),
+                             self.pair('latest', LATE, injury(status='Questionable')))
+        case['observations'][0]['observed_for_date'] = '2030-01-01'
+        with self.assertRaisesRegex(ValueError, '^OPTION_C_DATED_OBSERVATION_UNSUPPORTED$'):
+            report_game_history((case, info))
