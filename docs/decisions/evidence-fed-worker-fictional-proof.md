@@ -2,9 +2,11 @@
 
 Status: Owner-authorized fictional proof, pending independent review of draft PR #80. B-PRODUCTION NOT CLEARED.
 
-On December 11, 2026 at 1:06 PM Central, Robert Legorreta authorized D2 and D3 in the implementation chat:
+Robert Legorreta confirmed his exact authorization words on Friday December 11, 2026, at 1:44 PM Central.
 
-> GO on D2 and D3 for the single-week, four-capture fictional Worker proof. Implement on a branch, open a draft PR, and report the head SHA, changed files, and test counts for Claude. Keep D1 and D4 open and B-PRODUCTION NOT CLEARED.
+> APPROVE D2 AND D3
+
+**Instruction relayed to the implementation chat at 1:06 PM Central.** GO on D2 and D3 for the single-week, four-capture fictional Worker proof. Implement on a branch, open a draft PR, and report the head SHA, changed files, and test counts for Claude. Keep D1 and D4 open and B-PRODUCTION NOT CLEARED.
 
 ## Execution contract
 
