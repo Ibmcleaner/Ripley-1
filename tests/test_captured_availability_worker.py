@@ -1,0 +1,198 @@
+"""Single-week Worker proof using only generated fictional captures."""
+import json
+import os
+from pathlib import Path
+import subprocess
+import sys
+import tempfile
+import unittest
+import uuid
+from unittest.mock import patch
+
+from ripley.capture import capture_file, _object_path
+from ripley.core import Ripley, canonical_json, content_hash
+from ripley.isolation import ProcessObservation
+from ripley.player_availability_domain import normalize_case
+from ripley.player_availability_hosting import (CapturedAvailabilityAdapter,
+    CapturedAvailabilityWorker, TestAvailabilityWorker as GuardWorker)
+from ripley.storage import SQLiteLedger
+from test_partition import (CUTOFF, RECEIVED, REQUEST, START, TF_RECEIVED, assemble,
+                            game, injury, partition, schedule, weekly)
+
+
+class CapturedAvailabilityTests(unittest.TestCase):
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.temp.cleanup)
+        self.root = Path(self.temp.name)
+        self.db = self.root / 'ledger.sqlite'
+        self.store = self.root / 'store'
+        self.ledger = SQLiteLedger(self.db)
+        self.engine = Ripley(self.ledger, capture_store=self.store)
+        self.adapter = CapturedAvailabilityAdapter()
+
+    def capture(self, name, raw):
+        source = self.root / name
+        source.write_bytes(raw)
+        return capture_file(self.ledger, self.store, source, approved_root=self.root,
+                            source_id='fictional-sportsdataio', source_location=name,
+                            supplied_by='fictional-fixture', content_type='application/json')
+
+    def bundle(self, *, change=None, schedule_received=RECEIVED):
+        entries, receipts = [], []
+        for ref, endpoint, raw, start, received, dep, season in (
+            ('fictional-week', 'injuries-week', [injury(1, 10)], REQUEST, RECEIVED,
+             'fictional-timeframe', None),
+            ('fictional-timeframe', 'timeframes-current', {'ApiSeason': '2030REG', 'ApiWeek': '1'},
+             START, TF_RECEIVED, None, None),
+            ('fictional-schedule', 'schedules-basic', [game(100, 10, 11)],
+             REQUEST, schedule_received, None, '2030REG'),
+        ):
+            receipt = self.capture(ref, json.dumps(raw).encode('utf-8'))
+            receipts.append(receipt)
+            entries.append(dict(capture_id=ref, endpoint=endpoint, bytes=receipt.data['size_bytes'],
+                                sha256=receipt.data['sha256'], request_started_at_utc=start,
+                                response_received_at_utc=received, depends_on_capture_id=dep,
+                                requested_season=season))
+        if change:
+            change(entries)
+        manifest = self.capture('acquisition', b'\r\n'.join(canonical_json(entry) for entry in entries))
+        receipts.append(manifest)
+        inputs = dict(game_id=100, cutoff=CUTOFF, evaluation_at=CUTOFF,
+                      evidence_policy='fictional-availability-by-capture',
+                      acquisition_capture_id=manifest.id)
+        refs = [dict(capture_id=r.id, receipt_hash=r.content_hash) for r in receipts]
+        return inputs, refs, receipts
+
+    def execute(self, bundle, worker=None, execution='subprocess'):
+        inputs, refs, _ = bundle
+        worker = worker or CapturedAvailabilityWorker()
+        return self.engine.run(self.adapter, inputs, worker=worker, allowed_workers=(worker.identity,),
+                               execution=execution, capture_references=refs)
+
+    def packet(self):
+        return next(r.data['packet'] for r in self.ledger.records.values()
+                    if r.kind == 'execution_request')
+
+    def wire_packet(self, receipts):
+        packet = dict(self.packet())
+        source = {r.id: r for r in receipts}
+        packet['evidence'] = [dict(item, text=_object_path(self.store, source[item['capture_id']]
+            .data['sha256']).read_bytes().decode('utf-8')) for item in packet['evidence']]
+        packet['deadline_at'] = None
+        return packet
+
+    def test_valid_durable_bundle_and_rederivation(self):
+        bundle = self.bundle()
+        result = self.execute(bundle)
+        self.assertEqual(result['outcome'], 'pending_owner_approval', result['failure'])
+        output = result['result'].data['output']['availability_result']
+        batch = weekly(injury(1, 10))
+        case, _ = assemble(batch, partition(batch, schedule(game(100, 10, 11))), 100)
+        self.assertEqual(content_hash(output['stage_a']), content_hash(normalize_case(case)))
+        self.assertEqual(content_hash(output['stage_a']),
+                         '8e6a73aa253e74737b3fc9c7dbbe7fb8a0936879843aa62b78e2a95ea3a9ee43')
+        self.assertEqual(output['stage_a']['values'][0]['literal_value'], 'Out')
+        self.assertEqual({item['capture_id'] for item in output['capture_citations']},
+                         {entry['capture_id'] for entry in bundle[1]})
+        self.assertEqual([item['acquisition_capture_ref'] for item in output['capture_citations']],
+                         [None, 'fictional-week', 'fictional-timeframe', 'fictional-schedule'])
+        pinned = self.packet()['evidence']
+        for item in pinned:
+            receipt = self.ledger.records[item['capture_id']]
+            self.assertEqual(dict(item), dict(capture_id=receipt.id, receipt_hash=receipt.content_hash,
+                             content_sha256=receipt.data['sha256'], size_bytes=receipt.data['size_bytes']))
+        self.assertEqual(SQLiteLedger(self.db).records[result['result'].id].content_hash,
+                         result['result'].content_hash)
+        self.assertEqual(self.execute(bundle)['outcome'], 'duplicate_of_existing_task')
+
+    def test_parameters_and_subprocess_are_mandatory(self):
+        inputs, refs, receipts = self.bundle()
+        for bad, mode in ((dict(inputs, case={}), 'subprocess'),
+                          (dict(inputs, acquisition_capture_id=str(uuid.uuid4())), 'subprocess'),
+                          (inputs, 'inline')):
+            with self.subTest(inputs=bad, execution=mode):
+                with self.assertRaises(ValueError):
+                    self.execute((bad, refs, receipts), execution=mode)
+        self.assertFalse(any(r.kind == 'execution_attempt' for r in self.ledger.records.values()))
+
+    def test_existing_capture_failure_codes(self):
+        inputs, refs, receipts = self.bundle()
+        for expected, ref in (
+            ('receipt_missing', dict(refs[0], capture_id=str(uuid.uuid4()))),
+            ('receipt_hash_mismatch', dict(refs[0], receipt_hash='0'*64)),
+            ('artifact_mismatched', refs[0]),
+        ):
+            with self.subTest(expected=expected):
+                if expected == 'artifact_mismatched':
+                    _object_path(self.store, receipts[0].data['sha256']).write_bytes(b'tampered')
+                report = self.execute((inputs, [ref, *refs[1:]], receipts))
+                self.assertEqual(report['outcome'], 'blocked_capture_verification')
+                self.assertIn(expected, canonical_json(report['capture_verification'].data).decode())
+                self.assertIsNone(report['attempt'])
+
+    def test_schedule_cutoff_equality_and_after(self):
+        at_cutoff = self.execute(self.bundle(schedule_received=CUTOFF))
+        self.assertEqual(at_cutoff['outcome'], 'pending_owner_approval')
+        after_cutoff = self.execute(self.bundle(schedule_received='2030-01-01T10:04:00.000001+00:00'))
+        self.assertEqual(after_cutoff['outcome'], 'blocked_worker_failure')
+        self.assertIsNone(after_cutoff['result'])
+
+    def test_host_packet_boundary_empty_directory_and_byte_integrity(self):
+        bundle = self.bundle()
+        original = self.execute(bundle)['result'].data['output']
+        packet = self.wire_packet(bundle[2])
+        empty = self.root / 'empty'
+        empty.mkdir()
+        env = dict(os.environ, PYTHONPATH=str(Path(__file__).resolve().parents[1]))
+
+        def launch(value):
+            return subprocess.run([sys.executable, '-B', '-m', 'ripley.worker_host'],
+                                  input=canonical_json(value), capture_output=True,
+                                  cwd=empty, env=env, check=False, timeout=15)
+
+        response = launch(packet)
+        self.assertEqual(response.returncode, 0, response.stderr)
+        self.assertEqual(content_hash(json.loads(response.stdout)['output']), content_hash(original))
+        self.assertEqual(response.stderr, b'')
+        self.assertEqual(launch(dict(packet, private='host-only')).returncode, 2)
+        packet['evidence'][0]['text'] += ' '
+        self.assertEqual(launch(packet).returncode, 2)
+        self.assertEqual(list(empty.iterdir()), [])
+
+    def test_guard_attempt_blocks_run_without_result(self):
+        with patch.dict(os.environ, {'RIPLEY_ENABLE_TEST_WORKERS': '1'}):
+            report = self.execute(self.bundle(), GuardWorker())
+        self.assertEqual(report['outcome'], 'blocked_host_failure')
+        self.assertEqual(report['failure'].data['returncode'], 3)
+        self.assertIn('network_guard_attempts=1', str(report['failure'].data['diagnostics']))
+        self.assertEqual(report['results'], ())
+
+    def test_top_level_extra_output_is_rejected(self):
+        with patch('ripley.isolation.observe_subprocess', return_value=ProcessObservation(
+                result={'output': {'availability_result': {}, 'extra': 1}})):
+            report = self.execute(self.bundle())
+        self.assertEqual(report['outcome'], 'blocked_budget_exhausted')
+        self.assertFalse(report['validation'].data['passed'])
+
+    def test_manifest_role_confusion_and_missing_payload(self):
+        for change, code in (
+            (lambda rows: rows[0].update(endpoint='schedules-basic'), 'CAPTURE_ENDPOINT_MISMATCH'),
+            (lambda rows: rows.pop(), 'ACQUISITION_PAYLOAD_MISMATCH'),
+            (lambda rows: rows[0].update(bytes=0), 'ACQUISITION_PAYLOAD_MISMATCH'),
+        ):
+            with self.subTest(code=code):
+                report = self.execute(self.bundle(change=change))
+                self.assertEqual(report['outcome'], 'blocked_worker_failure')
+                self.assertEqual(report['failure'].data['error']['message'], code)
+
+    def test_evidence_size_and_reference_count_limits(self):
+        inputs, refs, receipts = self.bundle()
+        record = self.capture('large', b' ' * (1048576 + 1))
+        refs[0] = dict(capture_id=record.id, receipt_hash=record.content_hash)
+        report = self.execute((inputs, refs, receipts))
+        self.assertEqual(report['outcome'], 'blocked_evidence_delivery')
+        self.assertEqual(report['failure'].data['message'], 'artifact_too_large')
+        self.assertIsNone(report['attempt'])
+        with self.assertRaisesRegex(ValueError, '^invalid capture references$'):
+            self.execute((inputs, refs * 4 + refs[:1], receipts))

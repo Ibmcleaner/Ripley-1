@@ -12,16 +12,21 @@ from ripley.synthetic import InventoryAdapter
 from ripley.nfl_availability import NflAvailabilityAdapter
 from ripley.workers import spec_for
 from ripley.reader import LineReaderWorker, ReaderAdapter, evidence_is_valid
+from ripley.player_availability_hosting import CapturedAvailabilityAdapter, CapturedAvailabilityWorker
 
 
-WORKERS = {'mock-worker': MockWorker, 'line-reader': LineReaderWorker}
+WORKERS = {'mock-worker': MockWorker, 'line-reader': LineReaderWorker,
+           CapturedAvailabilityWorker.identity: CapturedAvailabilityWorker}
 ADAPTERS = {'synthetic-inventory': InventoryAdapter, 'nfl-availability': NflAvailabilityAdapter,
-            'source-reading': ReaderAdapter}
+            'source-reading': ReaderAdapter,
+            CapturedAvailabilityAdapter.domain_id: CapturedAvailabilityAdapter}
 if os.environ.get('RIPLEY_ENABLE_TEST_WORKERS') == '1':
     from ripley.synthetic import TestBehaviorWorker
     WORKERS['test-behavior-worker'] = TestBehaviorWorker
     from ripley.reader import TestReaderWorker
     WORKERS['test-reader-worker'] = TestReaderWorker
+    from ripley.player_availability_hosting import TestAvailabilityWorker
+    WORKERS[TestAvailabilityWorker.identity] = TestAvailabilityWorker
 
 IDENTITY_FIELDS = ('envelope_version', 'attempt_id', 'task_id', 'task_type', 'domain_id',
                    'domain_version', 'worker_identity')
@@ -76,17 +81,32 @@ def main():
     if deadline is not None:
         threading.Thread(target=_watchdog, args=(deadline,), daemon=True).start()
 
+    spec = spec_for(packet['worker_identity'])
+    evidence_fed = spec.kind == 'evidence-fed'
+    has_evidence = spec.kind in ('reader', 'evidence-fed')
+    if evidence_fed != (adapter_class is CapturedAvailabilityAdapter):
+        return 2
+    if has_evidence != ('evidence' in packet):
+        return 2
+    if has_evidence and not evidence_is_valid(packet['evidence']):
+        return 2
+    if evidence_fed:
+        from ripley import providers
+
+        try:
+            capture_ids = {item['capture_id'] for item in packet['evidence']}
+            if len(capture_ids) != len(packet['evidence']):
+                return 2
+            adapter_class.check_evidence_inputs(packet['inputs'], capture_ids)
+        except (TypeError, ValueError):
+            return 2
+        providers.install_socket_guard()
     worker = worker_class()
-    spec = spec_for(worker.identity)
-    if (spec.kind == 'reader') != ('evidence' in packet):
-        return 2
-    if spec.kind == 'reader' and not evidence_is_valid(packet['evidence']):
-        return 2
     task = freeze({'id': packet['task_id'], 'task_type': packet['task_type'],
                    'domain_id': packet['domain_id'], 'domain_version': packet['domain_version'],
                    **({'deadline_at': packet['deadline_at']} if spec.kind == 'provider' else {})})
     snapshot = freeze({'inputs': packet['inputs'], 'domain_version': packet['domain_version'],
-                       **({'evidence': packet['evidence']} if spec.kind == 'reader' else {})})
+                       **({'evidence': packet['evidence']} if has_evidence else {})})
     response = {key: packet[key] for key in ('envelope_version', 'attempt_id', 'worker_identity')}
     if spec.kind == 'provider':
         diagnostics = StringIO()
@@ -115,6 +135,9 @@ def main():
     else:
         response.update(status='ok', output=output)
 
+    if evidence_fed and providers.GUARD_ATTEMPTS:
+        sys.stderr.write(f'network_guard_attempts={providers.GUARD_ATTEMPTS}\n')
+        return 3
     if worker.identity in ('test-behavior-worker', 'test-reader-worker'):
         worker.write_test_response(response, sys.stdout.buffer)
     else:
