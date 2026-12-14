@@ -12,13 +12,19 @@ from unittest.mock import patch
 
 from ripley.capture import capture_file, _object_path
 from ripley.core import MockWorker, Ripley, canonical_json, content_hash
-from ripley.isolation import ProcessObservation
+from ripley.isolation import ProcessObservation, observe_subprocess
 from ripley.player_availability_domain import normalize_case
 from ripley.player_availability_hosting import (CapturedAvailabilityAdapter,
     CapturedAvailabilityWorker, TestAvailabilityWorker as GuardWorker)
 from ripley.storage import SQLiteLedger
 from test_partition import (CUTOFF, RECEIVED, REQUEST, START, TF_RECEIVED, assemble,
                             game, injury, partition, schedule, weekly)
+
+
+CANARIES = {
+    'RIPLEY_SPORTSDATAIO_API_KEY': 'fictional-vendor-environment-canary',
+    'RIPLEY_TEST_UNRELATED_PARENT_VALUE': 'fictional-unrelated-environment-canary',
+}
 
 
 class CapturedAvailabilityTests(unittest.TestCase):
@@ -206,12 +212,62 @@ class CapturedAvailabilityTests(unittest.TestCase):
         self.assertEqual(list(empty.iterdir()), [])
 
     def test_guard_attempt_blocks_run_without_result(self):
-        with patch.dict(os.environ, {'RIPLEY_ENABLE_TEST_WORKERS': '1'}):
+        with patch.dict(os.environ, dict(CANARIES, RIPLEY_ENABLE_TEST_WORKERS='1')):
             report = self.execute(self.bundle(), GuardWorker())
         self.assertEqual(report['outcome'], 'blocked_host_failure')
         self.assertEqual(report['failure'].data['returncode'], 3)
         self.assertIn('network_guard_attempts=1', str(report['failure'].data['diagnostics']))
         self.assertEqual(report['results'], ())
+        ledger_bytes = canonical_json(tuple(record.data for record in self.ledger.records.values()))
+        for value in CANARIES.values():
+            self.assertNotIn(value.encode(), ledger_bytes)
+
+    def test_evidence_worker_environment_and_output_are_clean(self):
+        popen = subprocess.Popen
+        streams = []
+
+        def launch(*args, **kwargs):
+            expected = ({'SystemRoot': os.environ['SystemRoot']}
+                        if os.name == 'nt' and 'SystemRoot' in os.environ else {})
+            self.assertEqual(kwargs['env'], expected)
+            child = popen(*args, **kwargs)
+            communicate = child.communicate
+
+            def observe(*args, **kwargs):
+                result = communicate(*args, **kwargs)
+                streams.extend(result)
+                return result
+
+            child.communicate = observe
+            return child
+
+        with patch.dict(os.environ, dict(CANARIES, RIPLEY_ENABLE_TEST_WORKERS='1')), \
+                patch('ripley.isolation.subprocess.Popen', side_effect=launch):
+            result = self.execute(self.bundle())
+        self.assertEqual(result['outcome'], 'pending_owner_approval', result['failure'])
+        findings = result['result'].data['output']['availability_result']
+        self.assertEqual(content_hash(findings['stage_a']),
+                         '8e6a73aa253e74737b3fc9c7dbbe7fb8a0936879843aa62b78e2a95ea3a9ee43')
+        self.assertEqual(len(streams), 2)
+        self.assertTrue(streams[0])
+        ledger_bytes = canonical_json(tuple(record.data for record in self.ledger.records.values()))
+        for value in CANARIES.values():
+            for payload in (*streams, canonical_json(result['result'].data), ledger_bytes):
+                self.assertNotIn(value.encode(), payload)
+        request = next(record for record in self.ledger.records.values()
+                       if record.kind == 'execution_request')
+        self.assertEqual(request.data['runtime']['python_version'], sys.version)
+        self.assertEqual(request.data['runtime']['platform'], sys.platform)
+        self.assertEqual(request.data['runtime']['dependency_versions'], {})
+
+    def test_provider_launch_preserves_implicit_inheritance(self):
+        with patch.dict(os.environ, CANARIES), patch('ripley.isolation.subprocess.Popen',
+                                                   side_effect=OSError('fictional')) as start:
+            result = observe_subprocess({'worker_identity': 'anthropic-worker'},
+                                        None, None, None, '1.1')
+        self.assertEqual(result.failure['stage'], 'host_failure')
+        start.assert_called_once()
+        self.assertNotIn('env', start.call_args.kwargs)
 
     def test_top_level_extra_output_is_rejected(self):
         with patch('ripley.isolation.observe_subprocess', return_value=ProcessObservation(

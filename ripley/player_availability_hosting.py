@@ -197,7 +197,11 @@ class TestAvailabilityWorker(CapturedAvailabilityWorker):
     identity = 'test-availability-worker'
 
     def produce(self, task, snapshot, adapter):
+        import os
         import socket
 
+        if any(name in os.environ for name in
+               ('RIPLEY_SPORTSDATAIO_API_KEY', 'RIPLEY_TEST_UNRELATED_PARENT_VALUE')):
+            raise RuntimeError('unexpected inherited environment')
         with socket.create_connection(('127.0.0.1', 1), timeout=0.1):
             raise AssertionError('connect unexpectedly succeeded')
