@@ -171,7 +171,8 @@ def _evidence_worker_environment(identity):
     if os.name == 'nt' and 'SystemRoot' in os.environ:
         # Windows subprocess startup and side-by-side assemblies use SystemRoot.
         environment['SystemRoot'] = os.environ['SystemRoot']
-    if identity == 'test-availability-worker' and os.environ.get('RIPLEY_ENABLE_TEST_WORKERS') == '1':
+    if (identity in ('test-availability-worker', 'test-availability-history-worker')
+            and os.environ.get('RIPLEY_ENABLE_TEST_WORKERS') == '1'):
         environment['RIPLEY_ENABLE_TEST_WORKERS'] = '1'
     return environment
 
