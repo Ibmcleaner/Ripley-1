@@ -12,8 +12,9 @@ import uuid
 from ripley.capture import capture_file
 from ripley.core import MockWorker, Ripley, canonical_json, content_hash
 from ripley.player_availability_domain import instant
+from ripley.isolation import _evidence_worker_environment
 from ripley.player_availability_hosting import (CapturedAvailabilityHistoryAdapter,
-    CapturedAvailabilityHistoryWorker, TestAvailabilityHistoryWorker as GuardWorker)
+    CapturedAvailabilityHistoryWorker, CapturedAvailabilityWorker, TestAvailabilityHistoryWorker as GuardWorker)
 from ripley.storage import SQLiteLedger
 from test_captured_availability_worker import CANARIES
 from test_sportsdataio_history_assembler import CUTOFF, EARLY, GID, LATE, MID, game, injury
@@ -21,6 +22,9 @@ from test_sportsdataio_history_assembler import CUTOFF, EARLY, GID, LATE, MID, g
 
 class CapturedAvailabilityHistoryTests(unittest.TestCase):
     def setUp(self):
+        self.new_ledger()
+
+    def new_ledger(self):
         temp = tempfile.TemporaryDirectory()
         self.addCleanup(temp.cleanup)
         self.root = Path(temp.name)
@@ -34,7 +38,8 @@ class CapturedAvailabilityHistoryTests(unittest.TestCase):
         self.serial += 1
         path = self.root / f'{self.serial}.json'
         path.write_bytes(raw)
-        with patch('ripley.storage.uuid.uuid4', return_value=uuid.UUID(int=self.serial)):
+        # Record order and ascending ledger identifier order intentionally differ.
+        with patch('ripley.storage.uuid.uuid4', return_value=uuid.UUID(int=100 - self.serial)):
             return capture_file(self.ledger, self.store, path, approved_root=self.root,
                                 source_id='fictional-sportsdataio', source_location=ref,
                                 supplied_by='fictional-fixture', content_type='application/json')
@@ -55,8 +60,7 @@ class CapturedAvailabilityHistoryTests(unittest.TestCase):
         for index, (received, rows) in enumerate(captures, start=1):
             end = instant(received)
             timeframe_ref = f'timeframe-{index}'
-            # Distinct verified bytes, with the same fictional timeframe scope.
-            timeframe = canonical_json({'ApiSeason': '2030REG', 'ApiWeek': '1'}) + b' ' * index
+            timeframe = canonical_json({'ApiSeason': '2030REG', 'ApiWeek': '1'})
             add(timeframe_ref, 'timeframes-current', timeframe,
                 (end - timedelta(minutes=4)).isoformat(), (end - timedelta(minutes=3)).isoformat())
             add(f'week-{index}', 'injuries-week', canonical_json(rows),
@@ -101,8 +105,54 @@ class CapturedAvailabilityHistoryTests(unittest.TestCase):
         self.assertEqual(players[103]['last_observed']['captured_at'], MID)
         self.assertEqual({entry['capture_id'] for entry in output['capture_citations']},
                          {entry['capture_id'] for entry in bundle[1]})
+        self.assertEqual([entry['capture_id'] for entry in output['capture_citations']
+                          if (entry['acquisition_capture_ref'] or '').startswith('timeframe-')],
+                         sorted(bundle[1][index]['capture_id'] for index in (1, 3, 5)))
         self.assertEqual(content_hash(output),
-                         'ad4ff840f586bddda515afed059e6c69d6baad64f4e78b3d1baf8f37f3f4214f')
+                         '3de2aec2b46cf42aee99be0b7fa341e81c53469b4caab6b14aed7d0cb917066f')
+
+    def test_identical_weekly_payloads_keep_each_declared_time_and_pair_by_id(self):
+        for moments in ((EARLY, LATE), (EARLY, MID, LATE)):
+            with self.subTest(captures=len(moments)):
+                self.new_ledger()
+                bundle = self.bundle([(moment, [injury()]) for moment in moments])
+                output = self.output(self.execute(bundle))
+                history = self.players(output)[101]['designation_history']
+                self.assertEqual([item['captured_at'] for item in history], list(moments))
+                self.assertEqual([item['capture_ref'] for item in history],
+                                 [f'week-{i}' for i in range(1, len(moments) + 1)])
+                weekly_citations = [entry['capture_id'] for entry in output['capture_citations']
+                                    if (entry['acquisition_capture_ref'] or '').startswith('week-')]
+                self.assertEqual(weekly_citations, sorted(ref['capture_id'] for ref in bundle[1][2:-1:2]))
+
+    def test_identical_payload_count_mismatch_refuses_with_fixed_code(self):
+        captures = [(moment, [injury()]) for moment in (EARLY, MID, LATE)]
+
+        def wrong_multiplicity(entries):
+            timeframe = entries[1]
+            entries[-1].update(bytes=timeframe['bytes'], sha256=timeframe['sha256'])
+
+        result = self.execute(self.bundle(captures, wrong_multiplicity))
+        self.assert_worker_failure(result, 'ACQUISITION_PAYLOAD_MISMATCH')
+
+    def test_identical_history_has_same_output_hash_on_two_fresh_ledgers(self):
+        captures = [(moment, [injury()]) for moment in (EARLY, MID, LATE)]
+        first = self.output(self.execute(self.bundle(captures)))
+        self.new_ledger()
+        inputs, refs = self.bundle(captures)
+        second = self.output(self.execute((inputs, list(reversed(refs)))))
+        self.assertEqual(content_hash(first), content_hash(second))
+
+    def test_exact_allowlist_gives_neither_production_identity_the_test_switch(self):
+        switch = 'RIPLEY_ENABLE_TEST_WORKERS'
+        expected = {'SystemRoot': os.environ['SystemRoot']} if os.name == 'nt' and 'SystemRoot' in os.environ else {}
+        with patch.dict(os.environ, {switch: '1'}):
+            for worker in (CapturedAvailabilityWorker, CapturedAvailabilityHistoryWorker):
+                self.assertEqual(_evidence_worker_environment(worker.identity), expected)
+            for identity in ('test-availability-worker', GuardWorker.identity):
+                self.assertEqual(_evidence_worker_environment(identity), dict(expected, **{switch: '1'}))
+                self.assertEqual(_evidence_worker_environment(identity.upper()), expected)
+                self.assertEqual(_evidence_worker_environment(identity + '-extra'), expected)
 
     def test_later_probable_preserves_supplier_observation(self):
         a = injury()

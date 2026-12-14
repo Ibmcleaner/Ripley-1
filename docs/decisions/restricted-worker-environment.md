@@ -12,9 +12,9 @@ The release instructions accompanying the ruling authorize an evidence-fed Worke
 
 ## Guarantee and limits
 
-An evidence-fed Worker's child process starts with an allowlisted environment: SystemRoot on Windows and nothing else, plus the test switch for the test Worker only. Credential variables present in the parent are not passed to it. This restricts environment inheritance only. It does not restrict file access, child processes or name lookups, and it is not a sandbox.
+An evidence-fed Worker's child process starts with an allowlisted environment: SystemRoot on Windows and nothing else, plus the test switch for the explicitly enabled `test-availability-worker` and `test-availability-history-worker` identities only. Credential variables present in the parent are not passed to it. This restricts environment inheritance only. It does not restrict file access, child processes or name lookups, and it is not a sandbox.
 
-The test switch is `RIPLEY_ENABLE_TEST_WORKERS=1`. It is forwarded only when the fictional test Worker is explicitly selected and enabled. On Linux the ordinary evidence-fed launch receives an empty environment. On Windows it receives `SystemRoot` when defined for process startup. The socket guard retains its existing limits.
+The test switch is `RIPLEY_ENABLE_TEST_WORKERS=1`. It is forwarded only when one of those two exact fictional test identities is selected and enabled. On Linux the ordinary evidence-fed launch receives an empty environment. On Windows it receives `SystemRoot` when defined for process startup. The socket guard retains its existing limits.
 
 With the cleared environment, run from the repository root or use an installed copy of Ripley. The child does not inherit a parent `PYTHONPATH`. When the child cannot resolve the `ripley` package, the launch fails closed as a host failure.
 

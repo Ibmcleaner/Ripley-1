@@ -151,7 +151,7 @@ def _descriptor_fields(entry):
             entry['request_started_at_utc'], entry['response_received_at_utc'])
 
 
-def _bind_acquisition_record(evidence, acquisition_id, expected_payloads=3):
+def _bind_acquisition_record(evidence, acquisition_id, expected_payloads=3, *, pair_identical=False):
     from .core import decode_protocol_object
 
     payloads = {}
@@ -160,9 +160,13 @@ def _bind_acquisition_record(evidence, acquisition_id, expected_payloads=3):
             manifest = item['text']
         else:
             key = (item['content_sha256'], item['size_bytes'])
-            if key in payloads:
+            if key in payloads and not pair_identical:
                 raise ValueError('ACQUISITION_PAYLOAD_AMBIGUOUS')
-            payloads[key] = item
+            payloads.setdefault(key, []).append(item)
+    if pair_identical:
+        for bucket in payloads.values():
+            # Pop the lowest ledger identifier first, independently of delivery order.
+            bucket.sort(key=lambda item: item['capture_id'], reverse=True)
     entries = {}
     citations = [{'capture_id': acquisition_id, 'acquisition_capture_ref': None}]
     for line in manifest.split('\n'):
@@ -179,9 +183,13 @@ def _bind_acquisition_record(evidence, acquisition_id, expected_payloads=3):
                 raise ValueError
         except (KeyError, TypeError, ValueError, RecursionError):
             raise ValueError('ACQUISITION_RECORD_INVALID') from None
-        item = payloads.pop((digest, size), None)
-        if item is None:
+        key = (digest, size)
+        if key not in payloads:
             raise ValueError('ACQUISITION_PAYLOAD_MISMATCH')
+        bucket = payloads[key]
+        item = bucket.pop()
+        if not bucket:
+            del payloads[key]
         entries[ref] = (entry, item['text'].encode('utf-8'))
         citations.append({'capture_id': item['capture_id'], 'acquisition_capture_ref': ref})
     if payloads or len(entries) != expected_payloads:
@@ -227,7 +235,7 @@ class CapturedAvailabilityHistoryAdapter(CapturedAvailabilityAdapter):
                                                     read_schedule_capture)
 
         entries, citations = _bind_acquisition_record(evidence, inputs['acquisition_capture_id'],
-                                                      expected_payloads=len(evidence) - 1)
+                                                      expected_payloads=len(evidence) - 1, pair_identical=True)
         schedule, dependencies = _history_roles(entries)
         schedule_entry, schedule_body = schedule
         snapshot = read_schedule_capture(schedule_body, ScheduleDescriptor(
