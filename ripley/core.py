@@ -621,9 +621,16 @@ class Ripley:
                     packet['evidence'] = evidence_items
                     recorded = dict(packet, evidence=[{key: value for key, value in item.items()
                                                        if key != 'text'} for item in evidence_items])
-                self.ledger.add('execution_request', {'attempt_id': attempt.id, 'packet': recorded})
+                request = {'attempt_id': attempt.id, 'packet': recorded}
+                launch_options = {}
+                if evidence_fed:
+                    from .isolation import evidence_worker_runtime
+
+                    request['runtime'] = evidence_worker_runtime()
+                    launch_options['evidence_fed'] = True
+                self.ledger.add('execution_request', request)
                 observation = observe_subprocess(packet, deadline, timeout, self._subprocess_wait,
-                                                 spec.response_envelope_version)
+                                                 spec.response_envelope_version, **launch_options)
                 result_fields = observation.result
                 failure_fields = observation.failure
                 late_response = observation.late_response

@@ -156,14 +156,39 @@ def _on_timeout(proc, packet, declared_at, expected_envelope_version='1'):
     return ProcessObservation(failure=failure, late_response=late_response)
 
 
-def observe_subprocess(packet, deadline, timeout, wait_strategy, expected_envelope_version='1'):
+def evidence_worker_runtime():
+    # The evidence-fed host and Availability Worker use only the standard library.
+    # The child is launched with this same interpreter on this platform.
+    release = ('.'.join(map(str, sys.getwindowsversion()[:3]))
+               if os.name == 'nt' else os.uname().release)
+    return {'python_version': sys.version, 'platform': sys.platform,
+            'os_release': release,
+            'dependency_versions': {}}
+
+
+def _evidence_worker_environment(identity):
+    environment = {}
+    if os.name == 'nt' and 'SystemRoot' in os.environ:
+        # Windows subprocess startup and side-by-side assemblies use SystemRoot.
+        environment['SystemRoot'] = os.environ['SystemRoot']
+    if identity == 'test-availability-worker' and os.environ.get('RIPLEY_ENABLE_TEST_WORKERS') == '1':
+        environment['RIPLEY_ENABLE_TEST_WORKERS'] = '1'
+    return environment
+
+
+def observe_subprocess(packet, deadline, timeout, wait_strategy, expected_envelope_version='1',
+                       *, evidence_fed=False):
     request_bytes = canonical_json(packet)
     wait_seconds = timeout.total_seconds() if timeout is not None else None
     if wait_strategy is not None:
         wait_seconds = wait_strategy(wait_seconds)
+    launch_options = {}
+    if evidence_fed:
+        launch_options['env'] = _evidence_worker_environment(packet['worker_identity'])
     try:
         proc = subprocess.Popen([sys.executable, '-m', 'ripley.worker_host'],
-                                stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+                                stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+                                **launch_options)
     except (OSError, ValueError) as exc:
         return ProcessObservation(failure={'stage': 'host_failure', 'returncode': None,
             'launch_error': {'type': type(exc).__name__, 'message': str(exc)},
