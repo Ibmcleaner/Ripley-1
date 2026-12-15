@@ -235,8 +235,10 @@ def _closed_output_matches(value, schema):
 
 class IndependentValidator:
     identity = 'independent-validator'
-    version = '2'
-    ruleset = 'closed-output-shape-v2'
+    version = '1'
+    ruleset = 'output-shape-v1'
+    closed_version = '2'
+    closed_ruleset = 'closed-output-shape-v2'
 
     def validate(self, result, adapter):
         output = result.data['output']
@@ -245,12 +247,14 @@ class IndependentValidator:
             type(output[k]) is t for k, t in expected.items())
         contract = {k: t.__name__ for k, t in expected.items()}
         schema = getattr(adapter, 'independent_output_schema', None)
+        version, ruleset = self.version, self.ruleset
         if schema is not None:
+            version, ruleset = self.closed_version, self.closed_ruleset
             contract = {'top_level': contract, 'closed_schema': schema}
             if passed and not _closed_output_matches(output, schema):
                 raise ValueError('NESTED_OUTPUT_SCHEMA_MISMATCH')
         return {'result_id': result.id, 'validator': self.identity,
-                'validator_version': self.version, 'ruleset': self.ruleset,
+                'validator_version': version, 'ruleset': ruleset,
                 'result_hash': result.content_hash,
                 'contract_hash': content_hash(contract),
                 'passed': passed}

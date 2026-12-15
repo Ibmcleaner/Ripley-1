@@ -128,4 +128,6 @@ class ClosedValidatorTests(unittest.TestCase):
 
         result = Ripley().run(LegacyAdapter(), {})
         self.assertEqual(result['outcome'], 'pending_owner_approval')
+        self.assertEqual(result['validation'].data['validator_version'], '1')
+        self.assertEqual(result['validation'].data['ruleset'], 'output-shape-v1')
         self.assertEqual(result['validation'].data['contract_hash'], content_hash({'answer': 'mappingproxy'}))
