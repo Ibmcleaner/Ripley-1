@@ -19,6 +19,12 @@ def generate(controlled, output):
         if case_id != path.stem:
             raise ValueError('fixture filename mismatch')
         outcomes = [(label, normalize_case(case)) for label, case in load_cases(fixture)]
+        # The frozen R2 comparator predates rule attribution. Its input
+        # projection removes only the newly introduced rule identifiers.
+        for _, outcome in outcomes:
+            for key in ('governing', 'flags', 'excluded_evidence'):
+                for row in outcome[key]:
+                    row.pop('rule_id')
         if len(outcomes) == 1 and outcomes[0][0] is None:
             actual = outcomes[0][1]
         else:

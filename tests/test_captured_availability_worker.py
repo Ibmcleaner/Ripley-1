@@ -98,7 +98,7 @@ class CapturedAvailabilityTests(unittest.TestCase):
         case, _ = assemble(batch, partition(batch, schedule(game(100, 10, 11))), 100)
         self.assertEqual(content_hash(output['stage_a']), content_hash(normalize_case(case)))
         self.assertEqual(content_hash(output['stage_a']),
-                         '8e6a73aa253e74737b3fc9c7dbbe7fb8a0936879843aa62b78e2a95ea3a9ee43')
+                         'a722b3cf4cb3457c779048775ac4a13fdac071123b5970bcd65a75fa28f10afd')
         self.assertEqual(output['stage_a']['values'][0]['literal_value'], 'Out')
         self.assertEqual({item['capture_id'] for item in output['capture_citations']},
                          {entry['capture_id'] for entry in bundle[1]})
@@ -150,6 +150,7 @@ class CapturedAvailabilityTests(unittest.TestCase):
             'collections.abc:Mapping', 'datetime:datetime', 'types:MappingProxyType',
             '.core:IndependentValidator', '.core:Ledger', '.core:MockWorker',
             '.core:canonical_json', '.core:freeze', '.core:decode_protocol_object',
+            '.availability_output_schema:CAPTURED_OUTPUT',
             '.:player_availability_domain',
             '.sportsdataio_injury_reader:CaptureDescriptor',
             '.sportsdataio_injury_reader:read_weekly_capture',
@@ -247,7 +248,7 @@ class CapturedAvailabilityTests(unittest.TestCase):
         self.assertEqual(result['outcome'], 'pending_owner_approval', result['failure'])
         findings = result['result'].data['output']['availability_result']
         self.assertEqual(content_hash(findings['stage_a']),
-                         '8e6a73aa253e74737b3fc9c7dbbe7fb8a0936879843aa62b78e2a95ea3a9ee43')
+                         'a722b3cf4cb3457c779048775ac4a13fdac071123b5970bcd65a75fa28f10afd')
         self.assertEqual(len(streams), 2)
         self.assertTrue(streams[0])
         ledger_bytes = canonical_json(tuple(record.data for record in self.ledger.records.values()))

@@ -1,0 +1,255 @@
+{
+  "addition": "rule_id",
+  "base_manifest_sha256": "ebc9d660ef0694350b5565017447c139cfc74deab76f1b15ee981bd2b0f912da",
+  "cases": {
+    "F01": {
+      "F01": {
+        "excluded_evidence": [],
+        "flags": [],
+        "governing": [
+          "R-08",
+          "R-08",
+          "R-08"
+        ]
+      }
+    },
+    "F02": {
+      "F02": {
+        "excluded_evidence": [],
+        "flags": [],
+        "governing": [
+          "R-08"
+        ]
+      }
+    },
+    "F03": {
+      "F03": {
+        "excluded_evidence": [],
+        "flags": [],
+        "governing": [
+          "R-08",
+          "R-08"
+        ]
+      }
+    },
+    "F04": {
+      "F04": {
+        "excluded_evidence": [],
+        "flags": [],
+        "governing": [
+          "R-08"
+        ]
+      }
+    },
+    "F05": {
+      "F05": {
+        "excluded_evidence": [],
+        "flags": [],
+        "governing": [
+          "R-08"
+        ]
+      }
+    },
+    "F06": {
+      "F06": {
+        "excluded_evidence": [],
+        "flags": [
+          "R-11"
+        ],
+        "governing": [
+          "R-11",
+          "R-08"
+        ]
+      }
+    },
+    "F07": {
+      "F07": {
+        "excluded_evidence": [],
+        "flags": [
+          "R-10"
+        ],
+        "governing": [
+          "R-10"
+        ]
+      }
+    },
+    "F08": {
+      "F08": {
+        "excluded_evidence": [],
+        "flags": [],
+        "governing": [
+          "R-08"
+        ]
+      }
+    },
+    "F09": {
+      "F09": {
+        "excluded_evidence": [],
+        "flags": [],
+        "governing": [
+          "R-07",
+          "R-07"
+        ]
+      }
+    },
+    "F10": {
+      "F10": {
+        "excluded_evidence": [],
+        "flags": [],
+        "governing": [
+          "R-08"
+        ]
+      }
+    },
+    "F11": {
+      "F11": {
+        "excluded_evidence": [
+          "R-02"
+        ],
+        "flags": [
+          "R-02"
+        ],
+        "governing": []
+      }
+    },
+    "F12": {
+      "F12": {
+        "excluded_evidence": [
+          "R-03"
+        ],
+        "flags": [
+          "R-03"
+        ],
+        "governing": [
+          "R-08"
+        ]
+      }
+    },
+    "F13": {
+      "F13": {
+        "excluded_evidence": [
+          "R-03"
+        ],
+        "flags": [
+          "R-13"
+        ],
+        "governing": []
+      }
+    },
+    "F14": {
+      "F14": {
+        "excluded_evidence": [],
+        "flags": [
+          "R-05"
+        ],
+        "governing": []
+      }
+    },
+    "F15": {
+      "F15": {
+        "excluded_evidence": [],
+        "flags": [],
+        "governing": [
+          "R-08",
+          "R-08",
+          "R-08",
+          "R-08"
+        ]
+      }
+    },
+    "F16": {
+      "F16": {
+        "excluded_evidence": [],
+        "flags": [],
+        "governing": [
+          "R-08"
+        ]
+      }
+    },
+    "N01": {
+      "N01": {
+        "excluded_evidence": [],
+        "flags": [
+          "R-10",
+          "R-10"
+        ],
+        "governing": [
+          "R-10"
+        ]
+      }
+    },
+    "N02": {
+      "N02": {
+        "excluded_evidence": [
+          "R-04"
+        ],
+        "flags": [
+          "R-04"
+        ],
+        "governing": []
+      }
+    },
+    "N03": {
+      "N03-A": {
+        "excluded_evidence": [
+          "R-02"
+        ],
+        "flags": [
+          "R-02"
+        ],
+        "governing": []
+      },
+      "N03-B": {
+        "excluded_evidence": [],
+        "flags": [],
+        "governing": [
+          "R-07"
+        ]
+      },
+      "N03-C": {
+        "excluded_evidence": [],
+        "flags": [],
+        "governing": []
+      }
+    },
+    "N04": {
+      "N04": {
+        "excluded_evidence": [],
+        "flags": [
+          "R-05"
+        ],
+        "governing": []
+      }
+    },
+    "N05": {
+      "N05": {
+        "excluded_evidence": [],
+        "flags": [],
+        "governing": [
+          "R-08"
+        ]
+      }
+    },
+    "N06": {
+      "N06": {
+        "excluded_evidence": [
+          "R-02"
+        ],
+        "flags": [
+          "R-02"
+        ],
+        "governing": []
+      }
+    },
+    "N07": {
+      "N07": {
+        "excluded_evidence": [],
+        "flags": [
+          "R-01"
+        ],
+        "governing": []
+      }
+    }
+  },
+  "revision": "R3"
+}

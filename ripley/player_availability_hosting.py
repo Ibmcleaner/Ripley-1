@@ -18,6 +18,12 @@ class PlayerAvailabilityRulesAdapter:
     replay_policy = 'no'
     expected_output = {'availability_result': MappingProxyType}
 
+    @property
+    def independent_output_schema(self):
+        from .availability_output_schema import RULES_OUTPUT
+
+        return RULES_OUTPUT
+
     @staticmethod
     def _check_envelope(inputs):
         # Declaration is a tripwire, not evidence that data is actually fictional.
@@ -80,6 +86,12 @@ class CapturedAvailabilityAdapter:
     requires_evidence = True
     timeout_seconds = 15
     expected_output = {'availability_result': MappingProxyType}
+
+    @property
+    def independent_output_schema(self):
+        from .availability_output_schema import CAPTURED_OUTPUT
+
+        return CAPTURED_OUTPUT
 
     @staticmethod
     def check_evidence_inputs(inputs, capture_ids):
@@ -222,6 +234,12 @@ class CapturedAvailabilityHistoryAdapter(CapturedAvailabilityAdapter):
     domain_id = 'captured-player-availability-history'
     version = '1'
     expected_output = {'availability_history_result': MappingProxyType}
+
+    @property
+    def independent_output_schema(self):
+        from .availability_output_schema import HISTORY_OUTPUT
+
+        return HISTORY_OUTPUT
 
     @staticmethod
     def check_evidence_inputs(inputs, capture_ids):

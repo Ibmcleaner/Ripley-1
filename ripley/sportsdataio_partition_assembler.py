@@ -92,5 +92,5 @@ def _assemble_selection(batch, game_context, cutoff, evidence_policy, selected_o
     case = dict(game=game, cutoff=cutoff, snapshots=[dict(snapshot_id=batch.capture_ref,
         source_id=batch.source_id, captured_at=batch.received_at_utc, complete=False,
         availability_by_capture=evidence_policy['availability_by_capture'])],
-        observations=observations, evidence_policy={})
+        observations=observations, evidence_policy={'supplier_assigned_literals': {batch.source_id: ('Probable',)}})
     return case

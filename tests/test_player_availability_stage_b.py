@@ -1,4 +1,4 @@
-"""Stage B proof: unchanged Stage A rules in existing fictional inline governance."""
+"""Stage B proof of Stage A in existing fictional inline governance."""
 import argparse
 import ast
 import copy
@@ -24,7 +24,7 @@ from availability_fixture_loader import load_cases
 
 EVIDENCE = ROOT / 'fixtures/nfl-availability/category-a-r2'
 ORACLE = ROOT / 'tests/availability_acceptance_comparator.py'
-RULES_HASH = 'f29b9426e695d9460324ffec91f1063d31f6b08e01844bff334564a7bffc3b0b'
+RULES_HASH = 'f993dce9a3f9abbf36260e1b689fb620340f4bb1a93242fee98b5092c56507a0'
 MANIFEST_HASH = 'ebc9d660ef0694350b5565017447c139cfc74deab76f1b15ee981bd2b0f912da'
 ORACLE_HASH = '22e639408fd4968516593d2480025c0c93a9b167b725ac6cd0f3ea2958ff233f'
 CASES = tuple([f'F{i:02d}' for i in range(1, 17)] + [f'N{i:02d}' for i in range(1, 8)])
@@ -95,7 +95,11 @@ def generate_governed(evidence, actual):
             governed = run['result'].data['output']['availability_result']
             if canonical_json(governed) != canonical_json(direct):
                 raise AssertionError('direct/governed payload mismatch')
-            parts.append((label, json.loads(canonical_json(governed))))
+            legacy = json.loads(canonical_json(governed))
+            for key in ('governing', 'flags', 'excluded_evidence'):
+                for entry in legacy[key]:
+                    entry.pop('rule_id')
+            parts.append((label, legacy))
             count += 1
         if case_id == 'N03':
             if [label for label, _ in parts] != ['N03-A', 'N03-B', 'N03-C']:
@@ -159,7 +163,8 @@ class StageBTests(unittest.TestCase):
                 imports.update(a.name for a in n.names)
         self.assertEqual(imports, {'collections.abc', 'Mapping', 'datetime', 'types',
                                    'MappingProxyType', 'core', 'IndependentValidator', 'Ledger',
-                                   'MockWorker', 'canonical_json', 'freeze', '', 'player_availability_domain'})
+                                   'MockWorker', 'canonical_json', 'freeze', '', 'player_availability_domain',
+                                   'availability_output_schema', 'RULES_OUTPUT'})
         self.assertFalse(any(isinstance(n, ast.Name) and n.id in ('open', 'reference_actual', 'fixture_id')
                              for n in ast.walk(tree)))
         # No domain vocabulary tables or domain-value branching in the hosting module.
@@ -179,13 +184,15 @@ class StageBTests(unittest.TestCase):
         self.assertIs(delegated.call_args.args[0], run['snapshot'].data['inputs']['case'])
         self.assertIs(type(delegated.call_args.args[0]), MappingProxyType)
         self.assertEqual(canonical_json(run['result'].data['output']), canonical_json({'availability_result': sentinel}))
-        self.assertTrue(run['validation'].data['passed'])  # outer shape only
+        self.assertEqual(run['outcome'], 'blocked_validation_failure')
+        self.assertEqual(run['failure'].data['message'], 'NESTED_OUTPUT_SCHEMA_MISMATCH')
 
     def test_governed_population_and_external_comparator(self):
         with tempfile.TemporaryDirectory() as directory:
             temp = Path(directory)
             for relative in ('ripley/__init__.py', 'ripley/core.py', 'ripley/workers.py',
                              'ripley/player_availability_domain.py', 'ripley/player_availability_hosting.py',
+                             'ripley/availability_output_schema.py',
                              'tests/availability_fixture_loader.py', 'tests/test_player_availability_stage_b.py'):
                 target = temp / relative
                 target.parent.mkdir(parents=True, exist_ok=True)
@@ -245,8 +252,9 @@ class StageBTests(unittest.TestCase):
                          canonical_json(domain.normalize_case(freeze(inputs['case']))))
         self.assertEqual((v.data['result_id'], v.data['result_hash'], v.data['validator'], v.data['validator_version'],
                           v.data['ruleset'], v.data['passed']),
-                         (r.id, r.content_hash, 'independent-validator', '1', 'output-shape-v1', True))
-        self.assertEqual(v.data['contract_hash'], content_hash({'availability_result': 'mappingproxy'}))
+                         (r.id, r.content_hash, 'independent-validator', '2', 'closed-output-shape-v2', True))
+        self.assertEqual(v.data['contract_hash'], content_hash({'top_level': {'availability_result': 'mappingproxy'},
+            'closed_schema': hosting.PlayerAvailabilityRulesAdapter().independent_output_schema}))
         self.assertEqual((rev.data['result_id'], rev.data['validation_id'], rev.data['result_hash'],
                           rev.data['validation_hash'], rev.data['decision']),
                          (r.id, v.id, r.content_hash, v.content_hash, 'acceptable'))

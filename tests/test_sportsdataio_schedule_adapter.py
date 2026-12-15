@@ -302,7 +302,7 @@ class IntegrationTests(unittest.TestCase):
         tree=ast.parse(path.read_text(encoding='utf-8'))
         imports={n.module for n in ast.walk(tree) if isinstance(n,ast.ImportFrom)} | {a.name for n in ast.walk(tree) if isinstance(n,ast.Import) for a in n.names}
         self.assertEqual(imports,{'collections.abc','dataclasses','datetime','hashlib','json','math','re','types'})
-        for name,expected in [('sportsdataio_injury_reader.py','610f5f702b554272d8d9e15be9d4e2dfadd63901c6075aed28fec248ba9ed555'),('player_availability_domain.py','f29b9426e695d9460324ffec91f1063d31f6b08e01844bff334564a7bffc3b0b')]:
+        for name,expected in [('sportsdataio_injury_reader.py','a06c30b62de06f8f43df08246f169594964fdc74318dd58d994703c21629cb62'),('player_availability_domain.py','f993dce9a3f9abbf36260e1b689fb620340f4bb1a93242fee98b5092c56507a0')]:
             self.assertEqual(hashlib.sha256((ROOT/'ripley'/name).read_bytes()).hexdigest(),expected)
         self.assertNotIn('sportsdataio', (ROOT/'ripley/player_availability_domain.py').read_text().lower())
         self.assertNotIn('sportsdataio_schedule_adapter',(ROOT/'ripley/sportsdataio_injury_reader.py').read_text())
