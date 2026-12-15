@@ -13,20 +13,25 @@ from ripley.nfl_availability import NflAvailabilityAdapter
 from ripley.workers import spec_for
 from ripley.reader import LineReaderWorker, ReaderAdapter, evidence_is_valid
 from ripley.player_availability_hosting import CapturedAvailabilityAdapter, CapturedAvailabilityWorker
+from ripley.player_availability_hosting import (CapturedAvailabilityHistoryAdapter,
+                                                CapturedAvailabilityHistoryWorker)
 
 
 WORKERS = {'mock-worker': MockWorker, 'line-reader': LineReaderWorker,
-           CapturedAvailabilityWorker.identity: CapturedAvailabilityWorker}
+           CapturedAvailabilityWorker.identity: CapturedAvailabilityWorker,
+           CapturedAvailabilityHistoryWorker.identity: CapturedAvailabilityHistoryWorker}
 ADAPTERS = {'synthetic-inventory': InventoryAdapter, 'nfl-availability': NflAvailabilityAdapter,
             'source-reading': ReaderAdapter,
-            CapturedAvailabilityAdapter.domain_id: CapturedAvailabilityAdapter}
+            CapturedAvailabilityAdapter.domain_id: CapturedAvailabilityAdapter,
+            CapturedAvailabilityHistoryAdapter.domain_id: CapturedAvailabilityHistoryAdapter}
 if os.environ.get('RIPLEY_ENABLE_TEST_WORKERS') == '1':
     from ripley.synthetic import TestBehaviorWorker
     WORKERS['test-behavior-worker'] = TestBehaviorWorker
     from ripley.reader import TestReaderWorker
     WORKERS['test-reader-worker'] = TestReaderWorker
-    from ripley.player_availability_hosting import TestAvailabilityWorker
+    from ripley.player_availability_hosting import TestAvailabilityHistoryWorker, TestAvailabilityWorker
     WORKERS[TestAvailabilityWorker.identity] = TestAvailabilityWorker
+    WORKERS[TestAvailabilityHistoryWorker.identity] = TestAvailabilityHistoryWorker
 
 IDENTITY_FIELDS = ('envelope_version', 'attempt_id', 'task_id', 'task_type', 'domain_id',
                    'domain_version', 'worker_identity')

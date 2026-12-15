@@ -83,21 +83,7 @@ class CapturedAvailabilityAdapter:
 
     @staticmethod
     def check_evidence_inputs(inputs, capture_ids):
-        if (not isinstance(inputs, Mapping) or set(inputs) != {
-                'game_id', 'cutoff', 'evaluation_at', 'evidence_policy', 'acquisition_capture_id'}
-                or type(inputs['game_id']) is not int
-                or inputs['evidence_policy'] != 'fictional-availability-by-capture'
-                or not isinstance(inputs['acquisition_capture_id'], str)):
-            raise ValueError('AVAILABILITY_PARAMETERS_INVALID')
-        if len(capture_ids) != 4 or inputs['acquisition_capture_id'] not in capture_ids:
-            raise ValueError('AVAILABILITY_BUNDLE_INVALID')
-        for key in ('cutoff', 'evaluation_at'):
-            try:
-                instant = datetime.fromisoformat(inputs[key].replace('Z', '+00:00'))
-                if instant.utcoffset() is None:
-                    raise ValueError
-            except (AttributeError, TypeError, ValueError):
-                raise ValueError('AVAILABILITY_PARAMETERS_INVALID') from None
+        _check_captured_inputs(inputs, capture_ids, 'fictional-availability-by-capture', (4,))
 
     def snapshot_metadata(self, inputs):
         return {'observed_at': inputs['evaluation_at'], 'sources': ('captured-evidence',),
@@ -143,12 +129,29 @@ _STAGE_A_KEYS = frozenset((
 ))
 
 
+def _check_captured_inputs(inputs, capture_ids, policy, bundle_sizes):
+    if (not isinstance(inputs, Mapping) or set(inputs) != {
+            'game_id', 'cutoff', 'evaluation_at', 'evidence_policy', 'acquisition_capture_id'}
+            or type(inputs['game_id']) is not int or inputs['evidence_policy'] != policy
+            or not isinstance(inputs['acquisition_capture_id'], str)):
+        raise ValueError('AVAILABILITY_PARAMETERS_INVALID')
+    if len(capture_ids) not in bundle_sizes or inputs['acquisition_capture_id'] not in capture_ids:
+        raise ValueError('AVAILABILITY_BUNDLE_INVALID')
+    for key in ('cutoff', 'evaluation_at'):
+        try:
+            instant = datetime.fromisoformat(inputs[key].replace('Z', '+00:00'))
+            if instant.utcoffset() is None:
+                raise ValueError
+        except (AttributeError, TypeError, ValueError):
+            raise ValueError('AVAILABILITY_PARAMETERS_INVALID') from None
+
+
 def _descriptor_fields(entry):
     return (entry['capture_id'], entry['endpoint'], entry['bytes'], entry['sha256'],
             entry['request_started_at_utc'], entry['response_received_at_utc'])
 
 
-def _bind_acquisition_record(evidence, acquisition_id):
+def _bind_acquisition_record(evidence, acquisition_id, expected_payloads=3, *, pair_identical=False):
     from .core import decode_protocol_object
 
     payloads = {}
@@ -157,9 +160,13 @@ def _bind_acquisition_record(evidence, acquisition_id):
             manifest = item['text']
         else:
             key = (item['content_sha256'], item['size_bytes'])
-            if key in payloads:
+            if key in payloads and not pair_identical:
                 raise ValueError('ACQUISITION_PAYLOAD_AMBIGUOUS')
-            payloads[key] = item
+            payloads.setdefault(key, []).append(item)
+    if pair_identical:
+        for bucket in payloads.values():
+            # Pop the lowest ledger identifier first, independently of delivery order.
+            bucket.sort(key=lambda item: item['capture_id'], reverse=True)
     entries = {}
     citations = [{'capture_id': acquisition_id, 'acquisition_capture_ref': None}]
     for line in manifest.split('\n'):
@@ -176,12 +183,16 @@ def _bind_acquisition_record(evidence, acquisition_id):
                 raise ValueError
         except (KeyError, TypeError, ValueError, RecursionError):
             raise ValueError('ACQUISITION_RECORD_INVALID') from None
-        item = payloads.pop((digest, size), None)
-        if item is None:
+        key = (digest, size)
+        if key not in payloads:
             raise ValueError('ACQUISITION_PAYLOAD_MISMATCH')
+        bucket = payloads[key]
+        item = bucket.pop()
+        if not bucket:
+            del payloads[key]
         entries[ref] = (entry, item['text'].encode('utf-8'))
         citations.append({'capture_id': item['capture_id'], 'acquisition_capture_ref': ref})
-    if payloads or len(entries) != 3:
+    if payloads or len(entries) != expected_payloads:
         raise ValueError('ACQUISITION_PAYLOAD_MISMATCH')
     return entries, citations
 
@@ -205,3 +216,82 @@ class TestAvailabilityWorker(CapturedAvailabilityWorker):
             raise RuntimeError('unexpected inherited environment')
         with socket.create_connection(('127.0.0.1', 1), timeout=0.1):
             raise AssertionError('connect unexpectedly succeeded')
+
+
+class CapturedAvailabilityHistoryAdapter(CapturedAvailabilityAdapter):
+    domain_id = 'captured-player-availability-history'
+    version = '1'
+    expected_output = {'availability_history_result': MappingProxyType}
+
+    @staticmethod
+    def check_evidence_inputs(inputs, capture_ids):
+        _check_captured_inputs(inputs, capture_ids, 'fictional-availability-history', range(4, 17, 2))
+
+    def reconcile(self, inputs, evidence):
+        from .sportsdataio_history_assembler import assemble_game_history
+        from .sportsdataio_injury_reader import CaptureDescriptor, read_weekly_capture
+        from .sportsdataio_option_c_report import report_game_history
+        from .sportsdataio_schedule_adapter import (ScheduleDescriptor, partition_batch_games,
+                                                    read_schedule_capture)
+
+        entries, citations = _bind_acquisition_record(evidence, inputs['acquisition_capture_id'],
+                                                      expected_payloads=len(evidence) - 1, pair_identical=True)
+        schedule, dependencies = _history_roles(entries)
+        schedule_entry, schedule_body = schedule
+        snapshot = read_schedule_capture(schedule_body, ScheduleDescriptor(
+            *_descriptor_fields(schedule_entry), schedule_entry.get('requested_season')))
+        partitions = []
+        for weekly_ref, timeframe_ref in dependencies:
+            weekly, weekly_body = entries[weekly_ref]
+            timeframe, timeframe_body = entries[timeframe_ref]
+            batch = read_weekly_capture(weekly_body, CaptureDescriptor(*_descriptor_fields(weekly), timeframe_ref),
+                                        timeframe_body, CaptureDescriptor(*_descriptor_fields(timeframe)))
+            partitions.append((snapshot, partition_batch_games(batch, snapshot, cutoff=inputs['cutoff'],
+                                                               evaluation_at=inputs['evaluation_at'])))
+        assembled = assemble_game_history(partitions, inputs['game_id'],
+                                          evidence_policy={'availability_by_capture': True})
+        report = report_game_history(assembled)
+        players = report['players']
+        report['players'] = [{'identity': identity, **players[identity]} for identity in sorted(players)]
+        stage_a = player_availability_domain.normalize_case(assembled[0])
+        if set(stage_a) - _STAGE_A_KEYS:
+            raise ValueError('AVAILABILITY_RESULT_INVALID')
+        return {'availability_history_result': _history_json({
+            'option_c_report': report, 'stage_a': stage_a, 'capture_citations': citations,
+        })}
+
+
+def _history_roles(entries):
+    schedules, timeframes, dependencies = [], set(), []
+    for ref, (entry, _) in entries.items():
+        endpoint, dependency = entry['endpoint'], entry['depends_on_capture_id']
+        if endpoint == 'injuries-week' and dependency:
+            dependencies.append((ref, dependency))
+        elif endpoint == 'timeframes-current' and dependency is None:
+            timeframes.add(ref)
+        elif endpoint == 'schedules-basic' and dependency is None:
+            schedules.append(entries[ref])
+        else:
+            raise ValueError('AVAILABILITY_HISTORY_BUNDLE_INVALID')
+    linked = {dependency for _, dependency in dependencies}
+    if len(schedules) != 1 or not 1 <= len(dependencies) <= 7 or linked != timeframes or len(linked) != len(dependencies):
+        raise ValueError('AVAILABILITY_HISTORY_BUNDLE_INVALID')
+    return schedules[0], dependencies
+
+
+def _history_json(value):
+    if isinstance(value, Mapping):
+        return {key: _history_json(item) for key, item in value.items()}
+    if isinstance(value, (set, frozenset)):
+        return sorted((_history_json(item) for item in value), key=canonical_json)
+    if isinstance(value, (tuple, list)):
+        return [_history_json(item) for item in value]
+    return value
+
+
+class CapturedAvailabilityHistoryWorker(CapturedAvailabilityWorker):
+    identity = 'player-availability-history-worker'
+
+
+class TestAvailabilityHistoryWorker(TestAvailabilityWorker):
+    identity = 'test-availability-history-worker'
