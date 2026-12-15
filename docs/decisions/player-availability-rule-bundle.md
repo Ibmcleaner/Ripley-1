@@ -1,6 +1,6 @@
 # Decision record: Player Availability Rule Change Bundle
 
-Upon owner merge of the Rule Change Bundle pull request, the fictional implementation is PARTIALLY VERIFIED. Claude reviews the exact head. Robert approves the final rule table before merge. B-PRODUCTION NOT CLEARED.
+Upon owner merge of the Rule Change Bundle pull request, the fictional implementation is PARTIALLY VERIFIED. Claude reviews the exact head. Robert approved the final rule table on December 14, 2026. B-PRODUCTION NOT CLEARED.
 
 ## Owner rulings and review boundary
 
@@ -9,6 +9,7 @@ Claude reported these owner rulings on Monday, December 14, 2026, Central time.
 - 1:23 PM, Robert to Claude, “yes to 4”. Decision 4 authorizes R-14 parts a through e.
 - About 1:38 PM, Robert through the Chair, “APPROVE DECISIONS 1, 2, 3, 5, AND 6 AS PROPOSED.” This authorizes the existing safeguards as a set, R-05 and R-06, the Core validator change, and the build after the History Worker review gate.
 - 6:20 PM, Robert to Claude, “approved”. This authorizes corrected descriptions of R-03, R-04, R-05, R-09, R-10 and R-11 with no behavior change.
+- Monday, December 14, 2026, 6:49 PM Central, Robert to Claude, “approved”, in reply to “do you approve the rule table, with the cross-source line added, and the revised 23 expected answers?” This approves the final rule table in this record and Category A R3.
 
 The [revision 2 assignment](https://drive.google.com/file/d/1SYAaBIY5evE_kFcRgKCWaNK4fuIyNC0F/view) has SHA-256 `28628d1611afc6a48854fbf2777ca5e7269816f8b838e2930ed87f8e4295c337`. Claude's subsequent instructions make the existing code controlling for Part A and give the test-only independent re-deriver the original neutral case and an unlabeled result. The merge base is `2aed8cf250f7b385b2aca111f0d4ebebf7e8373f`.
 
