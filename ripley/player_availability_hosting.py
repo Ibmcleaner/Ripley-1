@@ -5,7 +5,6 @@ not authenticated provenance or a privacy control.
 """
 from collections.abc import Mapping
 from datetime import datetime
-import re
 from types import MappingProxyType
 
 from .core import IndependentValidator, Ledger, MockWorker, canonical_json, freeze
@@ -249,14 +248,15 @@ class CapturedAvailabilityHistoryAdapter(CapturedAvailabilityAdapter):
         policy = cls.fictional_policy
         if isinstance(inputs, Mapping) and inputs.get('evidence_policy') == cls.owner_local_policy:
             authorization = inputs.get('authorization_ref')
-            if type(authorization) is not str or re.fullmatch(
-                r'[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z', authorization
-            ) is None:
+            if type(authorization) is not str or len(authorization) != 20 or not authorization.endswith('Z'):
                 raise ValueError('AVAILABILITY_PARAMETERS_INVALID')
+            utc_text = authorization[:-1] + '+00:00'
             try:
-                datetime.fromisoformat(authorization[:-1] + '+00:00')
+                instant = datetime.fromisoformat(utc_text)
             except ValueError:
                 raise ValueError('AVAILABILITY_PARAMETERS_INVALID') from None
+            if instant.isoformat(timespec='seconds') != utc_text:
+                raise ValueError('AVAILABILITY_PARAMETERS_INVALID')
             # The timestamp references an owner decision held outside the engine.
             inputs = {key: value for key, value in inputs.items() if key != 'authorization_ref'}
             policy = cls.owner_local_policy
