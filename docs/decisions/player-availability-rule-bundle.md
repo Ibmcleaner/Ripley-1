@@ -41,6 +41,7 @@ The [revision 2 assignment](https://drive.google.com/file/d/1SYAaBIY5evE_kFcRgKC
 - R-06 and R-07 follow the amended missing-state boundary. R-06 also attributes the existing closed practice vocabulary. Declared missing status takes precedence over literal classification, and a supplied missing state can also be `NOT APPLICABLE` or `EXTRACTION FAILURE`.
 - R-08 describes grouping by the full namespaced identity and component, same-time ties, and representative selection. R-09 accepts the declared pair without proving chronological order independently. R-10 compares literal and missing-state pairs and can also flag unresolved chronology.
 - R-11 requires that every eligible row in the comparable context resolve and that at least one comparable row exists. R-12 additionally requires the due time to have been reached and all values to precede it. R-13 adds no new disposition or separately published disposition field.
+- The supplier-assigned literal match is exact and case-sensitive. Across sources, a supplier-assigned value at one source's latest capture and an accepted designation at another source's latest capture are compared under R-10 and produce an unresolved conflict; the SportsDataIO path has one source and does not exercise this.
 
 R-04 evidence on the SportsDataIO path is affirmative. Every observation reaching Stage A carries validated `season`, `week`, and `competition`. Both the [weekly reader assembly](../../ripley/sportsdataio_injury_reader.py#L373) and [partition assembly](../../ripley/sportsdataio_partition_assembler.py#L82) copy those keys from batch scope. The History assembler combines the resulting observations.
 
@@ -48,4 +49,12 @@ R-04 evidence on the SportsDataIO path is affirmative. Every observation reachin
 
 Category A R2 remains byte-identical and still passes its frozen oracle after removing only the new rule IDs. [Category A R3](../../fixtures/nfl-availability/category-a-r3/README.md) adds rule IDs beside R2. Separate test-only re-derivation receives the original neutral case and the result with rule IDs stripped. It shares no Stage A helpers and records no new provenance in output. The History Worker pin changes because flags and governing entries now carry rule identifiers. The first captured Worker pin changes for the same reason.
 
+Category A does not exercise R-06, R-09, R-12, or R-14. The targeted tests are:
+
+- R-06 and R-14 — `test_supplier_assigned_with_and_without_source_declaration` in [the rule-bundle tests](../../tests/test_availability_rule_bundle.py).
+- R-09 — `test_same_output_needs_case_to_distinguish_chronology_and_replacement` in [the rule-bundle tests](../../tests/test_availability_rule_bundle.py).
+- R-12 — `test_supported_reporting_expectation_changes_staleness` in [the Stage A tests](../../tests/test_player_availability_stage_a.py).
+
 The version 2 independent validator adds an opt-in closed schema distinct from the provider's dispatch schema. It validates exact nested keys, structural types, and declared enums. It binds the declared schema into the validation contract hash. It does not interpret designation semantics, verify citation provenance, or re-run the rules. The three fictional availability adapters declare schemas and use `closed-output-shape-v2`. Adapters without a declaration retain version 1, `output-shape-v1`, and their previous pass/fail behavior and contract hash. The earlier frozen recovery regression stays intact. No provider dispatch, credential, or real capture was used.
+
+A nested schema mismatch is recorded as an execution failure at the validation stage with the fixed message NESTED_OUTPUT_SCHEMA_MISMATCH, the run outcome is blocked_validation_failure, and no validation or approval record is written.
