@@ -354,7 +354,6 @@ Known small items:
 Owner decision needed:
 - Stage 2B-A ACCEPTED AND CLOSED upon owner merge of PR #71; no outstanding Stage 2B-A acceptance gate. Stage 2B-B ACCEPTED AND CLOSED upon owner merge of PR #73. No outstanding Stage 2B-B acceptance gate. Any further implementation requires separate owner release. An owner-approved source vocabulary table remains a prerequisite before future real-data use requiring canonicalization of unsupported provider wording; this does not reopen Stage 2B-A. Milestone 2A closure and PR #68 merge did not themselves authorize implementation. B-R&D PASS for bounded research only, B-PRODUCTION NOT CLEARED; controlled evidence cannot substitute for real mapping evidence. The Source Dataset Provenance Phase is closed; Foundation Exit is released; the bounded Stage 2B-A release is complete and no further implementation is authorized. Layer 2 is deferred and is not automatically next. Deferred items and their classifications are in docs/source-dataset-provenance-phase-exit.md, section 12, and docs/governed-reader-path-phase-exit.md, section 11; none is authorized.
 - Which evidence audience the first real evaluation must satisfy (internal development, customer-facing, or skeptical external auditor), and whether a real evaluation may begin with external prospective validity unmet and the limit stated.
-- The owner must switch the required GitHub Actions check on main to the new name after the new check passes and Claude approves the exact rename head. See the [release-control decision record](decisions/release-control-rollback-drill.md).
 - A real consumer for what Ripley One produces. Three necessity reviews found no further platform capability justified without one. Inventory Receiving Exception Review is the standing candidate and needs a real operator and documents the owner is permitted to use.
 - Whether a person may resubmit a blocked reader task. Permitted now because the reader is local and free (ADR-016 decision 25). Must be decided again before any reader that costs money.
 - Repository visibility, licensing and any commercial workstream. Each requires a separate owner decision. None is made by the owner direction recorded in section 1.
@@ -486,7 +485,7 @@ Infrastructure candidates raised for Sprint 7 and later:
 | Milestone table and maturity labels | docs/project-status.md |
 | Model role cards and catch-up prompts | docs/onboarding/ |
 | Capture receipts and the artifact store | docs/capture.md, docs/decisions/sprint-7-adrs.md, docs/decisions/sprint-10-adrs.md |
-| Required Linux CI check on main | docs/ci.md, .github/workflows/tests.yml, .github/scripts/ci_tests.py |
+| Required Linux CI check on main and completed rollback drill | Robert reports that he switched the required check to `Linux full suite (required)` before merging PR #89. The rollback drill passed, and Claude verified that PR #91 restored the pre-marker tree exactly. See the [release-control decision record](decisions/release-control-rollback-drill.md), docs/ci.md, .github/workflows/tests.yml, and .github/scripts/ci_tests.py. |
 | Offline Infrastructure Phase exit record | docs/offline-infrastructure-phase-exit.md |
 | Proposal grounding | docs/grounding.md, docs/decisions/source-interpretation-sprint-1-adrs.md |
 | Semantic review | docs/semantic-review.md, docs/decisions/source-interpretation-sprint-2-adrs.md |
