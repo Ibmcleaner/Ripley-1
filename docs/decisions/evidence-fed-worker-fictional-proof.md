@@ -1,6 +1,6 @@
 # Decision record: deterministic evidence-fed Worker
 
-Status: Owner-authorized fictional proof, pending independent review of draft PR #80. B-PRODUCTION NOT CLEARED.
+Claude approved PR #80 at head `1c61ea3fbc7a0a4e06356e4267e6022e0093d7b3` and verified merge commit `4b67d2745e243795b8cbf3c37d14cc5af0e54f1f` on December 11, 2026. B-PRODUCTION NOT CLEARED.
 
 Robert Legorreta confirmed his exact authorization words on Friday December 11, 2026, at 1:44 PM Central.
 

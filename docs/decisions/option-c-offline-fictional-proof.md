@@ -6,7 +6,7 @@ Upon owner merge of PR #85, status is PARTIALLY VERIFIED (fictional only). B-PRO
 
 The owner chat is the authorization source. [Issue #84](https://github.com/Ibmcleaner/Ripley-1/issues/84) tracks the scope and relays the build and mixed-row rulings. The accepted policy artifact has SHA-256 `7bac2da3f5c45a36131ef95d7a9b116d8fa3b37f8c03caddc8c9ca08e26b291e`.
 
-- Decisions 1–3 and the fictional expected answers were approved, as relayed by Copilot. The verbatim text for those two rulings is pending reconciliation to the original chat.
+- The Chair relayed approval of Decisions 1–3 and the fictional expected answers on December 11, 2026. Robert’s exact words are not held in this record.
 - M5 team-change ruling, quoted in Copilot's handoff to Claude: “APPROVE M5 as proposed,”
 - Mixed-row ruling, in Robert's own Copilot message: “APPROVE the mixed-row-state rule”.
 - Build authorization, quoted verbatim in Copilot's implementation handoff: “GO OPTION C OFFLINE PROOF”.
