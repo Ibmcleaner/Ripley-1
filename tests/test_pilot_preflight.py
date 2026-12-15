@@ -31,7 +31,22 @@ class PilotPreflightTests(unittest.TestCase):
     def setUp(self):
         temp = tempfile.TemporaryDirectory()
         self.addCleanup(temp.cleanup)
-        self.repo = Path(temp.name)
+        workspace = Path(temp.name)
+        git_config = workspace / 'gitconfig'
+        git_config.touch()
+        self.repo = workspace / 'repo'
+        self.repo.mkdir()
+        run = subprocess.run
+
+        def run_fixture_command(*args, **kwargs):
+            # Fixture commands must not inherit the caller's Git repository,
+            # configuration injection, or hooks from system/global config.
+            env = {key: value for key, value in os.environ.items()
+                   if not key.upper().startswith('GIT_')}
+            env.update(GIT_CONFIG_NOSYSTEM='1', GIT_CONFIG_GLOBAL=str(git_config))
+            return run(*args, env=env, **kwargs)
+
+        self.enterContext(patch.object(subprocess, 'run', new=run_fixture_command))
         for directory in ('ripley', 'scripts', 'fixtures'):
             shutil.copytree(ROOT / directory, self.repo / directory,
                             ignore=shutil.ignore_patterns('__pycache__', '*.pyc'))

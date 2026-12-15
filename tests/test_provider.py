@@ -8,6 +8,7 @@ import os
 from pathlib import Path
 import socket
 import subprocess
+import sys
 import tempfile
 from types import SimpleNamespace
 import unittest
@@ -605,18 +606,58 @@ class ProviderContract(ProviderFixtures):
 
     def test_p6_15_startup_budget(self):
         self.adapter.timeout_seconds = 10
-        with patch.dict(os.environ, {'RIPLEY_MOCK_PROVIDER_SCRIPT': 'startup_delay:3'}):
-            run = self.run_provider()
-        failure = run['failure'].data
-        self.assertEqual(run['outcome'], 'blocked_worker_failure')
-        self.assertEqual(failure['provider_error'], 'insufficient_time')
-        self.assertEqual(failure['dispatch']['observation'], 'not_sent')
-        self.assertEqual(failure['remote_outcome'], 'failed_before_send')
-        self.assertIsNone(failure['dispatch']['sent_at'])
-        self.assertIn('sdk_invoked=false', failure['error']['detail'])
-        self.assertIn('mock_requests_seen=0', failure['error']['detail'])
-        self.assertEqual(dispatches_consumed(self.ledger, run['task'].data['task_key']), 0)
-        self.assertEqual(self.run_provider()['outcome'], 'pending_owner_approval')
+        # The worker budget uses elapsed startup time. Drive that clock in
+        # the real child rather than relying on how quickly Windows starts it.
+        # The parent deadline and host watchdog still use the real clock.
+        clocked_host = """
+from datetime import datetime, timedelta
+import sys
+from types import SimpleNamespace
+from unittest.mock import patch
+
+from ripley import providers, worker_host
+
+original_produce = providers.AnthropicWorker.produce
+
+def produce(worker, task, snapshot, adapter):
+    instant = datetime.fromisoformat(task['deadline_at']) - timedelta(seconds=10)
+
+    class FixtureClock(datetime):
+        @classmethod
+        def now(cls, tz=None):
+            return instant.astimezone(tz)
+
+    def advance(seconds):
+        nonlocal instant
+        instant += timedelta(seconds=seconds)
+
+    with patch.object(providers, 'datetime', FixtureClock), patch.object(
+        providers, 'time', SimpleNamespace(sleep=advance)
+    ):
+        return original_produce(worker, task, snapshot, adapter)
+
+with patch.object(providers.AnthropicWorker, 'produce', produce):
+    sys.exit(worker_host.main())
+"""
+        start_process = subprocess.Popen
+
+        def start_clocked_host(command, **kwargs):
+            self.assertEqual(command, [sys.executable, '-m', 'ripley.worker_host'])
+            return start_process([sys.executable, '-c', clocked_host], **kwargs)
+
+        with patch.object(subprocess, 'Popen', new=start_clocked_host):
+            with patch.dict(os.environ, {'RIPLEY_MOCK_PROVIDER_SCRIPT': 'startup_delay:3'}):
+                run = self.run_provider()
+            failure = run['failure'].data
+            self.assertEqual(run['outcome'], 'blocked_worker_failure')
+            self.assertEqual(failure['provider_error'], 'insufficient_time')
+            self.assertEqual(failure['dispatch']['observation'], 'not_sent')
+            self.assertEqual(failure['remote_outcome'], 'failed_before_send')
+            self.assertIsNone(failure['dispatch']['sent_at'])
+            self.assertIn('sdk_invoked=false', failure['error']['detail'])
+            self.assertIn('mock_requests_seen=0', failure['error']['detail'])
+            self.assertEqual(dispatches_consumed(self.ledger, run['task'].data['task_key']), 0)
+            self.assertEqual(self.run_provider()['outcome'], 'pending_owner_approval')
 
     def test_p6_01_provider_preconditions(self):
         for timeout in (None, 0.1, 9):
