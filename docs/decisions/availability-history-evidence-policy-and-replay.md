@@ -4,7 +4,15 @@ Upon owner merge, Ripley One publishes this History Worker proof. Status is PART
 
 ## Owner authorization
 
-Claude relayed Robert's authorization to build on December 15, 2026. Claude is to supply Robert's exact words and time before merge.
+Claude recorded Robert's reply to him on Tuesday December 15, 2026, 5:12 PM Central.
+
+> yes approved
+
+Claude's question
+
+> do you approve building the fictional proof now, and do you approve installing the capture extension on Wednesday after your morning run.
+
+This record applies the reply to the first part of Claude's question. It authorizes building the fictional proof in the [assignment file](https://drive.google.com/file/d/1G7W2T9cyC76Dkyu8NoZ0GosfnxNUXEj1/view), SHA-256 `74a586d12afc95ac9e07df3df36f7f1094b3ad7d1e9e8e028281d6899358d44b`, on base `18fc4c7c75d7cad71fa210494c5efb2197288413`. Real evidence and any real run require separate authorization.
 
 ## Evidence policy
 
