@@ -13,7 +13,7 @@ from ripley import sportsdataio_injury_reader as reader
 from ripley.player_availability_domain import normalize_case
 
 ROOT = Path(__file__).resolve().parents[1]
-RULES_SHA = 'f29b9426e695d9460324ffec91f1063d31f6b08e01844bff334564a7bffc3b0b'
+RULES_SHA = 'f993dce9a3f9abbf36260e1b689fb620340f4bb1a93242fee98b5092c56507a0'
 FICTIONAL_SCOPE = {'ApiSeason': '2042REG', 'ApiWeek': '9'}
 FICTIONAL_ROW = {'InjuryID': 7001, 'PlayerID': 8001, 'SeasonType': 1,
                  'Season': 2042, 'Week': 9, 'Team': 'FICTION-A', 'Status': 'Out'}
@@ -505,7 +505,7 @@ class AssemblyTests(ReaderAssertions):
         c = assemble(batch())
         self.assertEqual(set(c),{'game','cutoff','snapshots','observations','evidence_policy'})
         self.assertEqual(set(c['game']),set(GAME)-{'associated_source_teams'})
-        self.assertEqual(c['evidence_policy'],{})
+        self.assertEqual(c['evidence_policy'], {'supplier_assigned_literals': {reader.SOURCE_ID: ('Probable',)}})
         self.assertNotIn('description_component',c['observations'][0])
         self.assertEqual(c['observations'][0]['field_type'],'designation')
         self.assertNotIn('source_team',c['observations'][0])

@@ -213,20 +213,46 @@ class MockWorker:
         return adapter.predict(data['inputs'])
 
 
+def _closed_output_matches(value, schema):
+    kind, *arguments = schema
+    if kind == 'object':
+        fields, = arguments
+        return (isinstance(value, Mapping) and set(value) == set(fields)
+                and all(_closed_output_matches(value[key], field) for key, field in fields.items()))
+    if kind == 'array':
+        element, = arguments
+        return isinstance(value, tuple) and all(_closed_output_matches(item, element) for item in value)
+    if kind == 'tuple':
+        return (isinstance(value, tuple) and len(value) == len(arguments)
+                and all(_closed_output_matches(item, field) for item, field in zip(value, arguments)))
+    if kind == 'one_of':
+        return any(_closed_output_matches(value, variant) for variant in arguments)
+    if kind == 'enum':
+        return any(type(value) is type(item) and value == item for item in arguments)
+    allowed = {'str': str, 'int': int, 'bool': bool, 'float': float, 'null': type(None)}
+    return type(value) is allowed[kind]
+
+
 class IndependentValidator:
     identity = 'independent-validator'
-    version = '1'
-    ruleset = 'output-shape-v1'
+    version = '2'
+    ruleset = 'closed-output-shape-v2'
 
     def validate(self, result, adapter):
         output = result.data['output']
         expected = adapter.expected_output
         passed = isinstance(output, Mapping) and set(output) == set(expected) and all(
             type(output[k]) is t for k, t in expected.items())
+        contract = {k: t.__name__ for k, t in expected.items()}
+        schema = getattr(adapter, 'independent_output_schema', None)
+        if schema is not None:
+            contract = {'top_level': contract, 'closed_schema': schema}
+            if passed and not _closed_output_matches(output, schema):
+                raise ValueError('NESTED_OUTPUT_SCHEMA_MISMATCH')
         return {'result_id': result.id, 'validator': self.identity,
                 'validator_version': self.version, 'ruleset': self.ruleset,
                 'result_hash': result.content_hash,
-                'contract_hash': content_hash({k: t.__name__ for k, t in expected.items()}),
+                'contract_hash': content_hash(contract),
                 'passed': passed}
 
 

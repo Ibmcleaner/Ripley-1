@@ -109,7 +109,7 @@ class CapturedAvailabilityHistoryTests(unittest.TestCase):
                           if (entry['acquisition_capture_ref'] or '').startswith('timeframe-')],
                          sorted(bundle[1][index]['capture_id'] for index in (1, 3, 5)))
         self.assertEqual(content_hash(output),
-                         '3de2aec2b46cf42aee99be0b7fa341e81c53469b4caab6b14aed7d0cb917066f')
+                         '1d31a9c6441d4bc37bd0506b44ff763dfdde841f729b97b32f2ac20762f0535a')
 
     def test_identical_weekly_payloads_keep_each_declared_time_and_pair_by_id(self):
         for moments in ((EARLY, LATE), (EARLY, MID, LATE)):

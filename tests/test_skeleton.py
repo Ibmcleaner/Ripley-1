@@ -146,13 +146,13 @@ class SkeletonContract:
     def test_validation_check_version_and_recheck(self):
         records = self.engine.run(InventoryAdapter(), self.inputs)
         first = records['validation']
-        self.assertEqual(first.data['validator_version'], '1')
-        self.assertEqual(first.data['ruleset'], 'output-shape-v1')
+        self.assertEqual(first.data['validator_version'], '2')
+        self.assertEqual(first.data['ruleset'], 'closed-output-shape-v2')
         new = self.engine.ledger.add('validation', {'result_id': records['result'].id,
-            'validator': 'independent-validator', 'validator_version': '2',
-            'ruleset': 'output-shape-v2', 'passed': True})
+            'validator': 'independent-validator', 'validator_version': '3',
+            'ruleset': 'output-shape-v3', 'passed': True})
         self.assertNotEqual(first.id, new.id)
-        self.assertEqual(self.engine.ledger.records[first.id].data['validator_version'], '1')
+        self.assertEqual(self.engine.ledger.records[first.id].data['validator_version'], '2')
 
     def test_validation_deterministic_and_bound_to_result(self):
         adapter = InventoryAdapter()

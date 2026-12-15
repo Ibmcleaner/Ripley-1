@@ -144,6 +144,10 @@ class TestOptionC(unittest.TestCase):
                 self.assert_entry(entry, 'NOT_ESTABLISHED_UNACCEPTED', observed=('Out', EARLY))
                 self.assertEqual([x['literal'] for x in entry['supplier_observations']],
                                  ['Probable'] if literal == 'Probable' else [])
+                case, _ = history(self.pair('early', EARLY, injury()),
+                                  self.pair('latest', LATE, injury(status=literal)))
+                outcome = normalize_case(case)
+                self.assertEqual('UNSUPPORTED_VALUE' in outcome['review_reasons'], literal != 'Probable')
 
     def test_f20_f21_probable_without_accepted_designation(self):
         probable = self.pair('probable', EARLY, injury(status='Probable'))
@@ -160,6 +164,17 @@ class TestOptionC(unittest.TestCase):
                                  ('Probable', 'SUPPLIER_ASSIGNED'))
                 self.assertEqual(observation['captured_at'], EARLY)
                 self.assertIsNone(observation['assignment_time'])
+                outcome = normalize_case(history(*pairs)[0])
+                self.assertNotIn('UNSUPPORTED_VALUE', outcome['review_reasons'])
+
+    def test_same_capture_probable_keeps_accepted_designation_current(self):
+        pair = self.pair('same', LATE, injury(), injury(2, status='Probable'))
+        entry = self.player(pair)
+        self.assert_entry(entry, 'ESTABLISHED', 'Out', ('Out', LATE))
+        self.assertEqual([record['literal'] for record in entry['supplier_observations']], ['Probable'])
+        result = normalize_case(history(pair)[0])
+        self.assertEqual(result['conflicts'], [])
+        self.assertNotIn('UNSUPPORTED_VALUE', result['review_reasons'])
 
     def test_m2_failed_input_cannot_replace_an_admitted_capture(self):
         early = self.pair('early', EARLY, injury())
