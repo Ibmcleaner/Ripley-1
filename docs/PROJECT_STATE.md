@@ -317,6 +317,8 @@ Upon owner merge of the Availability History Worker pull request, Ripley One pub
 
 Upon owner merge of the Player Availability Rule Change Bundle, Ripley One publishes the independently accepted fictional rule attribution, supplier-assigned Probable behavior, and nested structural validation for the three availability adapters. Robert approved the final rule table on December 14, 2026. Category A R2 stays frozen and R3 adds rule identifiers. Status is PARTIALLY VERIFIED (fictional only). See [the Rule Change Bundle decision record](decisions/player-availability-rule-bundle.md). B-PRODUCTION remains NOT CLEARED.
 
+Upon owner merge of the History Worker evidence policy and replay proof, Ripley One publishes a second History Worker policy label and a same-ledger output replay proof under fictional fixtures. Status is PARTIALLY VERIFIED (fictional only). The license, Decision 7, required mixed-row evidence review, accepted owner-local runner, and written game-specific GO remain real-run gates. See [the decision record](decisions/availability-history-evidence-policy-and-replay.md). B-PRODUCTION NOT CLEARED.
+
 Upon owner merge of PR #80, Ripley One publishes the independently accepted fictional proof of the first registered deterministic Availability Worker, limited to one game and four fictional captures. D2 and D3 were owner-authorized on December 11. D1 and D4 remain open for real data, and independent runtime validation of nested output remains open. See [the evidence-fed Worker decision record](decisions/evidence-fed-worker-fictional-proof.md). B-PRODUCTION remains NOT CLEARED.
 
 Frozen by owner direction:

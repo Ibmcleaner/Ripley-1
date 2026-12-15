@@ -5,6 +5,7 @@ not authenticated provenance or a privacy control.
 """
 from collections.abc import Mapping
 from datetime import datetime
+import re
 from types import MappingProxyType
 
 from .core import IndependentValidator, Ledger, MockWorker, canonical_json, freeze
@@ -234,6 +235,8 @@ class CapturedAvailabilityHistoryAdapter(CapturedAvailabilityAdapter):
     domain_id = 'captured-player-availability-history'
     version = '1'
     expected_output = {'availability_history_result': MappingProxyType}
+    fictional_policy = 'fictional-availability-history'
+    owner_local_policy = 'owner-local-licensed-availability-history'
 
     @property
     def independent_output_schema(self):
@@ -241,9 +244,29 @@ class CapturedAvailabilityHistoryAdapter(CapturedAvailabilityAdapter):
 
         return HISTORY_OUTPUT
 
-    @staticmethod
-    def check_evidence_inputs(inputs, capture_ids):
-        _check_captured_inputs(inputs, capture_ids, 'fictional-availability-history', range(4, 17, 2))
+    @classmethod
+    def check_evidence_inputs(cls, inputs, capture_ids):
+        policy = cls.fictional_policy
+        if isinstance(inputs, Mapping) and inputs.get('evidence_policy') == cls.owner_local_policy:
+            authorization = inputs.get('authorization_ref')
+            if type(authorization) is not str or re.fullmatch(
+                r'[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z', authorization
+            ) is None:
+                raise ValueError('AVAILABILITY_PARAMETERS_INVALID')
+            try:
+                datetime.fromisoformat(authorization[:-1] + '+00:00')
+            except ValueError:
+                raise ValueError('AVAILABILITY_PARAMETERS_INVALID') from None
+            # The timestamp references an owner decision held outside the engine.
+            inputs = {key: value for key, value in inputs.items() if key != 'authorization_ref'}
+            policy = cls.owner_local_policy
+        _check_captured_inputs(inputs, capture_ids, policy, range(4, 17, 2))
+
+    def snapshot_metadata(self, inputs):
+        metadata = super().snapshot_metadata(inputs)
+        if inputs['evidence_policy'] == self.owner_local_policy:
+            metadata['data_quality'] = 'owner-local-unreviewed'
+        return metadata
 
     def reconcile(self, inputs, evidence):
         from .sportsdataio_history_assembler import assemble_game_history

@@ -21,6 +21,8 @@ from test_sportsdataio_history_assembler import CUTOFF, EARLY, GID, LATE, MID, g
 
 
 class CapturedAvailabilityHistoryTests(unittest.TestCase):
+    authorization_ref = '2030-01-09T12:34:56Z'
+
     def setUp(self):
         self.new_ledger()
 
@@ -81,6 +83,121 @@ class CapturedAvailabilityHistoryTests(unittest.TestCase):
     def output(self, result):
         self.assertEqual(result['outcome'], 'pending_owner_approval', result['failure'])
         return result['result'].data['output']['availability_history_result']
+
+    def owner_local_inputs(self, inputs):
+        return dict(inputs, evidence_policy='owner-local-licensed-availability-history',
+                    authorization_ref=self.authorization_ref)
+
+    def execute_replay(self, bundle, decision):
+        first = self.execute(bundle)
+        self.output(first)
+        self.engine.decide_approval(first['approval'].id, 'owner', decision, 'fictional replay fixture')
+        self.assertEqual(self.ledger.task_state(first['task'].id), decision)
+        replay = self.execute(bundle)
+        self.output(replay)
+        self.assertNotEqual(first['task'].id, replay['task'].id)
+        self.assertNotEqual(first['attempt'].id, replay['attempt'].id)
+        self.assertEqual(replay['task'].data['previous_task_id'], first['task'].id)
+        self.assertEqual(replay['task'].data['task_key'], first['task'].data['task_key'])
+        self.assertNotEqual(first['result'].content_hash, replay['result'].content_hash)
+        self.assertEqual(content_hash(first['result'].data['output']),
+                         content_hash(replay['result'].data['output']))
+        for name in ('inputs', 'capture_references'):
+            self.assertEqual(first['snapshot'].data[name], replay['snapshot'].data[name])
+        for run in (first, replay):
+            self.assertTrue(run['capture_verification'].data['passed'])
+        return replay
+
+    def test_owner_local_policy_changes_snapshot_label_only(self):
+        inputs, refs = self.bundle([(EARLY, [injury()]), (LATE, [injury(status='Questionable')])])
+        licensed = self.owner_local_inputs(inputs)
+        fictional_run = self.execute((inputs, refs))
+        licensed_run = self.execute((licensed, refs))
+        self.output(fictional_run)
+        self.output(licensed_run)
+        self.assertEqual(fictional_run['result'].data['output'], licensed_run['result'].data['output'])
+        fictional_snapshot = dict(fictional_run['snapshot'].data)
+        licensed_snapshot = dict(licensed_run['snapshot'].data)
+        self.assertEqual(fictional_snapshot.pop('inputs'), inputs)
+        self.assertEqual(licensed_snapshot.pop('inputs'), licensed)
+        self.assertEqual(fictional_snapshot.pop('data_quality'), 'fictional-controlled')
+        self.assertEqual(licensed_snapshot.pop('data_quality'), 'owner-local-unreviewed')
+        self.assertEqual(fictional_snapshot, licensed_snapshot)
+        request = next(record for record in self.ledger.records.values()
+                       if record.kind == 'execution_request'
+                       and record.data['attempt_id'] == licensed_run['attempt'].id)
+        self.assertEqual(request.data['packet']['inputs']['authorization_ref'], self.authorization_ref)
+
+    def test_missing_malformed_and_fictional_authorization_ref_refuse_without_writes(self):
+        inputs, refs = self.bundle([(EARLY, [injury()])])
+        licensed = dict(inputs, evidence_policy='owner-local-licensed-availability-history')
+        invalid = [licensed, dict(inputs, authorization_ref=self.authorization_ref)]
+        invalid.extend(dict(licensed, authorization_ref=value) for value in (
+            None, 20300109, '', '2030-1-09T12:34:56Z', '２０３０-01-09T12:34:56Z',
+            '2030-02-30T12:34:56Z', '2030-01-09T24:34:56Z', '2030-01-09T12:34:60Z',
+            '2030-01-09T12:34:56+00:00', '2030-01-09T12:34:56.0Z',
+            '2030-01-09T12:34:56z', '2030-01-09T12:34:56Z ',
+        ))
+        before = tuple(self.ledger.records)
+        for parameters in invalid:
+            with self.subTest(parameters=parameters):
+                with self.assertRaisesRegex(ValueError, '^AVAILABILITY_PARAMETERS_INVALID$'):
+                    self.execute((parameters, refs))
+                self.assertEqual(tuple(self.ledger.records), before)
+
+    def test_replay_after_approval(self):
+        self.execute_replay(self.bundle([(EARLY, [injury()])]), 'approved')
+
+    def test_replay_after_rejection(self):
+        self.execute_replay(self.bundle([(EARLY, [injury()])]), 'rejected')
+
+    def test_replay_with_seven_weekly_captures_at_the_reference_limit(self):
+        captures = [((instant(EARLY) + timedelta(minutes=index)).isoformat(), [injury()])
+                    for index in range(7)]
+        bundle = self.bundle(captures)
+        self.assertEqual(len(bundle[1]), 16)
+        replay = self.execute_replay(bundle, 'approved')
+        output = self.output(replay)
+        self.assertEqual(len(output['capture_citations']), 16)
+        self.assertEqual(len(self.players(output)[101]['designation_history']), 7)
+
+    def test_owner_local_replay_reuses_authorization_and_a_change_starts_a_distinct_task(self):
+        inputs, refs = self.bundle([(EARLY, [injury()])])
+        licensed = self.owner_local_inputs(inputs)
+        replay = self.execute_replay((licensed, refs), 'approved')
+        self.assertEqual(replay['snapshot'].data['inputs']['authorization_ref'], self.authorization_ref)
+        distinct = self.execute((dict(licensed, authorization_ref='2030-01-09T12:34:57Z'), refs))
+        self.output(distinct)
+        self.assertNotEqual(distinct['task'].id, replay['task'].id)
+        self.assertNotEqual(distinct['task'].data['task_key'], replay['task'].data['task_key'])
+        self.assertIsNone(distinct['task'].data['previous_task_id'])
+
+    def test_pending_identical_resubmission_records_duplicate_without_executing(self):
+        bundle = self.bundle([(EARLY, [injury()])])
+        first = self.execute(bundle)
+        self.output(first)
+        before = set(self.ledger.records)
+        duplicate = self.execute(bundle)
+        self.assertEqual(duplicate['outcome'], 'duplicate_of_existing_task')
+        self.assertEqual(duplicate['task'].id, first['task'].id)
+        self.assertIsNone(duplicate['attempt'])
+        audit, = (record for record in self.ledger.records.values() if record.id not in before)
+        self.assertEqual(audit.kind, 'duplicate_submission')
+        self.assertEqual(audit.data['task_id'], first['task'].id)
+
+    def test_pending_changed_payload_reference_records_conflict_without_executing(self):
+        inputs, refs = self.bundle([(EARLY, [injury()])])
+        replacement = self.capture('replacement-payload', canonical_json([injury(status='Questionable')]))
+        first = self.execute((inputs, refs))
+        self.output(first)
+        changed = list(refs)
+        changed[2] = {'capture_id': replacement.id, 'receipt_hash': replacement.content_hash}
+        before = set(self.ledger.records)
+        with self.assertRaisesRegex(ValueError, '^capture_reference_conflict$'):
+            self.execute((inputs, changed))
+        audit, = (record for record in self.ledger.records.values() if record.id not in before)
+        self.assertEqual(audit.kind, 'capture_reference_conflict')
+        self.assertEqual(audit.data['task_id'], first['task'].id)
 
     def assert_worker_failure(self, result, code):
         self.assertEqual(result['outcome'], 'blocked_worker_failure')
