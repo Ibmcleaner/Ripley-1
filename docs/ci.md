@@ -1,6 +1,6 @@
-# Advisory pull-request CI
+# Required pull-request CI on main
 
-The tests workflow runs one advisory Linux job for pull requests targeting main. It runs on opening, reopening and proposal updates, including Draft PRs.
+The tests workflow runs `Linux full suite (required)` for pull requests targeting main. Branch protection requires the check. It runs on opening, reopening and proposal updates, including draft pull requests.
 
 ## What the check does
 
@@ -17,7 +17,7 @@ Setup uses network access for GitHub checkout, Python setup and dependency insta
 
 ## Pass and fail
 
-Any failure, error, skip, unexpected success or zero-test run makes the check red. Installation and other workflow-step failures also fail the job.
+A green check means the full Linux suite passed with the pinned SDK. Any failure, error, skip, unexpected success or zero-test run makes the check red. Installation and other workflow-step failures also fail the job.
 
 At the Sprint 8 baseline, the expected Linux result is 202 run, 202 passed and zero skipped. The total is not permanently fixed at 202. Reviewed future tests may increase it.
 
@@ -39,7 +39,7 @@ P6-11 briefly rewrites the prompt file and then restores it. Sprint 8 leaves tha
 
 ## Review and Windows
 
-The check is advisory. Sprint 8 configures no branch protection or required checks. Robert retains merge authority and Claude independently reviews the published implementation and evidence.
+Branch protection requires the Linux check on main. Robert retains merge authority and Claude independently reviews the exact head and the evidence. A green check authorizes no dispatch, merge decision, or other action.
 
 Owner/manual Windows testing remains available whenever a Sprint calls for it. Sprint 8 creates no Windows CI.
 
@@ -265,7 +265,7 @@ Expected: Run 1 exits 0 with OK and skipped=4; the self-check exits 0 with `SELF
 
 ### Authority
 
-The Windows gate remains owner evidence, not merge authority. The check remains advisory and authorizes no dispatch, merge or deployment.
+The Windows gate remains owner evidence. Branch protection on main requires the Linux check. Neither result supplies dispatch, merge, or deployment authority.
 
 ### Commit-1 runner identity
 

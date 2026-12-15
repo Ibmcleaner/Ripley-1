@@ -1,5 +1,7 @@
-"""Advisory CI test runner: complete regression evidence or a red check.
+"""Runner for the Linux check required by branch protection on main.
 
+A green check means the full Linux suite passed with the pinned SDK.
+It does not authorize dispatch, a merge decision, or any other action.
 Development tooling only. Not part of Ripley One runtime.
 Run from the root of a disposable copy of the repository:
     python .github/scripts/ci_tests.py --self-check

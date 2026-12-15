@@ -1,8 +1,8 @@
 name: tests
 
-# Advisory regression check. Development tooling only.
+# This check is required by branch protection on main.
 # A green result means the Linux suite passed in full with the pinned SDK.
-# It does not authorize a dispatch, a merge, or anything else.
+# It does not authorize a dispatch, a merge decision, or anything else.
 
 on:
   pull_request:
@@ -13,7 +13,7 @@ permissions:
 
 jobs:
   linux:
-    name: Linux full suite (advisory)
+    name: Linux full suite (required)
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
