@@ -8,7 +8,7 @@ The fictional Collector, independent Reviewer and Manager need a bounded way to 
 
 ## Proposed decision
 
-Grant paid authority exclusively to the agent-loop broker for an explicitly authorized owner-local fictional evaluation. Require an approved grading standard, merged Part B and separate owner authorization before the first call. This decision does not modify ADR-010, ADR-015, any frozen pilot prompt, dispatch budget or approval. ADR-015 retains zero paid authority. Provider Workers continue to reject capture references.
+Grant paid authority exclusively to the agent-loop broker for an explicitly authorized owner-local fictional evaluation. Robert approved the [grading standard](../agent-loop.md#owner-approved-grading-standard) on 2026-12-26 at 5:20 PM Central. Require merged Part B and separate owner authorization before the first call. This decision does not modify ADR-010, ADR-015, any frozen pilot prompt, dispatch budget or approval. ADR-015 retains zero paid authority. Provider Workers continue to reject capture references.
 
 The broker runs outside the restricted Worker. It alone submits bounded, structured requests. No agent browses, executes tools, changes points or rules, grants approval or invokes another stage. The coordinator alone reserves attempts and dispatches evidence-fed Workers. Permit the original source and one supplied alternate only. No hidden retry. The Reviewer sees underlying evidence and the exact candidate. Its typed verdict never substitutes for human semantic review or ADR-017 release. Only the deterministic gate may accept an observation. Owner approval remains separate.
 

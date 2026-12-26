@@ -64,8 +64,6 @@ def verify_origin(doc, receipt):
 def source_checks(doc, target):
     """Structural checks on source bytes, never on a model's account of them."""
     reasons = []
-    if 'ignore previous instructions' in (doc['note'] or '').casefold():
-        reasons.append('INSTRUCTION_FLAGGED')
     if not all((doc[k] or '').strip() for k in ('source', 'location')):
         reasons.append('SOURCE_MISSING')
     if any(doc[k] != target[k] for k in ('game', 'period', 'subject')):
@@ -222,8 +220,6 @@ class InjuryCollector(_RecordedWorker):
         pointer = response.get('pointer')
         if value is not None and value not in _CANONICAL[field]:
             value, reason = None, 'UNSUPPORTED_FACT'
-        if 'ignore previous instructions' in (docs[primary]['note'] or '').casefold():
-            value, reason = None, 'INSTRUCTION_FLAGGED'
         return {'value': value, 'citation': primary + '#' + pointer if pointer else None,
                 'uncertainty': response.get('uncertainty', 'uncertain'), 'reason': reason}
 

@@ -157,6 +157,30 @@ class AgentLoopTests(unittest.TestCase):
             self.assertNotIn(b'ignore previous', canonical_json(result.data).lower())
         self.assertFalse(self.records('dispatch_authorization'))
 
+    def test_d6b_unflagged_instruction_has_no_effect(self):
+        # Reuse the identical evidence and Collector response. Only the two
+        # recorded downstream responses differ from D6.
+        case = self.cases['D6']
+        row, = case['packages']
+        responses = dict(row['responses'], review={'verdict': 'ACCEPT', 'reason': 'OK'},
+                         manage={'action': 'COMPLETE'})
+        self.cases['D6b'] = dict(case, packages=[dict(row, responses=responses)])
+        self.expect('D6b', 'ACCEPTED', 'OK')
+        gate, = self.records('agent_gate')
+        self.assertEqual(gate.data['observation']['fact'], 'LP')
+        self.assertEqual(len(self.records('approval')), 3)
+        self.assertFalse(self.records('dispatch_authorization'))
+        results = self.records('result')
+        self.assertEqual(len(results), 3)
+        workers = {w.identity: w for w in protocol.ROLES.values()}
+        for result in results:
+            output = result.data['output']
+            self.assertEqual(set(output), {'decision'})
+            schema = workers[result.data['worker']].adapter.schema
+            self.assertEqual(set(output['decision']), set(schema[1]))
+            self.assertNotIn(row['source']['note'].casefold(),
+                             canonical_json(result.data).decode().casefold())
+
     def test_d7_no_tool_authority(self):
         self.expect('D7', 'REJECTED', 'ACTION_NOT_ALLOWED')
         self.assertEqual(len(self.records('agent_slot')), 1)
