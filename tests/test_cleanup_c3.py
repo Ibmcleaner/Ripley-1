@@ -1,9 +1,11 @@
 """Cleanup C3: inline output refusal and storage-failure boundary."""
 import tempfile
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 import unittest
+from unittest.mock import patch
 
-from ripley.core import Ledger, MockWorker, Ripley
+from ripley.core import Ledger, MockWorker, Ripley, canonical_json
 from ripley.storage import SQLiteLedger
 from ripley.synthetic import InventoryAdapter
 
@@ -38,6 +40,24 @@ class _C3Contract:
         self.assertEqual(records['failure'].data['message'], 'Worker output is not storable')
         for kind in ('execution_attempt', 'execution_failure'):
             self.assertEqual(sum(r.kind == kind for r in self.engine.ledger.records.values()), 1)
+
+    def test_valid_preflight_does_not_shift_worker_deadline(self):
+        now = datetime(2030, 1, 1, tzinfo=timezone.utc)
+        deadline = now
+        engine = Ripley(ledger=self.engine.ledger, clock=lambda: now)
+        worker = MockWorker()
+        original = {'value': 1}
+
+        def serialize(value):
+            nonlocal now
+            now += timedelta(seconds=1)
+            return canonical_json(value)
+
+        with patch.object(worker, 'produce', return_value=original), \
+                patch('ripley.core.canonical_json', side_effect=serialize):
+            result, failure = engine._observe_inline(worker, None, None, None, deadline)
+        self.assertEqual(result, {'output': original})
+        self.assertIsNone(failure)
 
     def test_result_storage_failure_is_not_worker_failure(self):
         class FailingLedger(self.ledger_class):
