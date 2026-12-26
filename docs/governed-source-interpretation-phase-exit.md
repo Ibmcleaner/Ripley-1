@@ -168,12 +168,20 @@ This phase did not touch the provider-validation track.
 - Provider path: mock-proven. Live validation is incomplete.
 - Dispatch #3: PAUSED and UNAUTHORIZED.
 - Phase 6E: NOT STARTED.
+
+Status annotation (2026-12-26): Historical phase state. Phase 6E accepted and Phase 6 closed by PR #63 merged 2026-11-27 Central, main `293c0464623b854d2fe8a3b27aab34c400d0a071`. No further dispatch authorized.
+
 - FI-001 historical cause: UNCONFIRMED, pending the provider's reply.
+
+Status annotation (2026-12-26): Historical status. Dispatch #3 was completed and Phase 6 closed; the provider could not retrieve the original error. The historical FI-001 investigation is closed as unrecoverable under the December 26 owner ruling in docs/PROJECT_STATE.md; no reconstruction or further historical inquiry is owed. No further dispatch authorized.
 - No live provider call was required or made in this phase. No provider freeze is lifted by it. Neither a semantic review nor the envelope creates provider authority.
 
 ## 12. Track A and Track B
 
 This phase is Track A infrastructure. It built domain-independent governance for captured evidence, proposals, grounding, semantic review and a bounded future reasoning attempt, proven on synthetic non-NFL fixtures. It introduced no NFL features, forecasts, models, historical comparisons or analytics logic. Track B remains separate and is not started.
+
+Status annotation (2026-12-26): Historical Phase A boundary. Later fictional availability proof published by PR #73 merged 2026-12-04 Central, main `0bde1b1273c3da6deef6558943aada0cdce86cf6`; full NFL projection has not been built. No production clearance.
+
 
 ## 13. Remaining work and its disposition
 
@@ -194,9 +202,9 @@ A classification is NOT authorization to begin work. Each item needs its own pla
 | Real cost figures and enforcement by termination for a reasoning attempt | DEFERRED | |
 | Network acquisition for capture | DEFERRED | Needs an owner decision on sources and a rights classification |
 | Health observation, diagnosis, remediation and an upgrade sandbox | DEFERRED | Product vision; not designed |
-| Live provider validation, Dispatch #3, Phase 6E | EXTERNALLY BLOCKED | Pending the provider's reply on FI-001, and then a separate written owner authorization |
+| Live provider validation, Dispatch #3, Phase 6E | EXTERNALLY BLOCKED | Pending the provider's reply on FI-001, and then a separate written owner authorization <br> Status annotation (2026-12-26): Historical status. Dispatch #3 was completed and Phase 6 closed; the provider could not retrieve the original error. The historical FI-001 investigation is closed as unrecoverable under the December 26 owner ruling in docs/PROJECT_STATE.md; no reconstruction or further historical inquiry is owed. No further dispatch authorized. |
 | NFL Predictor and any analytics modeling | SEPARATE TRACK | Track B |
-| Test P6-11 rewrites the real prompt file; Phase 1-era rows in docs/project-status.md; a hand-forged capture record can raise an error in grounding | BACKLOG | None scheduled |
+| Test P6-11 rewrites the real prompt file; Phase 1-era rows in docs/project-status.md; a hand-forged capture record can raise an error in grounding | BACKLOG | None scheduled <br> Status annotation (2026-12-26): PR #95 closes P6-11 through a disposable prompt copy, synchronizes the status rows, and closes the malformed capture receipt exception for grounding-required fields under the December 24 owner authorization; subject to owner merge. |
 
 ## 14. Schedule and accountability outcome
 

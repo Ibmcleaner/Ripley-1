@@ -1,5 +1,8 @@
 # Milestone 2B-A — local implementation candidate, correction round 1, not accepted
 
+Status annotation (2026-12-26): Stage 2B-A accepted and closed by PR #71 merged 2026-12-03 Central, main `829de97d0e15e74a1721fc6c5df8731f96aa6036`. The historical candidate title is preserved; bounded offline proof only.
+
+
 Baseline verified: `3e4f54c8e29c3b04314d9b4703e1291993d9307a` (PR #70 merge). This package contains only proposed new files; it is not a Git commit, branch, PR, or authorization to execute private mapping. No existing runtime, Core, evidence, comparator or CI changes are proposed. Stage B remains NOT AUTHORIZED; B-PRODUCTION NOT CLEARED.
 
 ## Interfaces and boundaries

@@ -156,6 +156,9 @@ These are accepted limits, not unresolved implementation defects.
 
 - That any source is authentic or truthful, or that any collection is fit for any use.
 - Anything about interpreted data, readings or approvals. Layer 2 was not started.
+
+Status annotation (2026-12-26): Layer 1 phase accepted by PR #54 merged 2026-11-24 Central, main `3c736658c2f7e5fbec835c01c47cd4298bc4e257`. Layer 2 is a future capability, dependent on an approved concrete consumer and owner decision; see docs/open-items.md PE-06.
+
 - Use of a source dataset by any Task, evaluation or model.
 - Behavior under concurrent writers.
 - Behavior with arbitrary hostile Python objects, failing custom mappings or invalid ledger implementations.
@@ -177,7 +180,7 @@ None of these is a phase-gate requirement. None is authorized or scheduled. Laye
 | Any time meaning, including "as of T" | DEFERRED CAPABILITY; the ledger cannot support it today |
 | A consumer of approved readings, and authenticated identities | FUTURE GOVERNANCE DECISION; unchanged from the Governed Reader Path Phase |
 | Keeping Source Dataset reference validation aligned with the ADR-012 reference contract | STANDING RULE; any change to that contract requires a coordinated review |
-| Malformed hand-added records raising KeyError or TypeError in the reader owner decision | KNOWN BOUNDED ITEM from the Governed Reader Path Phase; unchanged; not touched by this phase |
+| Malformed hand-added records raising KeyError or TypeError in the reader owner decision | KNOWN BOUNDED ITEM from the Governed Reader Path Phase; unchanged; not touched by this phase <br> Status annotation (2026-12-26): Closed by PR #95 within the owner’s December 24 authorization: malformed pending reader approval refusals return ValueError without writes or state changes; closure subject to owner merge. |
 
 ## 13. FI-001, kept separate
 

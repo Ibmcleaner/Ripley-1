@@ -2,11 +2,13 @@
 import ast
 import importlib.util
 import copy
+import contextlib
 import hashlib
 import json
 import os
 from pathlib import Path
 import socket
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -797,23 +799,30 @@ with patch.object(providers.AnthropicWorker, 'produce', produce):
         self.assertIsNone(failed['result'])
 
     def test_p6_11_parent_and_child_prompt_hashes(self):
-        template = Path('ripley/prompts/nfl-availability/1.md')
-        digest = hashlib.sha256(template.read_bytes()).hexdigest()
+        template = Path('ripley/prompts/nfl-availability/1.md').resolve()
+        original = template.read_bytes()
+        digest = hashlib.sha256(original).hexdigest()
+        self.addCleanup(lambda: self.assertEqual(template.read_bytes(), original))
+        self.addCleanup(lambda: self.assertEqual(hashlib.sha256(template.read_bytes()).hexdigest(), digest))
         run = self.run_provider()
         self.assertEqual(run['attempt'].data['prompt_ref']['content_hash'], digest)
         self.assertEqual(run['result'].data['dispatch']['prompt_ref']['content_hash'], digest)
         self.inputs['game_id'] = 'changed-template'
-        original = template.read_bytes()
+        copy_root = self.root / 'prompt-checkout'
+        shutil.copytree(template.parents[2], copy_root / 'ripley',
+                        ignore=shutil.ignore_patterns('__pycache__'))
+        copy_template = copy_root / 'ripley/prompts/nfl-availability/1.md'
 
         def change_template(wait_seconds):
-            template.write_bytes(original + b'\n')
+            copy_template.write_bytes(original + b'\n')
             return wait_seconds
 
         self.engine._subprocess_wait = change_template
         try:
-            failed = self.run_provider()
+            with contextlib.chdir(copy_root), patch('ripley.core.__file__',
+                    str(copy_root / 'ripley/core.py')):
+                failed = self.run_provider()
         finally:
-            template.write_bytes(original)
             self.engine._subprocess_wait = None
         self.assertEqual(failed['outcome'], 'blocked_host_failure')
         self.assertEqual(failed['failure'].data['message'], 'prompt_ref hash mismatch')

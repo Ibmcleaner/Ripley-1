@@ -18,4 +18,6 @@ The host installs the in-process socket guard for this kind. It refuses `connect
 
 Independent runtime validation checks exact top-level output keys and types. The adapter's nested key check is a self-check. Fictional re-derivation and expected answers are separate evidence. Independent runtime validation of nested fields is open under the closed-schema work in the bundled rule change.
 
+Status annotation (2026-12-26): synchronization: PR #88, merged 2026-12-14 Central (2026-12-15T00:54:00Z UTC), main `0c380f49f652a65a657c5a0e9647be0f1a915cba`. Independent nested structural validation closed within the fictional scope.
+
 D1 (authority for real acquisition times) and D4 (owner-side artifact sizes against 1 MiB) remain open and gate real-data work. Game history, dataset wiring, and Option C reporting are deferred.

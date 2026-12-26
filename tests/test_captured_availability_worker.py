@@ -17,7 +17,7 @@ from ripley.player_availability_domain import normalize_case
 from ripley.player_availability_hosting import (CapturedAvailabilityAdapter,
     CapturedAvailabilityWorker, TestAvailabilityWorker as GuardWorker)
 from ripley.storage import SQLiteLedger
-from test_partition import (CUTOFF, RECEIVED, REQUEST, START, TF_RECEIVED, assemble,
+from test_partition import (CUTOFF, KICKOFF, RECEIVED, REQUEST, START, TF_RECEIVED, assemble,
                             game, injury, partition, schedule, weekly)
 
 
@@ -181,6 +181,46 @@ class CapturedAvailabilityTests(unittest.TestCase):
         after_cutoff = self.execute(self.bundle(schedule_received='2030-01-01T10:04:00.000001+00:00'))
         self.assertEqual(after_cutoff['outcome'], 'blocked_worker_failure')
         self.assertIsNone(after_cutoff['result'])
+
+    def test_governed_kickoff_boundary(self):
+        cases = [
+            ('before', CUTOFF, CUTOFF),
+            ('equal', KICKOFF, KICKOFF),
+            ('after', '2030-01-01T17:01:00+00:00', '2030-01-01T17:01:00+00:00'),
+            ('cutoff_equal', CUTOFF, KICKOFF),
+            ('cutoff_after', CUTOFF, '2030-01-01T17:01:00+00:00'),
+        ]
+        for label, evaluation, cutoff in cases:
+            with self.subTest(case=label, evaluation=evaluation, cutoff=cutoff):
+                bundle = self.bundle()
+                bundle[0].update(evaluation_at=evaluation, cutoff=cutoff)
+                run = self.execute(bundle)
+                if label in ('equal', 'after'):
+                    self.assertEqual(run['outcome'], 'blocked_worker_failure')
+                    self.assertEqual(run['failure'].data['error']['message'],
+                                     'ASSEMBLY_GAME_INELIGIBLE')
+                    self.assertIsNone(run['result'])
+                    self.assertIsNone(run['evidence'])
+                    self.assertIsNone(run['approval'])
+                    self.assertEqual(self.ledger.task_state(run['task'].id), 'blocked')
+                else:
+                    self.assertEqual(run['outcome'], 'pending_owner_approval')
+                    stage = run['result'].data['output']['availability_result']['stage_a']
+                    self.assertIsNotNone(run['evidence'])
+                    self.assertIsNotNone(run['approval'])
+                    if label == 'cutoff_after':
+                        self.assertEqual(stage['safe_disposition'], 'REJECTED_BEFORE_PLAYER_EVALUATION')
+                        self.assertEqual([flag['code'] for flag in stage['flags']], ['INVALID_CUTOFF'])
+                        self.assertFalse(stage['player_evaluation_performed'])
+                        self.assertFalse(stage['eligibility_evaluation_performed'])
+                        self.assertEqual(stage['supported_players'], ())
+                        self.assertEqual(stage['values'], ())
+                    else:
+                        self.assertNotIn('INVALID_CUTOFF', [flag['code'] for flag in stage['flags']])
+                        self.assertTrue(stage['supported_players'])
+                for kind, record in (('evidence', run['evidence']), ('approval', run['approval'])):
+                    self.assertEqual(sum(r.kind == kind and r.data.get('task_id') == run['task'].id
+                                         for r in self.ledger.records.values()), int(record is not None))
 
     def test_weekly_capture_after_cutoff_yields_no_qualifying_evidence(self):
         report = self.execute(self.bundle(weekly_received='2030-01-01T10:04:00.000001+00:00'))

@@ -1,6 +1,7 @@
 """Deterministic proposal grounding against Snapshot-bound captured bytes."""
 import hashlib as _hashlib
 import re as _re
+from collections.abc import Mapping as _Mapping
 
 from .capture import _local_path, _object_path
 from .core import decode_protocol_object as _decode_protocol_object
@@ -116,7 +117,13 @@ def _capture_evidence(ledger, store_dir, reference):
     if receipt.content_hash != reference['receipt_hash']:
         item['reason'] = 'receipt_hash_mismatch'
         return item, None
-    digest, size = receipt.data['sha256'], receipt.data['size_bytes']
+    if not isinstance(receipt.data, _Mapping):
+        item['reason'] = 'artifact_unavailable'
+        return item, None
+    digest, size = receipt.data.get('sha256'), receipt.data.get('size_bytes')
+    if type(size) is not int or size < 0 or 'sha256' not in receipt.data:
+        item['reason'] = 'artifact_unavailable'
+        return item, None
     item.update(content_sha256=digest, size_bytes=size)
     if size > MAX_ARTIFACT_BYTES:
         item['reason'] = 'artifact_too_large'

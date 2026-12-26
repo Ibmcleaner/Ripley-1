@@ -790,6 +790,12 @@ class Ripley:
         except Exception as exc:
             return None, {'exception_type': type(exc).__name__, 'message': str(exc)}
         completed_at = self.clock().astimezone(timezone.utc)
+        # Preflight only inline Worker output; storage errors must still propagate.
+        try:
+            canonical_json(freeze(output))
+        except (TypeError, ValueError, RecursionError, OverflowError):
+            return None, {'exception_type': 'TypeError',
+                          'message': 'Worker output is not storable'}
         failure = None
         if deadline is not None and completed_at > deadline:
             failure = {'stage': 'timeout', 'deadline_at': deadline.isoformat(),
@@ -1218,14 +1224,21 @@ class Ripley:
         if (pending is None or pending.kind != 'approval'
                 or pending.data.get('status') != 'pending_reader_owner_approval'):
             raise ValueError('reader pending approval required')
-        release = self.ledger.records.get(pending.data['release_id'])
-        if (release is None or release.kind != 'reader_release'
-                or release.content_hash != pending.data['release_hash']
-                or release.data['task_id'] != pending.data['task_id']):
-            raise ValueError('release evidence mismatch')
-        failure, facts = self._reader_release_facts(
-            release.data['reader_proposal_id'], release.data['reader_proposal_hash'],
-            release.data['semantic_review_id'], release.data['semantic_review_hash'])
+        # Evidence lookup is read-only; malformed hand-added records fail closed.
+        try:
+            release = self.ledger.records.get(pending.data['release_id'])
+            if (release is None or release.kind != 'reader_release'
+                    or release.content_hash != pending.data['release_hash']
+                    or release.data['task_id'] != pending.data['task_id']):
+                raise ValueError('release evidence mismatch')
+        except (KeyError, TypeError):
+            raise ValueError('release evidence mismatch') from None
+        try:
+            failure, facts = self._reader_release_facts(
+                release.data['reader_proposal_id'], release.data['reader_proposal_hash'],
+                release.data['semantic_review_id'], release.data['semantic_review_hash'])
+        except (KeyError, TypeError):
+            raise ValueError('release evidence no longer verifies') from None
         if (failure is not None or facts['disposition'] != 'eligible'
                 or any(release.data.get(key) != value for key, value in facts.items())
                 or any(pending.data.get(key) != facts[key] for key in READER_SCOPE_KEYS)
@@ -1239,9 +1252,11 @@ class Ripley:
                      if record.kind == 'approval' and record.supersedes == pending.id]
         if judgments:
             judgment = judgments[0]
-            if len(judgments) != 1 or judgment.data['status'] != decision:
+            if len(judgments) != 1 or judgment.data.get('status') != decision:
                 raise ValueError('conflicting owner decision')
             if self.ledger.task_state(facts['task_id']) == 'pending_owner_approval':
+                if 'reason' not in judgment.data:
+                    raise ValueError('conflicting owner decision')
                 self.ledger.transition(facts['task_id'], 'pending_owner_approval', decision,
                                        actor, judgment.data['reason'])
             return judgment

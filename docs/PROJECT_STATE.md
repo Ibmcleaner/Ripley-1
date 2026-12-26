@@ -1,6 +1,6 @@
 # Ripley One — Project State and Handoff
 
-Last updated: 2026-12-07, against main dd98a885720f3335b5e39882437b31da27a8082e (PR #77 merge).
+Last updated: 2026-12-26, synchronized against main 45eaa0309aa9d2937886bceeb1576d2ed284d67b (PR #94 merge), with owner decisions through December 26 and cleanup changes proposed in this pull request.
 Owner: Robert Legorreta, Cyrus Forge Systems, LLC.
 
 Read this file first in any new chat. It is the entry point, not the full record. Where this file and a detailed record disagree, the detailed record (ADR, pilot record, FI record) is correct and this file needs fixing.
@@ -48,9 +48,13 @@ This section is direction, not an accepted design.
 - Hard spending limits must not depend solely on an LLM agent.
 - No agent design has been accepted. Building any agent capability requires an ADR and an owner decision.
 
+2026-12-24: the first agent Sprint has owner GO; its design was reviewed with corrections. Implementation waits for the cleanup merge and the controlling bounded assignment. All other ADR and owner gates remain.
+
 Owner direction, 2026-11-20 (record direction, defer implementation): the first future agent capability to evaluate is a bounded source-reader / extraction Worker: captured artifact -> proposed structured observations -> deterministic validation -> human or independent review. This is direction only. No agent has been implemented and no agent ADR has been accepted. Any agent implementation requires a future ADR and an owner decision. Capture, hashing, validation, budgets, state transitions and approval remain deterministic controls.
 
 Owner direction, 2026-11-21: Track A is Ripley One as the native agentic orchestration platform. Track B is the NFL Predictor as a later workload running on Ripley One. Current work is Track A only. Agents are defined by responsibility before count. The first Track A phase is the Governed Source Interpretation Phase (section 6). Since then the Governed Reader Path Phase built one deterministic reader Worker (ADR-016), which uses no model. No agent, model-backed reader or model-produced proposal has been built or authorized.
+
+2026-12-24 owner direction: the first bounded agent loop is now authorized, on hold until cleanup merges; the NFL workload is the product. No agent is implemented yet. See the December 24 entries in section 6. The previous prohibition on model/LLM reading is superseded only by the owner ruling below.
 
 ## 4. Roles
 
@@ -103,6 +107,22 @@ Standing rules:
 - Before acting, a new chat confirms the current main commit from GitHub and states it. It does not rely on the "Last updated" line of this file alone.
 - Every pull request targeting main gets the `Linux full suite (required)` check (docs/ci.md). A green check records a full Linux suite pass with the pinned SDK. It does not authorize a merge, a dispatch, provider activity, a deployment or an architecture change, and it does not replace independent review or the owner's merge decision.
 - Timebox and accountability standard (owner-approved 2026-11-21). No phase, sprint or material workstream is released for implementation without: a target completion date; a reauthorization deadline; named milestones, each with an accountable owner; acceptance criteria; explicit non-goals; known dependencies; a midpoint checkpoint; a defined response to schedule variance; and quality gates that cannot be weakened to meet the date. A timebox is a maximum boundary, not a work quota. Finishing early is success. At the reauthorization deadline unfinished work stops and returns to the owner, who decides to continue, narrow, split, defer or cancel.
+
+2026-12-24 owner direction: dates are targets, not deadlines; correct before fast. Nothing from any Sprint or phase, however small, paperwork included, may be left open at closure, except work that properly belongs to the next Sprint build. The November 21 standard otherwise remains in force.
+
+#### Closeout standard (owner-approved December 26, 2026)
+
+Robert's December 24, 12:42 PM Central standing order, as recorded in section 1 of the cleanup assignment: “nothing from any Sprint or phase is left undone, however small, paperwork included. A Sprint is not closed while any item is open. The only exception is work that properly belongs to a later Sprint's build.”
+
+- A Sprint closes only when [the open-items register](open-items.md) has no OPEN item belonging to it.
+- Every pull request that changes code or tests also updates this file and docs/open-items.md in that same pull request.
+- Nothing is deferred by the team. Deferral requires the owner's ruling and a named later Sprint.
+- ACCEPTED LIMIT is not unfinished implementation: the register cites the owner-accepted record and states what would reopen the limit. The check validates register structure; the reviewer verifies the citation and trigger.
+- Before any merge, the implementer and reviewer each run the closeout check independently and report the result; the results must agree.
+- A statement that nothing is left open is made only after that check, with the date and exact commit checked.
+
+From the checkout root, run `python -B .github/scripts/closeout_check.py`. The fixed phrase list is in `.github/scripts/closeout_phrases.txt`. Historical status statements are preserved and followed by a dated `Status annotation (YYYY-MM-DD):` giving the actual disposition. Use the next nonblank line directly beneath the statement, or the same table row following a Markdown line break (`<br>`). The check is a documentation/register guard, not proof of closure or merge authorization; review remains necessary.
+
 - At most two material architecture correction rounds. A material disagreement that remains after the second goes to the owner through Copilot.
 - A newly discovered item enters an active sprint only if it is blocking now or a defect in current work. Anything else is deferred. Schedule pressure never authorizes weakening a test, bypassing review or a hard stop, relaxing evidence, widening agent authority or merging unverified work.
 - One complete, self-contained, hash-verified artifact per major handoff. The chair confirms an artifact is complete before asking the owner to relay it. The owner is not asked to reconstruct or splice messages from the models.
@@ -112,7 +132,7 @@ Standing rules:
 - /ship separation of duties (owner rule, controlling since 2026-11-24). A Claude Code session that executes /ship is the pull request steward. The steward session never supplies the final independent architecture-review verdict on that pull request, even when it produced zero commits. ChatGPT independently reviews every /ship-created or pushed commit and explicitly confirms zero commits when applicable. A separate Claude architecture and review session reviews the exact final head. Any later head change invalidates that verdict. Robert merges only after the correct verdict is in the owner handoff. An out-of-scope /ship commit stops the work: its SHA and diff are recorded, nothing is repaired or reverted automatically, and any cleanup needs an explicitly approved scope. Pilot #1 ran on PR #56; the owner decided to keep the pilot.
 - Windows gate acceptance rule (owner decisions of 2026-11-24, in force since PR #57). With the pinned provider SDK installed, the CI runner is run in configured mode with the four owner-approved expected-skip identities listed in docs/ci.md. The gate is met only by exit status 0 and CI RESULT: PASSED (4 expected skips), with no missing, unexpected or duplicate skip. The approved set changes only by owner decision, never from what a run skipped. The Windows gate is owner evidence, not merge authority.
 
-## 6. Current state (as of 2026-11-24)
+## 6. Current state (synchronized through PR #94 and December 26 owner direction)
 
 Completed:
 - Phases 1 to 5 merged.
@@ -156,9 +176,13 @@ Completed:
 - Claude Code /ship supervised steward pilot approved by the owner (2026-11-24). See section 5, standing rules.
 - Project state synchronized after PR #54 and PR #55, PR #56 (main 41ba4cb). Documentation only; one file. Claude Code /ship Pilot #1 ran on this pull request; the owner decided to keep the pilot. Process variance: the pull request was merged with the /ship steward session's review standing in for the verdict of the separate review session. Claude's reconciliation after the merge found the published file byte-identical to the assigned target, one commit and one file, and no blocking finding. The separation rule in section 5 was made controlling as a result.
 - Reference workload selection (planning only, 2026-11-24): Reference Workload #1 is Release Gate Evidence, to be attempted with existing Ripley first. The Reference Workload #2 candidate is Inventory Receiving Exception Review; it is conditional on a real consumer and permitted evidence and is not to be built from the synthetic concept.
+
+2026-12-24 owner direction: the non-sports demonstration is OFF; Ripley is not finished and the NFL example is the product.
 - Forward-development necessity review (planning only, 2026-11-24): no platform implementation is justified without a real consumer. One development-tooling item with incident evidence was selected by the chair with owner GO: Windows Expected-Skip Gate Hardening.
 - Windows Expected-Skip Gate Hardening, PR #57 (main 9402b5b): development tooling, not runtime capability. Two files changed: .github/scripts/ci_tests.py and docs/ci.md. The workflow file is byte-identical. The advisory runner accepts an opt-in set of exact expected-skip identities; default behavior is unchanged. Independently run by Claude on Linux on head e3bf6f2: nine Linux gates satisfied; full suite 462 run, 0 failures, 0 errors, 0 skips; default-mode output identical to the previous runner on the same tree; 22 of 22 mutation checks detected. Owner-reported Windows three-run gate (Claude did not observe it): plain unittest 462 run, 4 skips, exit 0; self-check passed, exit 0; default mode exit 1 with CI RESULT: FAILED (4 skipped); configured mode exit 0 with CI RESULT: PASSED (4 expected skips), the four approved identities, and no missing, unexpected or duplicate skip. Implementer-reported by ChatGPT (Claude did not observe it): hosted advisory check on the final head succeeded; zero /ship commits. Claude's verdict on the exact head, APPROVED FOR OWNER MERGE, was in the owner handoff before the merge. Implementer variance: the assignment named ChatGPT as implementer; the implementation was executed by local Claude Code under an owner-approved variance, and the separate Claude review session did not see that session's work. Commit metadata does not by itself establish which process authored the code.
 - Release Gate Evidence proof, Reference Workload #1, completed 2026-11-25 on PR #57: PROOF COMPLETE - ACCEPTED. Success criteria 1 to 10 demonstrated; criterion 11 NOT DEMONSTRATED under owner ruling R1, because PR #57 was merged before the proof. Final task state approved; semantic review 10 of 10 acceptable; 6 of 6 reconstruction checks passed after reopen. No Ripley defect was found and no corrective implementation is justified. Nothing was built. See "Release Gate Evidence proof" below.
+
+Status annotation (2026-12-24): owner disposition: criterion 11 was waived (“yes to both”, 2:14 PM Central); it remains not demonstrated and was not passed. Criteria 1 to 10 remain the demonstrated set.
 
 Advisory CI at the November 24 baseline:
 - One advisory Linux check runs on pull requests targeting main: pinned SDK verified, full suite in a disposable copy, red on any failure, error, skip, unexpected success or zero tests. It uses a read-only token and no secrets. It is not a merge gate; no branch protection is configured. It is not a network sandbox and does not run Windows.
@@ -276,10 +300,14 @@ Release Gate Evidence proof (Reference Workload #1; completed 2026-11-25; nothin
 - Result. Ten observations, all grounded and all judged acceptable. Final task state approved. After reopen: reader chain verified, Source Dataset verified, capture MATCHED, Snapshot references equal to the dataset members, and the receipt SHA-256 equal to the evidence file hash. Twenty-one ledger records, as predicted by the plan, and no refusal record.
 - Demonstrated: with no change to Ripley One, on Windows, on real evidence, the existing path takes a file from capture to an owner-approved reading that still traces to the same bytes after a restart.
 - Not demonstrated: success criterion 11, that the governed reading informs a merge decision, because the pull request was already merged (owner ruling R1; not waived). The reading told the owner nothing he had not already read; what was shown is custody and traceability. The proof does not show that the test runner was right or that PR #57 is correct.
+
+Status annotation (2026-12-24): owner disposition: criterion 11 was waived (“yes to both”, 2:14 PM Central); it remains not demonstrated and was not passed. Criteria 1 to 10 remain the demonstrated set.
 - Finding, operator usability gap. The proof needed an engineering-written call-sequence script of about 585 lines and guidance at each stage. An owner cannot run the reader path from file to approval with existing interfaces alone. No interface is justified yet, because repeated use has not been established.
 - Finding, provenance limit. Ripley records which file was read. Who produced the file and which commit the tests ran against are declared by the owner in the capture receipt and are not verified by Ripley.
 - Finding, identities. The reviewer and owner identities are labels, not authenticated identities.
 - Finding, operating conditions. Ripley must be started from the root of the checkout, or the isolated reader process cannot load and the task blocks with a host failure. The isolated reader process writes Python cache folders into the checkout, and the repository has no ignore file, so the checkout then shows as modified. Neither is an engine defect; both are documentation items.
+
+Status annotation (2026-12-26): cleanup: minimal Python cache ignore added and checkout-root requirement documented in operating notes; no engine change for these items.
 - Finding, process. Relaying two small files from the owner to the reviewer took four attempts. This is a relay finding, not an engine finding.
 - Evidence sources. Hashed and checked by Claude: the evidence file, the review package, the proof report and the call-sequence script. Owner-reported: that each stage ran on Windows as printed. Claude did not see the ledger file.
 - The proof folder, C:\RipleyProof on the owner's computer, holds the only copy of the proof ledger and store. It is owner-side evidence and is not repository content. This file records identities only: ripley-release-gate-evidence-proof-plan-r1.md (SHA-256 7ac6857c41daf7c7a5451b90d2ddc28d8886087d8f95d81c5636ca696250f181); ripley_release_gate_proof_pr57.py (SHA-256 38e8e29960d664cad03ae890c14192e7d3a4b68cb03919d7b8d4123fbfe05c3c); gate-PR57-e3bf6f2-run3.txt (2,118 bytes; SHA-256 8982870ffb84c3c4ef3d204fc734da09e940daaf2d4f954cd7acdd1fb414c46a); review-package.json (SHA-256 5a99d9c78c3008fb1b12dcfd578b1e89b22efb7518edf4c24619e3c45fc71f29); review-decisions.json (SHA-256 10065e2849f664d68f013dfc17aab2daf7d639d8ae8a8ca4b572e90fb7423590); proof-report.txt (SHA-256 6c8c60dd2ff848ca0135b887dcafd3fab8e244153487158e52f6787137de62f7).
@@ -301,25 +329,43 @@ Foundation certification (2026-11-27):
 - Generic infrastructure is CLOSED as an active workstream. Infrastructure may reopen only when a specific governed workload demonstrates a concrete missing capability that existing supported Ripley mechanisms cannot satisfy.
 - The next governed workload requires its own approved assignment. Foundation Exit release authorizes no provider activity, live dispatch, NFL Worker implementation, Milestone 2A, agent implementation or change to frozen historical provider artifacts. Deferred and workload-triggered requirements retain their classifications.
 
+2026-12-24 owner GO separately authorizes the first fictional agent Sprint after cleanup; no production or provider authorization follows.
+
 Milestone 2A: ACCEPTED AND CLOSED by owner; repository reconciliation merged through PR #68. Category A R2: 23 controlled expected answers OWNER APPROVED, manifest SHA-256 ebc9d660ef0694350b5565017447c139cfc74deab76f1b15ee981bd2b0f912da; unchanged R2 bytes. OPTION B and APPROVE CATEGORY B TWO-GATE MODEL control: B-R&D PASS for bounded private mapping/format evidence only; B-PRODUCTION NOT CLEARED and a hard gate before production reliance. See docs/nfl-milestone-2a-domain-package.md and docs/ripley-2a-option-b-addendum-2026-12-01.md. Original APPROVE ALL+ date UNRESOLVED — NOT GUESSED. Sportradar responded on 2026-12-02 and the owner declined at this stage. SportsDataIO responded, the owner held a discussion on 2026-12-03, and a time-limited owner-local research test was enabled on 2026-12-04. No commercial agreement is signed. Private owner-local capture is outside Ripley runtime, GitHub and CI. B-PRODUCTION remains NOT CLEARED. nflverse NOT CONTACTED. Stage 2B-A ACCEPTED AND CLOSED upon owner merge of PR #71: independently reviewed deterministic offline Player Availability logic and bounded nflverse mapping proof only; Category A 23/23 STRICT PASS, focused tests 37/37 PASS, hosted and independent exact-head regression PASS, owner-reported private A4 V2 PASS. See docs/nfl-availability-category-a-r2-evidence.md for evidence and limitations. Stage 2B-B ACCEPTED AND CLOSED upon owner merge of PR #73 as the bounded fictional inline Player Availability hosting proof only. The exact accepted rules execute unchanged through existing inline local governance on fictional Category A evidence, with exact domain-payload equivalence, envelope-shape validation and the existing Evidence-bound pending approval chain. The hosted suite and Claude’s independent architecture and regression review passed at exact head `d274f9ddde56305cabb8f9500b9e5d1e03d443ed`. Claude approved that head for owner merge. New Worker registration, live acquisition in Ripley, production use, database and agent implementation remain outside this release. Generic infrastructure remains CLOSED.
+
+Status annotation (2026-12-24): owner disposition: the original date is unrecoverable, not inferred; the item is closed. The owner’s disposition response was “appprove all” at 1:59 PM Central; no original date was supplied. Later Worker registrations are recorded below; the Stage 2B-B release itself remains bounded.
 
 PR #75 merged the offline SportsDataIO weekly injury reader and its fictional proof. The reader uses caller-supplied captures. Private owner-local SportsDataIO research remains outside Ripley runtime, GitHub and CI. B-PRODUCTION remains NOT CLEARED. See docs/sportsdataio-injury-reader-fictional-proof.md.
 
 Upon owner merge of PR #76, Ripley One publishes the independently accepted fictional SportsDataIO game-association adapter with the owner-approved bye-row structural rule, plus fictional league-wide partitioning and per-game assembly. Nothing is wired into Ripley runtime. B-PRODUCTION remains NOT CLEARED.
 
+Status annotation (2026-12-26): synchronization: PR #76, merged 2026-12-06 Central (2026-12-06T22:55:48Z UTC), main `9120a4c776e00ef4bdfa01718110fbff4a95aa9f`.
+
 PR #77 merged the independently accepted SportsDataIO Game History V1-R1 fictional proof. It assembles per-game histories from accepted captures using one shared schedule snapshot and the existing Stage A rules. Status is PARTIALLY VERIFIED (fictional only). B-PRODUCTION remains NOT CLEARED.
 
 Upon owner merge of PR #85, Ripley One publishes the independently accepted fictional offline Option C reporting proof. It separates current designations from historical observations and refuses a mixed latest-row state for the affected player. Status is PARTIALLY VERIFIED (fictional only). See [the Option C decision record](decisions/option-c-offline-fictional-proof.md). B-PRODUCTION remains NOT CLEARED.
 
+Status annotation (2026-12-26): synchronization: PR #85, merged 2026-12-11 Central (2026-12-11T23:25:42Z UTC), main `73c0679de9def8ce82b28c1cc8d74c2d7a8b9384`. Option C subsequently integrated into the History Worker by PR #87, merged 2026-12-14 Central (2026-12-15T00:10:43Z UTC), main `2aed8cf250f7b385b2aca111f0d4ebebf7e8373f`.
+
 Upon owner merge of PR #86, Ripley One publishes the independently accepted fictional proof of a restricted environment for evidence-fed Worker launches. Status is PARTIALLY VERIFIED (fictional only). See [the restricted environment decision record](decisions/restricted-worker-environment.md). B-PRODUCTION remains NOT CLEARED.
+
+Status annotation (2026-12-26): synchronization: PR #86, merged 2026-12-14 Central (2026-12-14T18:10:42Z UTC), main `5d7a138c895fb29d640636e969ef74d0c791117c`.
 
 Upon owner merge of the Availability History Worker pull request, Ripley One publishes the independently accepted fictional proof of a second registered evidence-fed Worker that produces a governed Option C report for one game. Status is PARTIALLY VERIFIED (fictional only). D1 records manifest response-received time as declared evidence time. D4 is closed for the current Workers within the existing limits. Independent runtime validation of nested output remains open. See [the History Worker decision record](decisions/availability-history-worker-fictional-proof.md). B-PRODUCTION remains NOT CLEARED.
 
+Status annotation (2026-12-26): synchronization: PR #87, merged 2026-12-14 Central (2026-12-15T00:10:43Z UTC), main `2aed8cf250f7b385b2aca111f0d4ebebf7e8373f`. The formerly open independent nested-output validation was closed within fictional scope by PR #88, merged 2026-12-14 Central (2026-12-15T00:54:00Z UTC), main `0c380f49f652a65a657c5a0e9647be0f1a915cba`. D1 and D4 do not establish real-data clearance.
+
 Upon owner merge of the Player Availability Rule Change Bundle, Ripley One publishes the independently accepted fictional rule attribution, supplier-assigned Probable behavior, and nested structural validation for the three availability adapters. Robert approved the final rule table on December 14, 2026. Category A R2 stays frozen and R3 adds rule identifiers. Status is PARTIALLY VERIFIED (fictional only). See [the Rule Change Bundle decision record](decisions/player-availability-rule-bundle.md). B-PRODUCTION remains NOT CLEARED.
+
+Status annotation (2026-12-26): synchronization: PR #88, merged 2026-12-14 Central (2026-12-15T00:54:00Z UTC), main `0c380f49f652a65a657c5a0e9647be0f1a915cba`.
 
 Upon owner merge of the History Worker evidence policy and replay proof, Ripley One publishes a second History Worker policy label and a same-ledger output replay proof under fictional fixtures. Status is PARTIALLY VERIFIED (fictional only). The license, Decision 7, required mixed-row evidence review, accepted owner-local runner, and written game-specific GO remain real-run gates. See [the decision record](decisions/availability-history-evidence-policy-and-replay.md). B-PRODUCTION NOT CLEARED.
 
+Status annotation (2026-12-26): synchronization: PR #94, merged 2026-12-15 Central (2026-12-15T23:52:19Z UTC), main `45eaa0309aa9d2937886bceeb1576d2ed284d67b`. No real Worker run has occurred; the trial is closed and no licensed data is available.
+
 Upon owner merge of PR #80, Ripley One publishes the independently accepted fictional proof of the first registered deterministic Availability Worker, limited to one game and four fictional captures. D2 and D3 were owner-authorized on December 11. D1 and D4 remain open for real data, and independent runtime validation of nested output remains open. See [the evidence-fed Worker decision record](decisions/evidence-fed-worker-fictional-proof.md). B-PRODUCTION remains NOT CLEARED.
+
+Status annotation (2026-12-26): synchronization: PR #80, merged 2026-12-11 Central (2026-12-11T19:52:38Z UTC), main `4b67d2745e243795b8cbf3c37d14cc5af0e54f1f`. D1 and D4 are closed within the current fictional Worker scope by PR #87, merged 2026-12-14 Central (2026-12-15T00:10:43Z UTC), main `2aed8cf250f7b385b2aca111f0d4ebebf7e8373f`: manifest response-received time is declared evidence time; current reference and size limits are accepted. Real-data prerequisites remain. Independent nested structural validation closed in PR #88, merged 2026-12-14 Central (2026-12-15T00:54:00Z UTC), main `0c380f49f652a65a657c5a0e9647be0f1a915cba`.
 
 Frozen by owner direction:
 - Provider request, prompt, model, schema and dispatch logic.
@@ -332,8 +378,12 @@ Owner direction of 2026-11-20:
 
 Known small items:
 - Test P6-11 briefly rewrites the real prompt file. To be changed to use a temporary copy in a sprint allowed to touch existing tests.
+
+Status annotation (2026-12-26): cleanup: P6-11 is changed to mutate a disposable copy; frozen prompt bytes and hash are checked unchanged.
 - Run scripts/pilot_preflight.py with python -I, and do not run it while the test suite is running.
 - docs/project-status.md still carries Phase 1-era rows such as "Phase 2 implementation: NOT STARTED". Deferred documentation cleanup, not authorized here.
+
+Status annotation (2026-12-26): cleanup: status table synchronized; historical evidence retained and later dispositions annotated.
 - Capture is sequential-only, and an abruptly terminated capture can leave a temporary file. See docs/capture.md, "Known limitations".
 - The CI connection guard covers the main test process only. See docs/ci.md, "Known limitations".
 - Exact payloads sent through long chat messages have been reformatted or truncated in transit. Prefer a hash-verified file through the approved shared Drive folder. Process recommendation only.
@@ -341,28 +391,45 @@ Known small items:
 - Reference test runs need proxy variables unset; P6-14 depends on it. See docs/ci.md, "Local commands".
 - Grounding supports UTF-8 plain text only and does not check a value against its quote. See docs/grounding.md, "Known limitations".
 - A hand-forged capture record that lacks expected fields could raise an error in grounding instead of producing a reason code. Not reachable through the current capture_file writer. Not scheduled.
+
+Status annotation (2026-12-24): owner authorized hardening (“appprove all”, 1:59 PM Central). 2026-12-26 cleanup closes the malformed capture receipt refusal path for fields required by grounding; valid capture behavior is unchanged.
 - Semantic review identities are labels, not authenticated identities; a validation is reviewed once with no revision. See docs/semantic-review.md.
 - The reasoning envelope is used only by the reader path. Its own deadline is detection only (on the reader path the isolation layer enforces the same instant) and its budget is synthetic accounting. See docs/reasoning-envelope.md and docs/reader-path.md.
 - The reader path has a deterministic reader only and no continuation after an interruption. An approved reading has no consumer. See docs/reader-path.md and docs/governed-reader-path-phase-exit.md.
 - The line reader reports a matching line longer than 4,096 bytes as not found. As specified. Not scheduled.
+
+Status annotation (2026-12-26): This is an accepted specified limit, not assigned cleanup work. Revisit only with an owner-approved reader scope.
+
 - A hand-added, malformed approval record with the reader pending status makes decide_reader_approval raise KeyError or TypeError where the contract says ValueError. Nothing is written; Core never writes such a record. Known bounded item; future hardening; not blocking; not scheduled. No correction is authorized, and the owner's disposition is final for the closed phase. See docs/governed-reader-path-phase-exit.md, section 9.
+
+Status annotation (2026-12-24): owner authorized refusal-only hardening (“appprove all”, 1:59 PM Central). 2026-12-26 cleanup closes the reproduced malformed approval record exception path with ValueError and no writes.
 - A Windows gate must be run with the pinned provider SDK installed; without it 39 provider tests are skipped and the gate is not met. One Sprint 2 Windows run reported 43 skips for that reason and was not acceptance evidence; the accepted run was 428 with 4 expected skips. Confirm the pinned SDK before every Windows gate; any skip count other than the expected one is a gate failure until explained.
 - Since PR #57 the Windows gate is run with the runner in configured expected-skip mode, which enforces the four approved identities mechanically. The pinned SDK must still be installed first: without it the 39 provider tests skip and the configured run fails with unexpected skips. See docs/ci.md, "Windows expected-skip gate".
 - A source dataset has no consumer, at most 16 members, sequential single-writer uniqueness only, and no name, time, lineage or retraction; ambiguity can be induced by a stray record and needs manual inspection. Accepted limits. See docs/source-datasets.md and docs/source-dataset-provenance-phase-exit.md, section 10.
 - Before a mutation matrix is released, each mutation must be checked against the code path the same assignment prescribes. One Sprint 1 mutation (SM19) was undetectable as written. See docs/source-dataset-provenance-phase-exit.md, section 9.
 - The runner self-check does not pin the exact wording of the configured pass line. Demonstrated by the owner Windows gate. Not required by the PR #57 assignment. Not scheduled.
+
+Status annotation (2026-12-26): cleanup: added an exact configured pass-line self-check; four Windows skip identities unchanged.
 - The reader path has no operator entry point; Ripley must be started from the checkout root; and the isolated reader writes Python cache folders into a checkout that has no ignore file. Findings of the Release Gate Evidence proof. Documentation items; nothing is scheduled.
+
+Status annotation (2026-12-26): cleanup: minimal Python cache ignore added. Supported operating procedure: start Ripley from the root of its checkout. The operator interface remains deferred.
 
 Owner decision needed:
 - Stage 2B-A ACCEPTED AND CLOSED upon owner merge of PR #71; no outstanding Stage 2B-A acceptance gate. Stage 2B-B ACCEPTED AND CLOSED upon owner merge of PR #73. No outstanding Stage 2B-B acceptance gate. Any further implementation requires separate owner release. An owner-approved source vocabulary table remains a prerequisite before future real-data use requiring canonicalization of unsupported provider wording; this does not reopen Stage 2B-A. Milestone 2A closure and PR #68 merge did not themselves authorize implementation. B-R&D PASS for bounded research only, B-PRODUCTION NOT CLEARED; controlled evidence cannot substitute for real mapping evidence. The Source Dataset Provenance Phase is closed; Foundation Exit is released; the bounded Stage 2B-A release is complete and no further implementation is authorized. Layer 2 is deferred and is not automatically next. Deferred items and their classifications are in docs/source-dataset-provenance-phase-exit.md, section 12, and docs/governed-reader-path-phase-exit.md, section 11; none is authorized.
+
+Status annotation (2026-12-26): December 24/26 update: the separately authorized agent Sprint follows the cleanup merge. First real Worker run remains blocked by absence of licensed evidence, Decision 7 and the other real-run gates recorded in the PR #94 decision. B-PRODUCTION NOT CLEARED.
 - Which evidence audience the first real evaluation must satisfy (internal development, customer-facing, or skeptical external auditor), and whether a real evaluation may begin with external prospective validity unmet and the limit stated.
 - A real consumer for what Ripley One produces. Three necessity reviews found no further platform capability justified without one. Inventory Receiving Exception Review is the standing candidate and needs a real operator and documents the owner is permitted to use.
+
+2026-12-24 owner direction: non-sports demonstration removed; no inventory demonstration is authorized.
 - Whether a person may resubmit a blocked reader task. Permitted now because the reader is local and free (ADR-016 decision 25). Must be decided again before any reader that costs money.
 - Repository visibility, licensing and any commercial workstream. Each requires a separate owner decision. None is made by the owner direction recorded in section 1.
 - Whether capture should ever acquire over a network. Blocked pending an owner decision on sources and a rights classification.
 
 Gates before specific future work (none of this work is authorized; each gate applies only if that work is later proposed):
 - Any live provider work: FI-001 and new provider evidence must be reconsidered first. Dispatch #3 observed live recovery once and consumed its authorization; historical attribution remains inferred. Stage 6D and Stage 6E are owner accepted; Phase 6 CLOSED AND MERGED (PR #63) on 2026-11-27; Foundation Exit RELEASED BY OWNER. No further dispatch is authorized.
+
+Status annotation (2026-12-26): The historical FI-001 investigation is closed as unrecoverable under the December 26 ruling below. Future provider work still requires separate owner authorization and evaluation of new evidence; no historical investigation or reconstruction is required.
 - Any reasoning that costs money: the reasoning envelope (ADR-015) must first be reconciled with dispatch governance (ADR-010).
 - Any reader that costs money: the rule that a person may resubmit a blocked reader task must be decided again (ADR-016 decision 25).
 - Any model-backed reader, or any reader that is not first-party deterministic code: its own ADR and owner decision; its instruction or prompt identity must be explicitly pinned and governed; and process and output containment must be reconsidered, because output is measured after a process ends and process isolation is not a sandbox.
@@ -373,9 +440,42 @@ Gates before specific future work (none of this work is authorized; each gate ap
 
 Next round-table topics:
 - Milestone 2A ACCEPTED AND CLOSED by owner; repository reconciliation complete through PR #68. Category A expected answers approved; B-R&D PASS for bounded mapping evidence; B-PRODUCTION NOT CLEARED. Stage 2B-A ACCEPTED AND CLOSED upon owner merge of PR #71 (offline logic and bounded mapping proof only); Stage 2B-B ACCEPTED AND CLOSED upon owner merge of PR #73.
+
+Status annotation (2026-12-26): Stage 2B-A and 2B-B acceptance already completed: PR #71 merged 2026-12-03 Central, main `829de97d0e15e74a1721fc6c5df8731f96aa6036`; PR #73 merged 2026-12-04 Central, main `0bde1b1273c3da6deef6558943aada0cdce86cf6`. No further stage acceptance gate.
+
 - What the Release Gate Evidence proof showed, and whether any capability now has a real consumer.
 - Phase 6 disposition is complete; PR #63 merged and Foundation Exit RELEASED BY OWNER. Historical raw ledgers remain UNLOCATED. No further dispatch is authorized.
 - Timing of the source-reader ADR.
+
+### December 17–26 owner direction and current gates
+
+- December 17 practice-note coverage measurement: WITHDRAWN December 24. The denominator included players for whom no practice report was due, and the reader rejected valid notes over wording and week labels. No corrected coverage rate was established; none is to be stated. The three questions are distinct: was a report due, did the source supply it, and could the reader read it? The owner-local measurement tools are retired.
+- December 24: the owner declined a license for the current season, asked that the unsigned agreement be voided, and closed the vendor matter on his own word without waiting for a reply (“yes to both”, 2:14 PM Central). Any later reply will be added to the record. The four owner-local capture tools are retired and their scheduled tasks disabled. The nine owner-authorized trial-data items were deleted with zero failures, as reported by the owner. This does not establish that no other copy exists: locations outside the authorization were not examined, and no further search is authorized.
+- December 24, 12:02 PM Central: the owner confirmed that agents may read, fetch and cross-check information, and may reject it and go find a better source. Agents do not set point values or change the rules; those stay with the owner. The projection is calculated from the approved points. An agent must state where it found any updated information. This supersedes the previous prohibition on model/LLM reading, not deterministic governance.
+- The owner approved a hard monthly cap on model usage on December 24; the figure remains in private owner configuration. The first loop uses plain Python, named steps, one state object and explicit transitions. LangGraph will be evaluated when several collectors run side by side; LangChain is not added now.
+- First agent Sprint authorized December 24 at 12:23 PM Central, target December 28–31, not a deadline. The first agent loop is held until this cleanup is merged. Agreed order: cleanup; first agent loop on fictional evidence; the same loop on approved public injury data; history; further collectors; full projection; launch preparation. No non-sports demonstration. Neither real seasons nor matchup valuation are implemented or verified.
+- A nightly unchanged copy of a public injury file is kept outside Ripley runtime for the owner's own research/testing; no clearance for commercial product use. No licensed feed is available for a first real Worker run. Existing engineering proofs remain PARTIALLY VERIFIED (fictional only); no production, live acquisition or paid dispatch is authorized by this record. B-PRODUCTION NOT CLEARED.
+- 2026-12-26 C3 correction in this cleanup: the Foundation carry-forward concerning otherwise unstorable inline Worker output is closed by the preflight check and governed Worker-failure regression on both ledger backends, subject to review and owner merge. No Result, Evidence or Approval for such output; genuine storage faults are not reclassified. See docs/nfl-availability-2b-b.md.
+- D4c owner ruling December 24: unhashable description_component as a grouping key is a recorded accepted limitation, not a cleanup code change. The pinned rules file is unchanged. Reopen only at the next owner-approved change to that rules file.
+
+### Deliberately deferred or blocked — not cleanup build scope
+
+Historical scope snapshot for the Cleanup Sprint; [docs/open-items.md](open-items.md) is the controlling current register. Unassigned work does not become an owner-approved deferral by being listed here.
+
+Status annotation (2026-12-26): The register is now the product backlog under the owner’s 3:47 PM Central ruling recorded below. All remaining work has an assigned Sprint; only Robert may defer, remove or retire an item. Assignment is not permission to start that Sprint or bypass its gates.
+
+- First agent build, including its four design-review governance findings and six transferred measurement cases: reopen at the first agent Sprint after cleanup merges.
+- Historical provider dispatch ledgers: reopen if the original ledgers are located and the owner authorizes reconciliation; historical HTTP 400 cause: reopen only with materially new evidence and owner authorization.
+
+Status annotation (2026-12-26): Robert, 3:47 PM Central: “Yes. Assign every item to its Sprint as listed, and close the two unrecoverable items.” Historical provider dispatch ledgers (PE-01) and the historical HTTP 400 cause investigation (PE-02) are closed as unrecoverable on December 26, 2026; the missing original evidence does not exist for recovery; nothing is to be reconstructed. The historical cause remains inferred, not confirmed; recorded historical hashes and evidence classifications are retained.
+- Capture hardening beyond the bounded malformed-receipt fix: reopen for a concrete workload requiring it and approved scope.
+- CI network guard beyond the main test-process boundary: reopen with a demonstrated need and approved design.
+- Reader operator interface: reopen when repeated operation justifies a safer bounded interface without new authority or persistence.
+- Source Dataset limits and Layer 2: reopen on a concrete governed consumer requiring the new capability.
+- Authenticated approval identities: reopen before any approved reading authorizes an action or has a consumer.
+- Pilot quality grading: reopen with owner-approved criteria and admissible evidence; no claim of production validation.
+- Real-data work: reopen with applicable rights, B-PRODUCTION clearance where required, approved source vocabulary, Decision 7, mixed-row review, accepted owner-local runner and written game-specific GO as applicable; no real evidence in this cleanup.
+- D5: a verification standard was referred to in planning, no artifact was identified and none is on main; nothing is owed (closed as unidentified on December 26).
 
 ## 7. History
 
@@ -425,7 +525,7 @@ Next round-table topics:
 | 2026-11-24 | Project state synchronized; Claude Code /ship Pilot #1 run and kept; merge preceded the separate review session's verdict and was reconciled afterwards with no blocking finding; /ship separation rule made controlling | PR #56, Section 5, standing rules |
 | 2026-11-24 | Reference Workload #1 selected (Release Gate Evidence, existing Ripley first); necessity review found no platform implementation justified without a real consumer | Section 6 |
 | 2026-11-25 | Windows Expected-Skip Gate Hardening: exact expected-skip identities in the advisory runner (development tooling). Reviewed before merge | PR #57, docs/ci.md |
-| 2026-11-25 | Release Gate Evidence proof completed on PR #57 with existing Ripley: accepted; criteria 1 to 10 demonstrated; criterion 11 not demonstrated; nothing built | Section 6, "Release Gate Evidence proof" |
+| 2026-11-25 | Release Gate Evidence proof completed on PR #57 with existing Ripley: accepted; criteria 1 to 10 demonstrated; criterion 11 not demonstrated; nothing built. <br> Status annotation (2026-12-24): owner disposition: criterion 11 was waived (“yes to both”, 2:14 PM Central); it remains not demonstrated and was not passed. Criteria 1 to 10 remain the demonstrated set. | Section 6, "Release Gate Evidence proof" |
 | 2026-11-26 | Dispatch #3 signed authorization window expired unused; historical raw ledgers #1/#2 UNLOCATED; pilot folder recreated empty with owner/Chair approval | PR #59; docs/decisions/phase-6d-authorization-03.md |
 | 2026-11-27 | Re-dated authorization merged (PR #60); Dispatch #3 completed once, validation passed, pending_owner_approval at execution; authorization consumed | docs/pilot/6d-dispatch-03.md |
 | 2026-11-27 | Governed task approved; Stage 6D owner accepted; ADR-010 revision 12 merged (PR #62); 15 documentary owner judgments explicitly accepted; Stage 6E accepted and Phase 6 closed by owner; final repository acceptance awaits reviewed merge; Foundation Exit HELD | docs/pilot/6e-pilot-report.md; docs/phase-6-provider-worker-phase-exit.md |
@@ -434,10 +534,23 @@ Next round-table topics:
 | 2026-12-03 | Stage 2B-A owner authorized; corrected Round 1 local proof 23/23 STRICT PASS and 37/37 focused; owner-reported private A4 V2 PASS; corrected candidate submitted for Draft review/merge, not accepted. Stage 2B-B NOT AUTHORIZED; B-PRODUCTION NOT CLEARED. | Authorized baseline 3e4f54c8e29c3b04314d9b4703e1291993d9307a; docs/nfl-availability-category-a-r2-evidence.md |
 | 2026-12-03 | PR #71 owner-merged; Stage 2B-A ACCEPTED AND CLOSED; offline Player Availability logic and bounded nflverse mapping proof accepted; Category A 23/23 STRICT PASS; private A4 V2 PASS (owner-reported); hosted and independent exact-head regression PASS; Stage 2B-B NOT AUTHORIZED; B-PRODUCTION NOT CLEARED. | PR #71; main 829de97d0e15e74a1721fc6c5df8731f96aa6036 |
 | 2026-12-04 | PR #73 owner-merged. Stage 2B-B ACCEPTED AND CLOSED as the bounded fictional inline hosting proof. Hosted and independent exact-head regression PASS, 25/25 governed executions, 25/25 exact direct/governed equivalence and 23/23 STRICT PASS. No Core or Worker registration change. B-PRODUCTION NOT CLEARED. | PR #73, reviewed head d274f9ddde56305cabb8f9500b9e5d1e03d443ed, main 0bde1b1273c3da6deef6558943aada0cdce86cf6 |
+| 2026-12-07 | Record PR #77 publication in Ripley One status docs. | PR #78; merge 2026-12-07T17:07:08Z UTC, main `3c0099386e0e6aff2ef2fae679803e81bb7ffe4a` |
+| 2026-12-11 | Prove the registered Availability Worker with fictional captures. | PR #80; merge 2026-12-11T19:52:38Z UTC, main `4b67d2745e243795b8cbf3c37d14cc5af0e54f1f` |
+| 2026-12-11 | Prove qualified historical designation reporting offline. | PR #85; merge 2026-12-11T23:25:42Z UTC, main `73c0679de9def8ce82b28c1cc8d74c2d7a8b9384` |
+| 2026-12-14 | Restrict evidence-fed Worker environment inheritance. | PR #86; merge 2026-12-14T18:10:42Z UTC, main `5d7a138c895fb29d640636e969ef74d0c791117c` |
+| 2026-12-14 | Register the fictional Availability History Worker. | PR #87; merge 2026-12-15T00:10:43Z UTC, main `2aed8cf250f7b385b2aca111f0d4ebebf7e8373f` |
+| 2026-12-14 | Publish the fictional Player Availability Rule Change Bundle. | PR #88; merge 2026-12-15T00:54:00Z UTC, main `0c380f49f652a65a657c5a0e9647be0f1a915cba` |
+| 2026-12-14 | Name the required Linux check on main. | PR #89; merge 2026-12-15T01:11:00Z UTC, main `e006dd607761bab10670add557d15b7deee1c229` |
+| 2026-12-14 | Add the December rollback drill marker. | PR #90; merge 2026-12-15T01:15:09Z UTC, main `cf3f85de1c479034c3dfa11bab67bb834814447a` |
+| 2026-12-14 | Revert "Add the December rollback drill marker". | PR #91; merge 2026-12-15T01:25:03Z UTC, main `43dd82bcd8564863127d9d5e302e357ec93a77b4` |
+| 2026-12-15 | Record the completed release-control rollback drill. | PR #92; merge 2026-12-15T21:12:49Z UTC, main `6f93756017bb96a92c45186e8b68d794663b4641` |
+| 2026-12-15 | Stabilize Windows preflight and provider budget tests. | PR #93; merge 2026-12-15T23:05:25Z UTC, main `18fc4c7c75d7cad71fa210494c5efb2197288413` |
+| 2026-12-15 | Prove History Worker evidence labeling and same-ledger replay. | PR #94; merge 2026-12-15T23:52:19Z UTC, main `45eaa0309aa9d2937886bceeb1576d2ed284d67b` |
+| 2026-12-24 | Owner closed the trial; December 17 measurement withdrawn; first agent Sprint approved, held for cleanup. | Section 6, owner direction below |
 
 ## 8. Future add-ons (ideas only)
 
-Nothing in this section is designed, scheduled or authorized. Each item needs its own entry criteria, ADR, review and owner authorization.
+Except the separately authorized first agent Sprint, nothing in this section is designed, scheduled or authorized. Each item needs its own entry criteria, ADR, review and owner authorization.
 
 From the Phase 1 extension points:
 - RAG and knowledge layer
@@ -459,6 +572,8 @@ From the owner's product vision (2026-11-19):
 
 Deferred by the Doctrine (section 12):
 - Health agents, autonomous remediation, horizon-monitoring agents, a shared machine-readable Failure Intelligence platform, customer plugin execution, production signing infrastructure, staged deployment automation, multi-tenant services, multi-provider orchestration
+
+2026-12-24: agent implementation is removed from the Foundation deferral for the owner-directed agent build. Only the first bounded Sprint is currently authorized; health/security and other agents require their own approved scope. All non-agent deferred capabilities retain their classifications.
 
 Deferred from earlier phases:
 - Automatic recovery (P4-RECOVERY-001)

@@ -9,6 +9,9 @@ These records continue [ADR-001 through ADR-006](phase-1-adrs.md) and [ADR-007](
 Status: **ACCEPTED — reviewed by Claude at 9a82f59 with the implementation contracts above; awaiting owner merge.**
 
 Implementation status: **NOT STARTED. Documentation only.**
+
+Status annotation (2026-12-26): Historical design status; bounded recovery and timeout implementation accepted through PR #5 merged 2026-11-06 Central, main `f271035210d37d3c61d82e6826316010ef3aa7a4`.
+
 Recorded: 2026-11-06
 Baseline: `main` at `bbc89631ec372f52284dbfb91126c874be97f98f`.
 

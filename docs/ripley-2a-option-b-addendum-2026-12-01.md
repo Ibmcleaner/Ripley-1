@@ -17,6 +17,9 @@ The earlier Option B single Category B gate is superseded by APPROVE CATEGORY B 
 
 2A completed source-neutral correctness and evidence boundaries for the first NFL Player Availability Worker: domain contract, 23 approved controlled answers, STRICT PASS, cutoff/kickoff protection, dropped-player and same-source later-reading behavior, conflict and missing-data rules, provenance/evidence semantics, Category A acceptance, two-gate model and bounded B-R&D mapping evidence. No successful Worker execution, 2B authorization, production nflverse clearance, commercial deployment, production provider selection or live ingestion is implied. Original APPROVE ALL+ date UNRESOLVED — NOT GUESSED.
 
+Status annotation (2026-12-26): December 24 owner disposition: original decision date unrecoverable, not inferred; item closed. See docs/nfl-milestone-2a-domain-package.md.
+
+
 B-R&D: bounded private/offline research clearance; PASS for the accepted research sample only. Controlled fixtures cannot substitute for real mapping evidence. B-PRODUCTION: NOT CLEARED; separate hard gate before live production acquisition, production pilots, customer-facing provider-data use, commercial deployment, long-term production dependency or production claims based on the provider. Passing B-R&D never implies B-PRODUCTION clearance.
 
 Milestone 2B remains NOT AUTHORIZED. Future release must define exact repository baseline, bounded implementation scope, permitted files, source/evidence boundary, tests, STRICT PASS, independent review and owner acceptance/merge gate. Game-specific cutoff no later than kickoff and inactive-list exclusion remain controlling. No new acquisition authorized.

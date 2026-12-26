@@ -10,6 +10,9 @@ Status: **ACCEPTED — amended at review (contracts 1, 2, 4, 8; watchdog margin;
 
 Implementation status: **NOT STARTED. Documentation only.**
 
+Status annotation (2026-12-26): Historical design status; bounded local Worker isolation implementation accepted through PR #9 merged 2026-11-17 Central, main `bebbba74d120f65d37368bd617e9e773a722c5a2`.
+
+
 Recorded: 2026-11-06
 
 Baseline: `main` at `f799f42e27166a786bd49d549f529c99cc212d6e`.

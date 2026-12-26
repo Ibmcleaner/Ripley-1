@@ -107,6 +107,8 @@ These verified the repair offline. Separately, dispatch #3 on 2026-11-27 observe
 
 ## 9. Open items
 
+Status annotation (2026-12-26): Historical status. Dispatch #3 was completed and Phase 6 closed; the provider could not retrieve the original error. The historical FI-001 investigation is closed as unrecoverable under the December 26 owner ruling in docs/PROJECT_STATE.md; no reconstruction or further historical inquiry is owed. No further dispatch authorized.
+
 1. **Provider support.** Conversation 215476929378097, escalated to a human Product Support agent on 2026-11-19, citing `req_011ChBm8QrsiEErhYw6LkrRD` and requesting the original error type and message, the rejected field or schema condition if available, and the provider's original wording. Status: owner reports support replied on 2026-11-24 that the original error text cannot be retrieved.
 2. **Dispatch #3.** Completed once on 2026-11-27 under the re-dated authorization, now consumed. No further dispatch is authorized. Stage 6D and Stage 6E owner accepted; Phase 6 CLOSED AND MERGED on 2026-11-27 (PR #63); Foundation Exit RELEASED BY OWNER. Live recovery OBSERVED ONCE; historical November 18 HTTP 400 cause INFERRED, not directly confirmed. Provider could not recover the historical error. No additional diagnostic/provider call is required for this historical pilot.
 

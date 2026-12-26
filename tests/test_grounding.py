@@ -511,6 +511,38 @@ class SQLiteGroundingTests(_GroundingCases, unittest.TestCase):
 
 
 class ForgedSnapshotTests(_GroundingFixture, unittest.TestCase):
+    def test_non_mapping_capture_receipt_refusal(self):
+        for data in (None, [], 'malformed'):
+            with self.subTest(data=data):
+                receipt = self.ledger.add('capture', data)
+                snapshot = self.ledger.add('snapshot', {'capture_references': [
+                    {'capture_id': receipt.id, 'receipt_hash': receipt.content_hash}]})
+                with patch.object(grounding, '_read_object') as reader:
+                    result = self._ground(self._proposal(snapshot=snapshot))
+                    self._blocked(result, 'artifact_unavailable', receipt.id)
+                    reader.assert_not_called()
+
+    def test_malformed_capture_receipt_refuses_with_recorded_grounding(self):
+        valid = dict(self.receipt.data)
+        for key, value in [('sha256', None), ('size_bytes', None),
+                           ('size_bytes', '10'), ('size_bytes', {}),
+                           ('size_bytes', [10]), ('size_bytes', -1),
+                           ('size_bytes', True), ('size_bytes', 10.5)]:
+            for missing in (True, False) if value is None else (False,):
+                with self.subTest(key=key, value=value, missing=missing):
+                    data = dict(valid)
+                    if missing:
+                        del data[key]
+                    else:
+                        data[key] = value
+                    receipt = self.ledger.add('capture', data)
+                    snapshot = self.ledger.add('snapshot', {'capture_references': [
+                        {'capture_id': receipt.id, 'receipt_hash': receipt.content_hash}]})
+                    with patch.object(grounding, '_read_object') as reader:
+                        result = self._ground(self._proposal(snapshot=snapshot))
+                        self._blocked(result, 'artifact_unavailable', receipt.id)
+                        reader.assert_not_called()
+
     def test_gv_28_receipt_failures(self):
         cases = [('missing-capture', '0' * 64, 'receipt_missing'),
                  (self.task.id, self.task.content_hash, 'receipt_wrong_kind'),

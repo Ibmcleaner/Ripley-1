@@ -1,0 +1,15 @@
+upon owner merge
+remains open
+not scheduled
+not started
+pending merge
+pending independent review
+not accepted
+date unresolved
+unresolved — not guessed
+unresolved, non-blocking
+not demonstrated
+on hold pending
+validation of nested fields is open
+future hardening
+known bounded item

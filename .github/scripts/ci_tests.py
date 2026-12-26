@@ -358,6 +358,39 @@ def self_check():
         print('SELF-CHECK FAILED')
         return 1
 
+    # Exercise main's exact configured-mode success line with a tiny local suite.
+    class ExpectedSkipProbe(unittest.TestCase):
+        def id(self):
+            return 'test_sample.ExpectedSkipProbe.' + self._testMethodName
+
+        def test_skip(self):
+            self.skipTest('synthetic expected skip')
+
+        test_skip_two = test_skip
+        test_skip_three = test_skip
+        test_skip_four = test_skip
+
+    probes = [ExpectedSkipProbe(name) for name in
+              ('test_skip', 'test_skip_two', 'test_skip_three', 'test_skip_four')]
+    captured = io.StringIO()
+    original_path = sys.path[:]
+    original_guard = globals()['guard_network']
+    original_discover = loader.discover
+    try:
+        globals()['guard_network'] = lambda: None
+        loader.discover = lambda *args, **kwargs: unittest.TestSuite(probes)
+        with contextlib.redirect_stdout(captured), contextlib.redirect_stderr(io.StringIO()):
+            status = main([part for probe in probes for part in (flag, probe.id())])
+    finally:
+        sys.path[:] = original_path
+        globals()['guard_network'] = original_guard
+        loader.discover = original_discover
+    exact = captured.getvalue().splitlines()[-1:] == ['CI RESULT: PASSED (4 expected skips)']
+    print('self-check R2   -> status %d, exact output %s' % (status, 'yes' if exact else 'no'))
+    if status != 0 or not exact:
+        print('SELF-CHECK FAILED')
+        return 1
+
     print('SELF-CHECK PASSED')
     return 0
 

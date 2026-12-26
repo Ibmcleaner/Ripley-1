@@ -34,6 +34,9 @@ Inactive-list extraction remains excluded from the first Worker. Each cutoff is 
 
 Original APPROVE ALL+ decision date: UNRESOLVED — NOT GUESSED. MISSING DATE — OWNER/CHAIR RECORD REQUIRED. Do not infer from PR, merge, artifact or surrounding conversation dates.
 
+Status annotation (2026-12-26): December 24 owner disposition: original decision date unrecoverable, not inferred; item closed. See docs/nfl-milestone-2a-domain-package.md.
+
+
 ## 5. Publication boundary
 
 Independent review of this exact documentation wording is required before repository publication. Reconcile affected domain-package wording with these owner decisions at a separately authorized publication step; do not modify the approved R2 answers or manifest. No repository edit, branch or PR is part of this assignment.

@@ -36,3 +36,5 @@ Authorization #2 is consumed and ended by its own terms. No further dispatch is 
 
 Follow-up: [PR #27](https://github.com/Ibmcleaner/Ripley-1/pull/27) implements the schema and diagnostics changes in [ADR-010 revision 11](../decisions/phase-6-adrs.md).
 Root-cause analysis: FI-001. Historical cause UNCONFIRMED; provider support case pending.
+
+Status annotation (2026-12-26): Historical status. Dispatch #3 was completed and Phase 6 closed; the provider could not retrieve the original error. The historical FI-001 investigation is closed as unrecoverable under the December 26 owner ruling in docs/PROJECT_STATE.md; no reconstruction or further historical inquiry is owed. No further dispatch authorized.

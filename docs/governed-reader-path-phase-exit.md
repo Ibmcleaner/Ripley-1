@@ -130,6 +130,8 @@ Independently reproduced by Claude, on the published head ac2f345:
 - Mutation checks: the 50 assigned defects RL01 to RL50 were applied one at a time to the published code, and each ledger's test class was run separately. Each defect made at least one of its assigned tests fail on the in-memory ledger and on SQLite. This includes a judgment written without its supersedes field and a judgment that supersedes the wrong record.
 - Review verdict: APPROVE FOR OWNER WINDOWS GATE, with the known bounded item in section 9 recorded as nonblocking.
 
+Status annotation (2026-12-26): Closed by PR #95 within the owner’s December 24 authorization: malformed pending reader approval refusals return ValueError without writes or state changes; closure subject to owner merge.
+
 Reported by the implementer (ChatGPT), as relayed by the chair:
 - Focused release tests 32 passed; Linux full suite 428 passed with zero failures, errors and skips; 50 of 50 mutations detected on both ledgers; git diff --check clean.
 - Hosted advisory check, pull request #49: commit 1 run 45317365557, conclusion SUCCESS; commit 2 run 45319402229, conclusion SUCCESS, CI SUMMARY run=428 failures=0 errors=0 skipped=0.
@@ -153,6 +155,8 @@ No provider call was made in this phase. No provider, CI or earlier ADR file was
 
 ## 9. Known bounded item
 
+Status annotation (2026-12-26): Closed by PR #95 within the owner’s December 24 authorization: malformed pending reader approval refusals return ValueError without writes or state changes; closure subject to owner merge.
+
 One deviation from the Sprint 2 implementation contract is known. It is recorded here and is not corrected by this record. No correction is authorized.
 
 1. What produces it. A hand-added approval record that carries the reader pending status but is malformed — for example it lacks release_id, release_hash or task_id, or the release record it pins lacks one of its identifiers — makes the reader owner-decision operation raise KeyError or TypeError. The Sprint 2 assignment, and the sentence "Owner-decision refusals raise ValueError without writing anything" in docs/reader-path.md, say every refusal is a ValueError. Claude reproduced 16 such record shapes on the merged baseline.
@@ -160,6 +164,8 @@ One deviation from the Sprint 2 implementation contract is known. It is recorded
 3. Whether an ordinary path can produce it. No. Core never writes such a record. It requires code inside the process to append a malformed record directly to the ledger, which ADR-017 decision 20 already names as outside the authority boundary.
 4. What it does not do. It creates no authority, corrupts no evidence, bypasses no review or approval, and restores no consumed authority. It does not affect the isolation between the two approval routes, which rests on the explicit status comparison.
 5. Classification: FUTURE HARDENING. It is not a blocking defect, it violates no exit-gate condition and no Sprint 2 acceptance criterion, and it is not scheduled.
+
+Status annotation (2026-12-24): owner authorization (“appprove all”, 1:59 PM Central) supersedes the no-correction disposition for this bounded item only. 2026-12-26 cleanup adds refusal-only handling and regression for 16 malformed record shapes on memory and SQLite: ValueError, no records written, no state changes. Closure subject to independent review and owner merge; no accepted path, format or state changes.
 
 ## 10. What this phase deliberately did not prove
 
@@ -186,7 +192,7 @@ None of these is a phase-gate requirement. None is authorized or scheduled.
 | Authenticated reviewer, releasing and owner identities | FUTURE GOVERNANCE DECISION |
 | Whether a person may resubmit a blocked reader task once a reader costs money (ADR-016 decision 25) | FUTURE GOVERNANCE DECISION |
 | Reconciling the reasoning envelope with ADR-010 dispatch governance before any paid reasoning | FUTURE GOVERNANCE DECISION |
-| Malformed hand-added records raising KeyError or TypeError in the reader owner decision (section 9) | KNOWN BOUNDED ITEM; FUTURE HARDENING |
+| Malformed hand-added records raising KeyError or TypeError in the reader owner decision (section 9) | KNOWN BOUNDED ITEM; FUTURE HARDENING <br> Status annotation (2026-12-26): Closed by PR #95 within the owner’s December 24 authorization: malformed pending reader approval refusals return ValueError without writes or state changes; closure subject to owner merge. |
 | Bounding what a process writes before it is measured | LIMITATION |
 | The line reader reports a matching line longer than 4,096 bytes as not found | LIMITATION; as specified |
 | Records and transitions appended by code inside the process | LIMITATION; stated in ADR-017 decision 20 |
@@ -232,11 +238,15 @@ What the post-merge reconciliation verified:
 - Full Linux suite on merged main, Python 3.13 with anthropic 2.9.0, proxy variables unset: 428 run, 0 failures, 0 errors, 0 skipped.
 - The seven exit-gate conditions, and the disposition of the known bounded item in section 9.
 
+Status annotation (2026-12-26): Closed by PR #95 within the owner’s December 24 authorization: malformed pending reader approval refusals return ValueError without writes or state changes; closure subject to owner merge.
+
 Result: no blocking technical, evidentiary, scope or phase-gate defect was found.
 
 Supplement to section 8. After the merge Claude read the public pages of the two PR #49 hosted runs named there, 45317365557 and 45319402229. Each shows Success for pull request #49 on the stated commit. Their log lines remain implementer-reported. Claude was not given a hosted run identifier for PR #50 and did not observe one; that gap is recorded as nonblocking, because the merged tree was independently verified and the full suite passed on it.
 
 Owner rulings recorded with this correction: the ADR-017 acceptance date of 2026-11-23 is confirmed; the disposition of the known bounded item in section 9 is final for this closed phase.
+
+Status annotation (2026-12-26): Closed by PR #95 within the owner’s December 24 authorization: malformed pending reader approval refusals return ValueError without writes or state changes; closure subject to owner merge.
 
 The deviation. Merging before the independent review was a departure from the project's intended process of independent review before owner merge. It is recorded here, not concealed. It does not change the accepted engineering evidence or the exit-gate result. Sprint 2 and the phase remain closed by the merge named above; this section is not a second closure.
 

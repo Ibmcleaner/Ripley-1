@@ -2,6 +2,9 @@
 
 Upon owner merge of PR #86, the restricted environment proof is PARTIALLY VERIFIED (fictional only). B-PRODUCTION NOT CLEARED.
 
+Status annotation (2026-12-26): Published by PR #86 merged 2026-12-14 Central, main `5d7a138c895fb29d640636e969ef74d0c791117c`. PARTIALLY VERIFIED (fictional only); B-PRODUCTION NOT CLEARED.
+
+
 ## Owner authorization
 
 Robert Legorreta provided this ruling directly in the Codex implementation chat on Monday, December 14, 2026 at 11:22:10 AM Central:

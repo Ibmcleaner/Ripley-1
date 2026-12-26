@@ -140,6 +140,8 @@ model, agent, acquisition or execution authority. The normative contract is
 
 - The deeply nested JSON case in GV-13 was a Windows watch item. The owner's Windows gate passed.
 - A hand-forged capture record that lacks expected fields could raise an error instead of producing a reason code. This is not reachable through the current capture_file writer.
+
+Status annotation (2026-12-26): Closed by PR #95 within the owner’s December 24 authorization for the receipt fields grounding requires; malformed shapes return the existing artifact_unavailable reason without new writes. Closure subject to owner merge.
 - _read_object checks that the path is a regular file before opening it. That is a status check, not a second content read.
 
 None of these is scheduled work.
