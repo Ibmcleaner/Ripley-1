@@ -117,6 +117,7 @@ Robert's December 24, 12:42 PM Central standing order, as recorded in section 1 
 - A Sprint closes only when [the open-items register](open-items.md) has no OPEN item belonging to it.
 - Every pull request that changes code or tests also updates this file and docs/open-items.md in that same pull request.
 - Nothing is deferred by the team. Deferral requires the owner's ruling and a named later Sprint.
+- ACCEPTED LIMIT is not unfinished implementation: the register cites the owner-accepted record and states what would reopen the limit. The check validates register structure; the reviewer verifies the citation and trigger.
 - Before any merge, the implementer and reviewer each run the closeout check independently and report the result; the results must agree.
 - A statement that nothing is left open is made only after that check, with the date and exact commit checked.
 

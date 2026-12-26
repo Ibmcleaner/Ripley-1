@@ -7,7 +7,7 @@ PHRASES = Path(__file__).with_name('closeout_phrases.txt')
 ANNOTATION = re.compile(r'^Status annotation \(\d{4}-\d{2}-\d{2}\):\s+\S')
 INLINE = re.compile(r'<br\s*/?>\s*(?=Status annotation \(\d{4}-\d{2}-\d{2}\):)')
 HEADERS = ('ID', 'Item', 'Sprint', 'Owner', 'Closes when', 'State', 'Dependency or ruling')
-STATES = {'OPEN', 'BLOCKED', 'DEFERRED'}
+STATES = {'OPEN', 'BLOCKED', 'DEFERRED', 'ACCEPTED LIMIT'}
 
 
 def scan(root, phrases):
@@ -53,7 +53,10 @@ def register_errors(root):
         fields = cells(row)
         if (len(fields) != len(HEADERS) or not all(fields) or fields[0] in seen
                 or fields[5] not in STATES
-                or (fields[5] in ('BLOCKED', 'DEFERRED') and fields[6] == '—')):
+                or (fields[5] in ('BLOCKED', 'DEFERRED', 'ACCEPTED LIMIT')
+                    and fields[6] == '—')
+                or (fields[5] == 'ACCEPTED LIMIT'
+                    and not fields[4].startswith('Reopen only '))):
             errors.append(f'docs/open-items.md:{i}: malformed register line or state')
         else:
             seen.add(fields[0])

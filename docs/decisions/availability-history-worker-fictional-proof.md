@@ -34,3 +34,5 @@ Status annotation (2026-12-26): synchronization: PR #88, merged 2026-12-14 Centr
 - This fictional proof uses no real data, credentials, or provider dispatch. The rule-bundle assignment remains on hold pending independent review of this pull request.
 
 Status annotation (2026-12-26): synchronization: PR #88, merged 2026-12-14 Central (2026-12-15T00:54:00Z UTC), main `0c380f49f652a65a657c5a0e9647be0f1a915cba`. The rule bundle was subsequently released and merged.
+
+Status annotation (2026-12-26): By design, under rule R-01 the Availability Worker returns a rejected Stage A disposition as a governed result for the owner to see. By design, the History Worker refuses before producing a finding under the owner’s December 14 ruling that a wrongly shaped bundle is a recorded failure with a fixed code.

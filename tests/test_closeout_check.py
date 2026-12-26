@@ -72,3 +72,14 @@ class CloseoutCheckTests(unittest.TestCase):
             with self.subTest(state=state):
                 self.assertEqual(self.register(
                     f'| F-01 | Fixture | Later Sprint | Owner | Test | {state} | {detail} |'), [])
+
+
+    def test_accepted_limit_requires_reopen_trigger_and_ruling(self):
+        prefix = '| F-01 | Fixture | Closed Sprint | Owner | '
+        self.assertEqual(self.register(prefix +
+            'Reopen only with owner authorization | ACCEPTED LIMIT | Owner-merged fixture PR #1 |'), [])
+        for tail in ('Reopen only with owner authorization | ACCEPTED LIMIT | — |',
+                     'Test | ACCEPTED LIMIT | Owner-merged fixture PR #1 |',
+                     'Reopen only with owner authorization | ACCEPTED LIMIT | |'):
+            with self.subTest(tail=tail):
+                self.assertTrue(self.register(prefix + tail))
