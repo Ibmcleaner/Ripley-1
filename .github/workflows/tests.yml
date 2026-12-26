@@ -86,6 +86,10 @@ jobs:
         working-directory: ${{ env.COPY }}
         run: python -B .github/scripts/ci_tests.py --self-check
 
+      - name: Check documentation closeout and open-items register
+        working-directory: ${{ env.COPY }}
+        run: python -B .github/scripts/closeout_check.py
+
       - name: Run the full suite in the disposable copy
         working-directory: ${{ env.COPY }}
         run: python -B .github/scripts/ci_tests.py

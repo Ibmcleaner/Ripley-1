@@ -2,6 +2,9 @@
 
 Decision status: **Accepted architectural direction (DESIGNED)**  
 Implementation status: **NOT STARTED**  
+
+Status annotation (2026-12-26): Historical design state; the bounded executable skeleton was subsequently implemented by PR #2 merged 2026-11-06 Central, main `137f815c53dc6f89b36521ac93bd805a4f3df0e6`. This does not establish every Phase 1 extension capability.
+
 Recorded: 2026-11-04
 
 These ADR identifiers organize the owner's approved handoff; they do not add architecture decisions. The owner reports Copilot and Claude completed the Phase 1 review. No unprovided review transcript, experiment, benchmark, or test result is claimed.

@@ -2,6 +2,9 @@
 
 PR #70 published the evidence and acceptance oracle only, without implementation authority. Milestone 2A is ACCEPTED AND CLOSED. Stage 2B-A was subsequently separately OWNER AUTHORIZED, independently verified, and ACCEPTED AND CLOSED upon owner merge of PR #71: deterministic offline Player Availability logic and bounded nflverse mapping proof only. Stage 2B-B was separately owner-authorized and is ACCEPTED AND CLOSED upon owner merge of PR #73 as the bounded fictional inline Player Availability hosting proof only. B-R&D is PASS for bounded mapping/format realism only; B-PRODUCTION NOT CLEARED. No registered Worker or runtime integration is authorized.
 
+Status annotation (2026-12-26): Both stages are already accepted and closed: PR #71 merged 2026-12-03 Central, main `829de97d0e15e74a1721fc6c5df8731f96aa6036`; PR #73 merged 2026-12-04 Central, main `0bde1b1273c3da6deef6558943aada0cdce86cf6`. No production clearance.
+
+
 The Stage 2B-B proof record in [docs/nfl-availability-2b-b.md](nfl-availability-2b-b.md), published through PR #73 with two authorized wording clarifications, preserves the pre-acceptance candidate's historical ‘local candidate, not accepted’ and ‘proposed’ wording, which the owner merge and this acceptance record supersede for current status.
 
 ## Frozen corpus and approval
@@ -38,5 +41,8 @@ The byte-exact candidate document (docs/nfl-availability-2b-a.md) records the ea
 ## Stage 2B-A owner acceptance and closure (2026-12-03)
 
 PR #71 was independently reviewed at head `db714868c9780b1b7b5b9b45ff89f2b3496d67e0` and owner-merged at main `829de97d0e15e74a1721fc6c5df8731f96aa6036`. Stage 2B-A ACCEPTED AND CLOSED upon owner merge. The accepted claim is that Ripley One has an independently reviewed deterministic offline Player Availability logic and bounded nflverse mapping proof. This does not establish live acquisition, governed runtime hosting, production provider readiness, production deployment, production data reliability, B-PRODUCTION clearance or Stage 2B-B completion.
+
+Status annotation (2026-12-26): Acceptance confirmed by PR #71 merged 2026-12-03 Central, main `829de97d0e15e74a1721fc6c5df8731f96aa6036`. No new claim.
+
 
 Acceptance evidence (owner/Chair closeout record; hosted conclusion independently verified): Category A 23/23 STRICT PASS; focused Stage A tests 37/37 PASS; Comparator V1 self-test 78 checks / 0 misses / PASS; reviewer perturbation diagnostics 414 runs / 0 failures. Independent exact-head regression without SDK: 500 tests run, 39 skipped, 0 failures, 0 errors; with SDK: 500 tests run, 0 skipped, 0 failures, 0 errors. Hosted exact-head Linux full suite PASS. Private owner-local A4 Oracle V2 owner-reported PASS, exit 0; actual source content not inspected by the publishing engineer. Implementation correction rounds used: 1 of maximum 2. New acquisition NONE; private data published NONE; Core changes NONE; Worker registration NONE; runtime hosting NONE. Real secondary-injury mapping NOT EXERCISED; vocabulary limitation and future owner-approved source vocabulary prerequisite above remain controlling. At the time of Stage 2B-A acceptance, Stage 2B-B was NOT AUTHORIZED and B-PRODUCTION was NOT CLEARED.

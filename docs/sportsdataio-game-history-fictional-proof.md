@@ -19,3 +19,5 @@ Unchanged Stage A determines governing observations. It groups eligible observat
 Absence from a later incomplete capture creates no new availability conclusion. The history assembler records absent and withheld cases in private metadata.
 
 Upon owner merge of PR #85, the assembler also exposes the latest admitted capture reference and receipt time, and the full sets of player identities present and withheld in that capture. The assembler SHA-256 for this revision is `7d14f128c52a05a6eaafc665e84806129c9870c9408752adaf0e1ccf15d41d3e`. See [the Option C decision record](decisions/option-c-offline-fictional-proof.md) for reporting scope and limits.
+
+Status annotation (2026-12-26): Publication confirmed by PR #85 merged 2026-12-11 Central, main `73c0679de9def8ce82b28c1cc8d74c2d7a8b9384`. Later integrated in the History Worker by PR #87 merged 2026-12-14 Central, main `2aed8cf250f7b385b2aca111f0d4ebebf7e8373f`. Fictional proof only.

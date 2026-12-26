@@ -12,6 +12,9 @@ Implementation status: **6B and 6C accepted (PR #12, PR #15). Stage 6D accepted 
 
 Revision 12 (2026-11-27): **OWNER APPROVED.** Robert's exact decision: "I approve ADR-010 revision 12 as written." ADR-010 revision 12 is the controlling revision upon owner merge of the independently reviewed amendment below. This amendment concerns only the historical Phase 6 pilot (Dispatches #1, #2 and #3). It authorizes no implementation or provider activity.
 
+Status annotation (2026-12-26): Revision 12 and Phase 6 closeout merged and accepted by PR #63 merged 2026-11-27 Central, main `293c0464623b854d2fe8a3b27aab34c400d0a071`. No further live dispatch authorized.
+
+
 Recorded: 2026-11-17 · Revised: 2026-11-17
 Baseline: `main` after PR #10 (Phase 5 accepted; independently executed on Windows).
 

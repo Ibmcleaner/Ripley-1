@@ -168,12 +168,18 @@ This phase did not touch the provider-validation track.
 - Provider path: mock-proven. Live validation is incomplete.
 - Dispatch #3: PAUSED and UNAUTHORIZED.
 - Phase 6E: NOT STARTED.
+
+Status annotation (2026-12-26): Historical phase state. Phase 6E accepted and Phase 6 closed by PR #63 merged 2026-11-27 Central, main `293c0464623b854d2fe8a3b27aab34c400d0a071`. No further dispatch authorized.
+
 - FI-001 historical cause: UNCONFIRMED, pending the provider's reply.
 - No live provider call was required or made in this phase. No provider freeze is lifted by it. Neither a semantic review nor the envelope creates provider authority.
 
 ## 12. Track A and Track B
 
 This phase is Track A infrastructure. It built domain-independent governance for captured evidence, proposals, grounding, semantic review and a bounded future reasoning attempt, proven on synthetic non-NFL fixtures. It introduced no NFL features, forecasts, models, historical comparisons or analytics logic. Track B remains separate and is not started.
+
+Status annotation (2026-12-26): Historical Phase A boundary. Later fictional availability proof published by PR #73 merged 2026-12-04 Central, main `0bde1b1273c3da6deef6558943aada0cdce86cf6`; full NFL projection has not been built. No production clearance.
+
 
 ## 13. Remaining work and its disposition
 

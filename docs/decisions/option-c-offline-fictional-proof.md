@@ -2,7 +2,7 @@
 
 Upon owner merge of PR #85, status is PARTIALLY VERIFIED (fictional only). B-PRODUCTION NOT CLEARED.
 
-2026-12-26 synchronization: PR #85, merged 2026-12-11 Central (2026-12-11T23:25:42Z UTC), main `73c0679de9def8ce82b28c1cc8d74c2d7a8b9384`.
+Status annotation (2026-12-26): synchronization: PR #85, merged 2026-12-11 Central (2026-12-11T23:25:42Z UTC), main `73c0679de9def8ce82b28c1cc8d74c2d7a8b9384`.
 
 ## Owner record
 
@@ -29,4 +29,4 @@ If the latest admitted capture contains both an accepted designation and a withh
 - A capture rejected by the reader never enters the history and does not create a reporting gap. A `NO_ROWS_FOR_GAME` capture after a player's first accepted observation does count as a designation gap by design. Historical gaps record the lack of an accepted observation. Row-level absence and withholding are classified for the latest admitted capture.
 - The report is offline and is not Worker-fed. The counts-only mixed-row frequency check is required before real-data reporting.
 
-2026-12-26 synchronization: PR #87, merged 2026-12-14 Central (2026-12-15T00:10:43Z UTC), main `2aed8cf250f7b385b2aca111f0d4ebebf7e8373f`. Option C was integrated into the registered History Worker within fictional scope. Real-data gates remain.
+Status annotation (2026-12-26): synchronization: PR #87, merged 2026-12-14 Central (2026-12-15T00:10:43Z UTC), main `2aed8cf250f7b385b2aca111f0d4ebebf7e8373f`. Option C was integrated into the registered History Worker within fictional scope. Real-data gates remain.

@@ -4,6 +4,9 @@
 - Date signed (CT): _____11/27/2026_______
 - Valid only on: 2026-11-27, and not after 5:00 PM Central Time on that date. Start as soon as every approved gate is satisfied; do not wait until the cutoff.
 - Re-dating: this record was first signed on 2026-11-26, valid that day until 5:00 PM Central. That window expired unused: no live gate was set, the runner was not started and DISPATCH was not typed. It is re-dated here by the same reviewed route, as section 7 step 9 of the governing plan allows. The earlier window gives no authority.
+
+Status annotation (2026-12-26): The unused November 26 window remains historical. Dispatch #3 was executed once under the re-dated authorization and accepted; closeout is PR #63 merged 2026-11-27 Central, main `293c0464623b854d2fe8a3b27aab34c400d0a071`. No renewed authority.
+
 - Purpose: one diagnostic dispatch to test the Sprint 5 repair against the live provider and, if it is rejected, to record whatever error type and message the provider supplies. This is not Phase 6E and not an NFL result.
 - Governing plan: ripley-phase-6d-diagnostic-dispatch-3-plan-release-candidate-r1.md, 50,485 bytes, SHA-256 3fbe809b36d415dafd517fe0b882e9dbe99abd388cc97d8793f8213c5817f4a1; approved by the owner on 2026-11-26 (ACT 1).
 - Owner decision recorded here (ACT 2), decided 2026-11-26: the pause on dispatch #3 is lifted for exactly one confirmed execution attempt. The freeze on the provider implementation, prompt, packet, schema, model, SDK pin, request settings, retry settings and correction budget remains in force and nothing in them is changed for this dispatch.

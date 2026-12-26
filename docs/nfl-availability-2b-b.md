@@ -1,10 +1,10 @@
 # Milestone 2B-B — bounded fictional inline hosting proof (local candidate, not accepted)
 
-Historical title retained; accepted and closed by PR #73 on December 4, 2026 (see dated annotation below).
+Status annotation (2026-12-26): Historical title retained; accepted and closed by PR #73 on December 4, 2026 (see dated annotation below).
 
 Owner release authorizes only this local implementation. Baseline: `d1b22a6ae0a072afb0856d97beba508683f3ea8f` (post-PR #72 merge). Stage 2B-A remains accepted and closed. Stage 2B-B is implemented locally, not accepted or published. B-PRODUCTION remains NOT CLEARED. No new capability beyond the bounded proof is authorized. Publication, hosted regression, independent exact-head review/regression and owner acceptance/merge require the applicable later release.
 
-2026-12-26 synchronization: PR #73, merged 2026-12-04 Central (2026-12-04T23:06:40Z UTC), main `0bde1b1273c3da6deef6558943aada0cdce86cf6`. Stage 2B-B accepted and closed: 25/25 governed runs, 25/25 direct/governed equivalence; 23/23 STRICT PASS; hosted and independent exact-head regression PASS (reviewed head `d274f9ddde56305cabb8f9500b9e5d1e03d443ed`). Fictional proof only. B-PRODUCTION NOT CLEARED.
+Status annotation (2026-12-26): synchronization: PR #73, merged 2026-12-04 Central (2026-12-04T23:06:40Z UTC), main `0bde1b1273c3da6deef6558943aada0cdce86cf6`. Stage 2B-B accepted and closed: 25/25 governed runs, 25/25 direct/governed equivalence; 23/23 STRICT PASS; hosted and independent exact-head regression PASS (reviewed head `d274f9ddde56305cabb8f9500b9e5d1e03d443ed`). Fictional proof only. B-PRODUCTION NOT CLEARED.
 
 ## Adapter and execution boundary
 

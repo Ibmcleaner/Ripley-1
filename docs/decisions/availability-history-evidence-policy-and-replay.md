@@ -2,7 +2,7 @@
 
 Upon owner merge, Ripley One publishes this History Worker proof. Status is PARTIALLY VERIFIED (fictional only). B-PRODUCTION NOT CLEARED.
 
-2026-12-26 synchronization: PR #94, merged 2026-12-15 Central (2026-12-15T23:52:19Z UTC), main `45eaa0309aa9d2937886bceeb1576d2ed284d67b`.
+Status annotation (2026-12-26): synchronization: PR #94, merged 2026-12-15 Central (2026-12-15T23:52:19Z UTC), main `45eaa0309aa9d2937886bceeb1576d2ed284d67b`.
 
 ## Owner authorization
 

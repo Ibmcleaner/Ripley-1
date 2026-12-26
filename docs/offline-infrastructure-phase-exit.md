@@ -109,6 +109,9 @@ Acceptance of this phase does NOT establish any of the following:
 - Provider path: mock-proven. Live validation is incomplete. Two authorized live dispatches were used and neither produced model output (#1 auth_rejected, since remediated; #2 HTTP 400).
 - Dispatch #3: PAUSED and UNAUTHORIZED.
 - Phase 6E: NOT STARTED.
+
+Status annotation (2026-12-26): Historical phase state. Phase 6E accepted and Phase 6 closed by PR #63 merged 2026-11-27 Central, main `293c0464623b854d2fe8a3b27aab34c400d0a071`. No further dispatch authorized.
+
 - FI-001 historical cause: UNCONFIRMED, externally pending.
 - Provider support response: externally pending.
 
