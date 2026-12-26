@@ -789,6 +789,12 @@ class Ripley:
             output = worker.produce(task, snapshot, adapter)
         except Exception as exc:
             return None, {'exception_type': type(exc).__name__, 'message': str(exc)}
+        # Preflight only inline Worker output; storage errors must still propagate.
+        try:
+            canonical_json(freeze(output))
+        except (TypeError, ValueError, RecursionError, OverflowError):
+            return None, {'exception_type': 'TypeError',
+                          'message': 'Worker output is not storable'}
         completed_at = self.clock().astimezone(timezone.utc)
         failure = None
         if deadline is not None and completed_at > deadline:
