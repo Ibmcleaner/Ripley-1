@@ -560,6 +560,54 @@ class _ReleaseCases(_ReleaseFixture):
                                'Fixture.Clerk', 'raw transition alone')
         self.assertEqual(self._records('approval', current['task']), [])
 
+    def test_malformed_reader_owner_decision_refusals(self):
+        # Missing keys and unhashable IDs in hand-added records, including
+        # interrupted owner decisions with malformed existing judgments.
+        cases = [('pending', key, 'missing') for key in
+                 ('release_id', 'release_hash', 'task_id')]
+        cases += [('release', key, 'missing') for key in
+                  ('task_id', 'reader_proposal_id', 'reader_proposal_hash',
+                   'semantic_review_id', 'semantic_review_hash')]
+        cases += [('pending', 'release_id', shape) for shape in ('mapping', 'sequence')]
+        cases += [('release', key, shape) for key in
+                  ('reader_proposal_id', 'semantic_review_id')
+                  for shape in ('mapping', 'sequence')]
+        cases += [('judgment', key, 'missing') for key in ('status', 'reason')]
+        self.assertEqual(len(cases), 16)
+        for target, key, shape in cases:
+            with self.subTest(target=target, key=key, shape=shape):
+                run = self._task()
+                binding, review = run['reader_proposal'], run['review']
+                error, facts = self.engine._reader_release_facts(
+                    binding.id, binding.content_hash, review.id, review.content_hash)
+                self.assertIsNone(error)
+
+                def malformed(data):
+                    if shape == 'missing':
+                        del data[key]
+                    else:
+                        data[key] = {} if shape == 'mapping' else [{}]
+                    return data
+
+                release_data = {**facts, 'released_by': 'Fixture.Clerk'}
+                release = self.ledger.add('reader_release',
+                    malformed(release_data) if target == 'release' else release_data)
+                pending_data = {'task_id': facts['task_id'], 'release_id': release.id,
+                    'release_hash': release.content_hash, 'authority': 'owner',
+                    'status': 'pending_reader_owner_approval',
+                    **{key: facts[key] for key in SCOPE_KEYS}}
+                pending = self.ledger.add('approval',
+                    malformed(pending_data) if target == 'pending' else pending_data)
+                self.ledger.transition(run['task'].id, 'awaiting_semantic_review',
+                    'pending_owner_approval', 'Fixture.Clerk', 'hand-built fixture')
+                if target == 'judgment':
+                    self.ledger.add('approval', malformed({**pending_data,
+                        'status': 'approved', 'reason': 'Fictional judgment'}),
+                        supersedes=pending.id)
+                for decision in ('approved', 'rejected'):
+                    self._without_writes(lambda: self.engine.decide_reader_approval(
+                        pending.id, 'owner', decision, 'Reject malformed record.'))
+
     def test_rr_14_repeat_and_opposite_decisions(self):
         for first, opposite in [('approved', 'rejected'), ('rejected', 'approved')]:
             run = self._task(('asserted', 'uncertain'))
