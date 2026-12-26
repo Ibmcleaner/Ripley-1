@@ -17,7 +17,7 @@ from ripley.player_availability_hosting import (CapturedAvailabilityHistoryAdapt
     CapturedAvailabilityHistoryWorker, CapturedAvailabilityWorker, TestAvailabilityHistoryWorker as GuardWorker)
 from ripley.storage import SQLiteLedger
 from test_captured_availability_worker import CANARIES
-from test_sportsdataio_history_assembler import CUTOFF, EARLY, GID, LATE, MID, game, injury
+from test_sportsdataio_history_assembler import CUTOFF, EARLY, GID, KICKOFF, LATE, MID, game, injury
 
 
 class CapturedAvailabilityHistoryTests(unittest.TestCase):
@@ -329,6 +329,44 @@ class CapturedAvailabilityHistoryTests(unittest.TestCase):
         self.assert_worker_failure(invalid, 'AVAILABILITY_HISTORY_BUNDLE_INVALID')
         withheld = self.execute(self.bundle([(EARLY, [injury(status=None)])]))
         self.assert_worker_failure(withheld, 'HISTORY_NO_ADMITTED_OBSERVATIONS')
+
+    def test_governed_kickoff_boundary(self):
+        cases = [
+            ('before', CUTOFF, CUTOFF),
+            ('equal', KICKOFF, KICKOFF),
+            ('after', '2030-01-01T17:01:00+00:00', '2030-01-01T17:01:00+00:00'),
+            ('cutoff_equal', CUTOFF, KICKOFF),
+            ('cutoff_after', CUTOFF, '2030-01-01T17:01:00+00:00'),
+        ]
+        for label, evaluation, cutoff in cases:
+            with self.subTest(case=label, evaluation=evaluation, cutoff=cutoff):
+                inputs, refs = self.bundle([(EARLY, [injury()]), (LATE, [injury(status='Questionable')])])
+                inputs.update(evaluation_at=evaluation, cutoff=cutoff)
+                run = self.execute((inputs, refs))
+                if label in ('equal', 'after', 'cutoff_after'):
+                    self.assert_worker_failure(run, 'INVALID_CUTOFF' if label == 'cutoff_after'
+                                               else 'SCHEDULED_KICKOFF_ELAPSED')
+                    self.assert_no_governed_finding(run)
+                else:
+                    self.output(run)
+                    self.assertIsNotNone(run['evidence'])
+                    self.assertIsNotNone(run['approval'])
+
+    def assert_no_governed_finding(self, run):
+        self.assertIsNone(run['result'])
+        self.assertIsNone(run['evidence'])
+        self.assertIsNone(run['approval'])
+        self.assertEqual(self.ledger.task_state(run['task'].id), 'blocked')
+        self.assertFalse(any(r.kind in ('result', 'evidence', 'approval')
+                             and r.data.get('task_id') == run['task'].id
+                             for r in self.ledger.records.values()))
+
+    def test_governed_game_absent_from_selected_week(self):
+        inputs, refs = self.bundle([(EARLY, [injury()])])
+        inputs['game_id'] = GID + 1
+        run = self.execute((inputs, refs))
+        self.assert_worker_failure(run, 'ASSEMBLY_GAME_UNSUPPORTED')
+        self.assert_no_governed_finding(run)
 
     def test_inline_and_mock_worker_refuse_before_ledger_writes(self):
         bundle = self.bundle([(EARLY, [injury()])])
