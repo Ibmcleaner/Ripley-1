@@ -8,6 +8,19 @@ ANNOTATION = re.compile(r'^Status annotation \(\d{4}-\d{2}-\d{2}\):\s+\S')
 INLINE = re.compile(r'<br\s*/?>\s*(?=Status annotation \(\d{4}-\d{2}-\d{2}\):)')
 HEADERS = ('ID', 'Item', 'Sprint', 'Owner', 'Closes when', 'State', 'Dependency or ruling')
 STATES = {'OPEN', 'BLOCKED', 'DEFERRED', 'ACCEPTED LIMIT'}
+SPRINTS = (
+    'Sprint 0 - Cleanup', 'Sprint 1 - First agent loop',
+    'Sprint 2 - Real public data', 'Sprint 3 - History',
+    'Sprint 4 - Collectors', 'Sprint 5 - Projection',
+    'Sprint 6 - Launch preparation',
+)
+LIMIT_SPRINT = 'None - accepted limit'
+STATE_LINES = (
+    'OPEN is unfinished work in the current Sprint.',
+    "DEFERRED is work assigned to a later Sprint under the owner's quoted ruling.",
+    'BLOCKED is work assigned to a Sprint that also waits on a named outside dependency.',
+    'ACCEPTED LIMIT is a recorded design boundary, not work.',
+)
 
 
 def scan(root, phrases):
@@ -44,15 +57,19 @@ def register_errors(root):
     def cells(row):
         return tuple(cell.strip() for cell in row[1:-1].split('|')) if (
             row.startswith('|') and row.endswith('|')) else ()
-    if (len(numbered) < 3 or numbered[0][1] != '# Open items'
-            or cells(numbered[1][1]) != HEADERS
-            or cells(numbered[2][1]) != ('---',) * len(HEADERS)):
+    first_table = 1 + len(STATE_LINES)
+    if (len(numbered) < first_table + 2 or numbered[0][1] != '# Open items'
+            or tuple(row for _, row in numbered[1:first_table]) != STATE_LINES
+            or cells(numbered[first_table][1]) != HEADERS
+            or cells(numbered[first_table + 1][1]) != ('---',) * len(HEADERS)):
         return ['docs/open-items.md: malformed heading or table']
     errors, seen = [], set()
-    for i, row in numbered[3:]:
+    for i, row in numbered[first_table + 2:]:
         fields = cells(row)
         if (len(fields) != len(HEADERS) or not all(fields) or fields[0] in seen
                 or fields[5] not in STATES
+                or (fields[2] not in SPRINTS
+                    and not (fields[5] == 'ACCEPTED LIMIT' and fields[2] == LIMIT_SPRINT))
                 or (fields[5] in ('BLOCKED', 'DEFERRED', 'ACCEPTED LIMIT')
                     and fields[6] == '—')
                 or (fields[5] == 'ACCEPTED LIMIT'

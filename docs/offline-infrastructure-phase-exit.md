@@ -113,6 +113,8 @@ Acceptance of this phase does NOT establish any of the following:
 Status annotation (2026-12-26): Historical phase state. Phase 6E accepted and Phase 6 closed by PR #63 merged 2026-11-27 Central, main `293c0464623b854d2fe8a3b27aab34c400d0a071`. No further dispatch authorized.
 
 - FI-001 historical cause: UNCONFIRMED, externally pending.
+
+Status annotation (2026-12-26): Historical status. Dispatch #3 was completed and Phase 6 closed; the provider could not retrieve the original error. The historical FI-001 investigation is closed as unrecoverable under the December 26 owner ruling in docs/PROJECT_STATE.md; no reconstruction or further historical inquiry is owed. No further dispatch authorized.
 - Provider support response: externally pending.
 
 This record does not reopen provider work and authorizes no dispatch.
@@ -135,7 +137,7 @@ No classification below is an authorization. Each item needs its own planning, r
 | Network acquisition for capture | DEFERRED | Needs an owner decision on sources and a rights classification |
 | Agent implementation | DEFERRED | By owner direction and Doctrine section 12 |
 | Modeling and NFL work | DEFERRED | By owner direction of 2026-11-20; recovered NFL material is reference only |
-| Live provider validation, Dispatch #3, Phase 6E | EXTERNALLY BLOCKED | Pending the provider's reply on FI-001, and then a separate written owner authorization |
+| Live provider validation, Dispatch #3, Phase 6E | EXTERNALLY BLOCKED | Pending the provider's reply on FI-001, and then a separate written owner authorization <br> Status annotation (2026-12-26): Historical status. Dispatch #3 was completed and Phase 6 closed; the provider could not retrieve the original error. The historical FI-001 investigation is closed as unrecoverable under the December 26 owner ruling in docs/PROJECT_STATE.md; no reconstruction or further historical inquiry is owed. No further dispatch authorized. |
 
 Other ideas remain listed in docs/PROJECT_STATE.md section 8. None is designed, scheduled or authorized.
 

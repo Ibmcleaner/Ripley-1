@@ -24,7 +24,8 @@ class CloseoutCheckTests(unittest.TestCase):
         return CHECK.scan(self.root, self.phrases)
 
     def register(self, row):
-        text = '# Open items\n\n| ' + ' | '.join(CHECK.HEADERS) + ' |\n'
+        text = '# Open items\n\n' + '\n'.join(CHECK.STATE_LINES) + '\n\n'
+        text += '| ' + ' | '.join(CHECK.HEADERS) + ' |\n'
         text += '| ' + ' | '.join(['---'] * len(CHECK.HEADERS)) + ' |\n'
         (self.docs / 'open-items.md').write_text(text + row + '\n', encoding='utf-8')
         return CHECK.register_errors(self.root)
@@ -60,9 +61,9 @@ class CloseoutCheckTests(unittest.TestCase):
 
     def test_missing_or_malformed_register_fails(self):
         self.assertTrue(CHECK.register_errors(self.root))
-        for row in ('| F-01 | Fixture | Sprint | Owner | Test | CLOSED | — |',
-                    '| F-01 | Fixture | Sprint | Owner | Test | OPEN |',
-                    '| F-01 | Fixture | Sprint | Owner | Test | BLOCKED | — |'):
+        for row in ('| F-01 | Fixture | Sprint 0 - Cleanup | Owner | Test | CLOSED | — |',
+                    '| F-01 | Fixture | Sprint 0 - Cleanup | Owner | Test | OPEN |',
+                    '| F-01 | Fixture | Sprint 0 - Cleanup | Owner | Test | BLOCKED | — |'):
             with self.subTest(row=row):
                 self.assertTrue(self.register(row))
 
@@ -71,11 +72,11 @@ class CloseoutCheckTests(unittest.TestCase):
                               ('DEFERRED', 'Owner, 2030-01-01: “Later Sprint.”')]:
             with self.subTest(state=state):
                 self.assertEqual(self.register(
-                    f'| F-01 | Fixture | Later Sprint | Owner | Test | {state} | {detail} |'), [])
+                    f'| F-01 | Fixture | Sprint 1 - First agent loop | Owner | Test | {state} | {detail} |'), [])
 
 
     def test_accepted_limit_requires_reopen_trigger_and_ruling(self):
-        prefix = '| F-01 | Fixture | Closed Sprint | Owner | '
+        prefix = '| F-01 | Fixture | None - accepted limit | Owner | '
         self.assertEqual(self.register(prefix +
             'Reopen only with owner authorization | ACCEPTED LIMIT | Owner-merged fixture PR #1 |'), [])
         for tail in ('Reopen only with owner authorization | ACCEPTED LIMIT | — |',
@@ -83,3 +84,15 @@ class CloseoutCheckTests(unittest.TestCase):
                      'Reopen only with owner authorization | ACCEPTED LIMIT | |'):
             with self.subTest(tail=tail):
                 self.assertTrue(self.register(prefix + tail))
+
+    def test_register_requires_allowed_sprint_and_limits_only_exception(self):
+        for sprint in CHECK.SPRINTS:
+            with self.subTest(sprint=sprint):
+                self.assertEqual(self.register(
+                    f'| F-01 | Fixture | {sprint} | Owner | Test | OPEN | — |'), [])
+        for sprint in ('not assigned', 'Sprint 7 - Other', CHECK.LIMIT_SPRINT, 'sprint 0 - Cleanup'):
+            with self.subTest(sprint=sprint):
+                self.assertTrue(self.register(
+                    f'| F-01 | Fixture | {sprint} | Owner | Test | OPEN | — |'))
+        self.assertTrue(self.register(
+            '| F-01 | Fixture | not assigned | Owner | Reopen only with owner authorization | ACCEPTED LIMIT | Owner-merged fixture PR #1 |'))

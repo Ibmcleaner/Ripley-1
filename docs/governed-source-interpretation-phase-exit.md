@@ -172,6 +172,8 @@ This phase did not touch the provider-validation track.
 Status annotation (2026-12-26): Historical phase state. Phase 6E accepted and Phase 6 closed by PR #63 merged 2026-11-27 Central, main `293c0464623b854d2fe8a3b27aab34c400d0a071`. No further dispatch authorized.
 
 - FI-001 historical cause: UNCONFIRMED, pending the provider's reply.
+
+Status annotation (2026-12-26): Historical status. Dispatch #3 was completed and Phase 6 closed; the provider could not retrieve the original error. The historical FI-001 investigation is closed as unrecoverable under the December 26 owner ruling in docs/PROJECT_STATE.md; no reconstruction or further historical inquiry is owed. No further dispatch authorized.
 - No live provider call was required or made in this phase. No provider freeze is lifted by it. Neither a semantic review nor the envelope creates provider authority.
 
 ## 12. Track A and Track B
@@ -200,9 +202,9 @@ A classification is NOT authorization to begin work. Each item needs its own pla
 | Real cost figures and enforcement by termination for a reasoning attempt | DEFERRED | |
 | Network acquisition for capture | DEFERRED | Needs an owner decision on sources and a rights classification |
 | Health observation, diagnosis, remediation and an upgrade sandbox | DEFERRED | Product vision; not designed |
-| Live provider validation, Dispatch #3, Phase 6E | EXTERNALLY BLOCKED | Pending the provider's reply on FI-001, and then a separate written owner authorization |
+| Live provider validation, Dispatch #3, Phase 6E | EXTERNALLY BLOCKED | Pending the provider's reply on FI-001, and then a separate written owner authorization <br> Status annotation (2026-12-26): Historical status. Dispatch #3 was completed and Phase 6 closed; the provider could not retrieve the original error. The historical FI-001 investigation is closed as unrecoverable under the December 26 owner ruling in docs/PROJECT_STATE.md; no reconstruction or further historical inquiry is owed. No further dispatch authorized. |
 | NFL Predictor and any analytics modeling | SEPARATE TRACK | Track B |
-| Test P6-11 rewrites the real prompt file; Phase 1-era rows in docs/project-status.md; a hand-forged capture record can raise an error in grounding | BACKLOG | None scheduled |
+| Test P6-11 rewrites the real prompt file; Phase 1-era rows in docs/project-status.md; a hand-forged capture record can raise an error in grounding | BACKLOG | None scheduled <br> Status annotation (2026-12-26): PR #95 closes P6-11 through a disposable prompt copy, synchronizes the status rows, and closes the malformed capture receipt exception for grounding-required fields under the December 24 owner authorization; subject to owner merge. |
 
 ## 14. Schedule and accountability outcome
 

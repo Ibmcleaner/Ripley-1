@@ -288,6 +288,8 @@ Release and owner decision create no Task, Snapshot, Worker attempt or envelope 
 
 ### Known bounded item
 
+Status annotation (2026-12-26): Closed by PR #95 within the owner’s December 24 authorization: malformed pending reader approval refusals return ValueError without writes or state changes; closure subject to owner merge.
+
 The statement above that owner-decision refusals raise `ValueError` has one known exception. A hand-added approval record that carries the reader pending status but is malformed (for example, one that lacks `release_id`) makes `decide_reader_approval` raise `KeyError` or `TypeError`. Nothing is written and no Task state changes. Core never writes such a record. This is classified as future hardening and is not scheduled. See docs/governed-reader-path-phase-exit.md, section 9.
 
 Status annotation (2026-12-26): The owner authorized bounded refusal hardening December 24. This cleanup proposes closure with ValueError and no writes or state changes; see docs/governed-reader-path-phase-exit.md section 9.

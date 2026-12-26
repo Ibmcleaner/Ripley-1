@@ -180,7 +180,7 @@ None of these is a phase-gate requirement. None is authorized or scheduled. Laye
 | Any time meaning, including "as of T" | DEFERRED CAPABILITY; the ledger cannot support it today |
 | A consumer of approved readings, and authenticated identities | FUTURE GOVERNANCE DECISION; unchanged from the Governed Reader Path Phase |
 | Keeping Source Dataset reference validation aligned with the ADR-012 reference contract | STANDING RULE; any change to that contract requires a coordinated review |
-| Malformed hand-added records raising KeyError or TypeError in the reader owner decision | KNOWN BOUNDED ITEM from the Governed Reader Path Phase; unchanged; not touched by this phase |
+| Malformed hand-added records raising KeyError or TypeError in the reader owner decision | KNOWN BOUNDED ITEM from the Governed Reader Path Phase; unchanged; not touched by this phase <br> Status annotation (2026-12-26): Closed by PR #95 within the owner’s December 24 authorization: malformed pending reader approval refusals return ValueError without writes or state changes; closure subject to owner merge. |
 
 ## 13. FI-001, kept separate
 

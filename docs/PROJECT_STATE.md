@@ -428,6 +428,8 @@ Status annotation (2026-12-26): December 24/26 update: the separately authorized
 
 Gates before specific future work (none of this work is authorized; each gate applies only if that work is later proposed):
 - Any live provider work: FI-001 and new provider evidence must be reconsidered first. Dispatch #3 observed live recovery once and consumed its authorization; historical attribution remains inferred. Stage 6D and Stage 6E are owner accepted; Phase 6 CLOSED AND MERGED (PR #63) on 2026-11-27; Foundation Exit RELEASED BY OWNER. No further dispatch is authorized.
+
+Status annotation (2026-12-26): The historical FI-001 investigation is closed as unrecoverable under the December 26 ruling below. Future provider work still requires separate owner authorization and evaluation of new evidence; no historical investigation or reconstruction is required.
 - Any reasoning that costs money: the reasoning envelope (ADR-015) must first be reconciled with dispatch governance (ADR-010).
 - Any reader that costs money: the rule that a person may resubmit a blocked reader task must be decided again (ADR-016 decision 25).
 - Any model-backed reader, or any reader that is not first-party deterministic code: its own ADR and owner decision; its instruction or prompt identity must be explicitly pinned and governed; and process and output containment must be reconsidered, because output is measured after a process ends and process isolation is not a sandbox.
@@ -460,8 +462,12 @@ Status annotation (2026-12-26): Stage 2B-A and 2B-B acceptance already completed
 
 Historical scope snapshot for the Cleanup Sprint; [docs/open-items.md](open-items.md) is the controlling current register. Unassigned work does not become an owner-approved deferral by being listed here.
 
+Status annotation (2026-12-26): The register is now the product backlog under the owner’s 3:47 PM Central ruling recorded below. All remaining work has an assigned Sprint; only Robert may defer, remove or retire an item. Assignment is not permission to start that Sprint or bypass its gates.
+
 - First agent build, including its four design-review governance findings and six transferred measurement cases: reopen at the first agent Sprint after cleanup merges.
 - Historical provider dispatch ledgers: reopen if the original ledgers are located and the owner authorizes reconciliation; historical HTTP 400 cause: reopen only with materially new evidence and owner authorization.
+
+Status annotation (2026-12-26): Robert, 3:47 PM Central: “Yes. Assign every item to its Sprint as listed, and close the two unrecoverable items.” Historical provider dispatch ledgers (PE-01) and the historical HTTP 400 cause investigation (PE-02) are closed as unrecoverable on December 26, 2026; the missing original evidence does not exist for recovery; nothing is to be reconstructed. The historical cause remains inferred, not confirmed; recorded historical hashes and evidence classifications are retained.
 - Capture hardening beyond the bounded malformed-receipt fix: reopen for a concrete workload requiring it and approved scope.
 - CI network guard beyond the main test-process boundary: reopen with a demonstrated need and approved design.
 - Reader operator interface: reopen when repeated operation justifies a safer bounded interface without new authority or persistence.
