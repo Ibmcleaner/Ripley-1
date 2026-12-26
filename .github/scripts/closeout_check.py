@@ -44,7 +44,7 @@ def scan(root, phrases):
                 if pattern.search(statement):
                     total += 1
                     if not covered:
-                        failures.append(f'{path.relative_to(root)}:{i+1}: {phrase}')
+                        failures.append(f'{path.relative_to(root).as_posix()}:{i+1}: {phrase}')
     return total, failures
 
 
