@@ -1,6 +1,6 @@
 # Ripley One — Project State and Handoff
 
-Last updated: 2026-12-26, synchronized against main 45eaa0309aa9d2937886bceeb1576d2ed284d67b (PR #94 merge), with owner decisions through December 26 and cleanup changes proposed in this pull request.
+Last updated: 2026-12-26, Sprint 1 Part A on the PR #95 baseline (main 108efe7798573624ac27a1aa776862e7f4ec02cd). Sprint 0 closed by owner ruling at 5:14 PM Central.
 Owner: Robert Legorreta, Cyrus Forge Systems, LLC.
 
 Read this file first in any new chat. It is the entry point, not the full record. Where this file and a detailed record disagree, the detailed record (ADR, pilot record, FI record) is correct and this file needs fixing.
@@ -30,7 +30,7 @@ Cyrus Ripley One (Ripley, R1) is a domain-agnostic engine. The Core handles task
 
 Core flow: Task -> Ripley -> Worker -> Result -> Validation -> Review/Correction -> Evidence -> Approval
 
-- Today Ripley runs one task through one worker and records hash-verified evidence in an append-only ledger. It has no agents, no queues and one provider. Branch protection requires the Linux test check on pull requests targeting main. The check is development tooling outside the runtime.
+- Today Ripley runs one task through one worker and records hash-verified evidence in an append-only ledger. The offline agent coordinator runs three separate evidence-fed tasks in sequence. There is no queue or additional provider. Branch protection requires the Linux test check on pull requests targeting main. The check is development tooling outside the runtime.
 - The NFL is the first real domain. It was chosen because it is a hard, multi-pipeline problem. All NFL logic lives outside the Core.
 - A small synthetic non-NFL domain exists to test the domain-agnostic claim.
 - The first NFL task is a pregame player-availability brief, not game prediction.
@@ -46,15 +46,15 @@ This section is direction, not an accepted design.
 - Orchestration and state are native to Ripley. No LangGraph, CrewAI, BeeAI, Microsoft Agent Framework or AutoGen in the control plane. Reopen only on evidence, and then only bounded inside a Worker. (Owner decision, 2026-11-17.)
 - Agents are defined by responsibility before count. There is no fixed number of agents.
 - Hard spending limits must not depend solely on an LLM agent.
-- No agent design has been accepted. Building any agent capability requires an ADR and an owner decision.
+- The first bounded design has owner authority for fictional evidence. Paid execution requires a separate approved ADR and owner authorization.
 
-2026-12-24: the first agent Sprint has owner GO; its design was reviewed with corrections. Implementation waits for the cleanup merge and the controlling bounded assignment. All other ADR and owner gates remain.
+The owner released Sprint 1 on 2026-12-26 after cleanup. See the [offline loop](agent-loop.md), [shared contract proposal](shared-evidence-contract.md) and [draft ADR](decisions/agent-loop-adr.md).
 
 Owner direction, 2026-11-20 (record direction, defer implementation): the first future agent capability to evaluate is a bounded source-reader / extraction Worker: captured artifact -> proposed structured observations -> deterministic validation -> human or independent review. This is direction only. No agent has been implemented and no agent ADR has been accepted. Any agent implementation requires a future ADR and an owner decision. Capture, hashing, validation, budgets, state transitions and approval remain deterministic controls.
 
 Owner direction, 2026-11-21: Track A is Ripley One as the native agentic orchestration platform. Track B is the NFL Predictor as a later workload running on Ripley One. Current work is Track A only. Agents are defined by responsibility before count. The first Track A phase is the Governed Source Interpretation Phase (section 6). Since then the Governed Reader Path Phase built one deterministic reader Worker (ADR-016), which uses no model. No agent, model-backed reader or model-produced proposal has been built or authorized.
 
-2026-12-24 owner direction: the first bounded agent loop is now authorized, on hold until cleanup merges; the NFL workload is the product. No agent is implemented yet. See the December 24 entries in section 6. The previous prohibition on model/LLM reading is superseded only by the owner ruling below.
+2026-12-24 owner direction: the NFL workload is the product. The previous prohibition on model/LLM reading is superseded only by the owner ruling in section 6.
 
 ## 4. Roles
 
@@ -132,7 +132,11 @@ From the checkout root, run `python -B .github/scripts/closeout_check.py`. The f
 - /ship separation of duties (owner rule, controlling since 2026-11-24). A Claude Code session that executes /ship is the pull request steward. The steward session never supplies the final independent architecture-review verdict on that pull request, even when it produced zero commits. ChatGPT independently reviews every /ship-created or pushed commit and explicitly confirms zero commits when applicable. A separate Claude architecture and review session reviews the exact final head. Any later head change invalidates that verdict. Robert merges only after the correct verdict is in the owner handoff. An out-of-scope /ship commit stops the work: its SHA and diff are recorded, nothing is repaired or reverted automatically, and any cleanup needs an explicitly approved scope. Pilot #1 ran on PR #56; the owner decided to keep the pilot.
 - Windows gate acceptance rule (owner decisions of 2026-11-24, in force since PR #57). With the pinned provider SDK installed, the CI runner is run in configured mode with the four owner-approved expected-skip identities listed in docs/ci.md. The gate is met only by exit status 0 and CI RESULT: PASSED (4 expected skips), with no missing, unexpected or duplicate skip. The approved set changes only by owner decision, never from what a run skipped. The Windows gate is owner evidence, not merge authority.
 
-## 6. Current state (synchronized through PR #94 and December 26 owner direction)
+## 6. Current state through Sprint 1 Part A
+
+PR #95 completed cleanup. Sprint 1 is PARTIALLY VERIFIED on fictional evidence. Part A adds recorded Collector, Reviewer and Manager decisions, a deterministic observation gate, bounded source attempts, ledger diagnostics and same-ledger replay. Core approvals stay pending. No live path is included. All ten Sprint 1 items remain active in [the register](open-items.md).
+
+Part B requires green Part A Linux and owner Windows checks. The scoped ADR and shared design require independent review and owner approval. A live run additionally requires the merged broker and cost gate, an approved grading standard and separate owner authority. The merge order for each proposal is independent review of the exact head, owner Windows gate at that head, final independent approval, then owner merge. B-PRODUCTION NOT CLEARED.
 
 Completed:
 - Phases 1 to 5 merged.
@@ -282,6 +286,8 @@ Source dataset, Layer 1 (ADR-018):
 - Creation verifies every member, all-or-nothing, and on a repeat returns the existing record without writing. Verification is read-only and rebuilds its answer from ledger records and stored bytes.
 - A verified Source Dataset is an integrity result, not a trust, quality, approval, interpretation, availability-time, consent, or fitness-for-use result.
 - It does not: have any consumer (no Task accepts a source dataset); carry a name, a time, lineage or retraction; make an "as of T" claim; guarantee uniqueness under concurrent writers; resolve ambiguity automatically (any second record claiming the same membership hash needs manual inspection); allow more than 16 members; use a model, provider, network, tool or agent; touch Layer 2. See docs/source-datasets.md.
+
+Status annotation (2026-12-26): The original dataset phase had no consumer. Offline agent tasks now bind dataset IDs and hashes in their inputs alongside explicit capture references. Dataset verification still establishes membership only.
 - A caller can run the existing governed reader over a source dataset's members with existing operations: verify the dataset, then pass its members as capture references. The run's Snapshot then carries the same references, from which the same membership identity can be recomputed. Nothing persisted names a source dataset on a run; a dataset created after a run matches it equally well; equal evidence is not proof of selection, timing or permission. Pinned by tests/test_dataset_reader_composition.py. See docs/source-datasets.md.
 
 Evaluation evidence model (feasibility findings of 2026-11-24; nothing is implemented):
@@ -405,7 +411,7 @@ Status annotation (2026-12-26): This is an accepted specified limit, not assigne
 Status annotation (2026-12-24): owner authorized refusal-only hardening (“appprove all”, 1:59 PM Central). 2026-12-26 cleanup closes the reproduced malformed approval record exception path with ValueError and no writes.
 - A Windows gate must be run with the pinned provider SDK installed; without it 39 provider tests are skipped and the gate is not met. One Sprint 2 Windows run reported 43 skips for that reason and was not acceptance evidence; the accepted run was 428 with 4 expected skips. Confirm the pinned SDK before every Windows gate; any skip count other than the expected one is a gate failure until explained.
 - Since PR #57 the Windows gate is run with the runner in configured expected-skip mode, which enforces the four approved identities mechanically. The pinned SDK must still be installed first: without it the 39 provider tests skip and the configured run fails with unexpected skips. See docs/ci.md, "Windows expected-skip gate".
-- A source dataset has no consumer, at most 16 members, sequential single-writer uniqueness only, and no name, time, lineage or retraction; ambiguity can be induced by a stray record and needs manual inspection. Accepted limits. See docs/source-datasets.md and docs/source-dataset-provenance-phase-exit.md, section 10.
+- The offline loop consumes source dataset membership. A dataset has at most 16 members, sequential single-writer uniqueness only, and no name, time, lineage or retraction; ambiguity can be induced by a stray record and needs manual inspection. Accepted limits. See docs/source-datasets.md and docs/source-dataset-provenance-phase-exit.md, section 10.
 - Before a mutation matrix is released, each mutation must be checked against the code path the same assignment prescribes. One Sprint 1 mutation (SM19) was undetectable as written. See docs/source-dataset-provenance-phase-exit.md, section 9.
 - The runner self-check does not pin the exact wording of the configured pass line. Demonstrated by the owner Windows gate. Not required by the PR #57 assignment. Not scheduled.
 
@@ -453,9 +459,9 @@ Status annotation (2026-12-26): Stage 2B-A and 2B-B acceptance already completed
 - December 24: the owner declined a license for the current season, asked that the unsigned agreement be voided, and closed the vendor matter on his own word without waiting for a reply (“yes to both”, 2:14 PM Central). Any later reply will be added to the record. The four owner-local capture tools are retired and their scheduled tasks disabled. The nine owner-authorized trial-data items were deleted with zero failures, as reported by the owner. This does not establish that no other copy exists: locations outside the authorization were not examined, and no further search is authorized.
 - December 24, 12:02 PM Central: the owner confirmed that agents may read, fetch and cross-check information, and may reject it and go find a better source. Agents do not set point values or change the rules; those stay with the owner. The projection is calculated from the approved points. An agent must state where it found any updated information. This supersedes the previous prohibition on model/LLM reading, not deterministic governance.
 - The owner approved a hard monthly cap on model usage on December 24; the figure remains in private owner configuration. The first loop uses plain Python, named steps, one state object and explicit transitions. LangGraph will be evaluated when several collectors run side by side; LangChain is not added now.
-- First agent Sprint authorized December 24 at 12:23 PM Central, target December 28–31, not a deadline. The first agent loop is held until this cleanup is merged. Agreed order: cleanup; first agent loop on fictional evidence; the same loop on approved public injury data; history; further collectors; full projection; launch preparation. No non-sports demonstration. Neither real seasons nor matchup valuation are implemented or verified.
+- First agent Sprint authorized December 24 at 12:23 PM Central, target December 28–31, not a deadline. The owner lifted the cleanup hold on December 26 after PR #95. Agreed order: cleanup; first agent loop on fictional evidence; the same loop on approved public injury data; history; further collectors; full projection; launch preparation. No non-sports demonstration. Neither real seasons nor matchup valuation are implemented or verified.
 - A nightly unchanged copy of a public injury file is kept outside Ripley runtime for the owner's own research/testing; no clearance for commercial product use. No licensed feed is available for a first real Worker run. Existing engineering proofs remain PARTIALLY VERIFIED (fictional only); no production, live acquisition or paid dispatch is authorized by this record. B-PRODUCTION NOT CLEARED.
-- 2026-12-26 C3 correction in this cleanup: the Foundation carry-forward concerning otherwise unstorable inline Worker output is closed by the preflight check and governed Worker-failure regression on both ledger backends, subject to review and owner merge. No Result, Evidence or Approval for such output; genuine storage faults are not reclassified. See docs/nfl-availability-2b-b.md.
+- 2026-12-26 C3 correction in PR #95: the Foundation carry-forward concerning otherwise unstorable inline Worker output is closed by the preflight check and governed Worker-failure regression on both ledger backends. No Result, Evidence or Approval for such output; genuine storage faults are not reclassified. See docs/nfl-availability-2b-b.md.
 - D4c owner ruling December 24: unhashable description_component as a grouping key is a recorded accepted limitation, not a cleanup code change. The pinned rules file is unchanged. Reopen only at the next owner-approved change to that rules file.
 
 ### Deliberately deferred or blocked — not cleanup build scope
@@ -464,7 +470,7 @@ Historical scope snapshot for the Cleanup Sprint; [docs/open-items.md](open-item
 
 Status annotation (2026-12-26): The register is now the product backlog under the owner’s 3:47 PM Central ruling recorded below. All remaining work has an assigned Sprint; only Robert may defer, remove or retire an item. Assignment is not permission to start that Sprint or bypass its gates.
 
-- First agent build, including its four design-review governance findings and six transferred measurement cases: reopen at the first agent Sprint after cleanup merges.
+- The first agent build, including its four governance findings and six transferred measurement cases, moved to active Sprint 1 on December 26 after cleanup.
 - Historical provider dispatch ledgers: reopen if the original ledgers are located and the owner authorizes reconciliation; historical HTTP 400 cause: reopen only with materially new evidence and owner authorization.
 
 Status annotation (2026-12-26): Robert, 3:47 PM Central: “Yes. Assign every item to its Sprint as listed, and close the two unrecoverable items.” Historical provider dispatch ledgers (PE-01) and the historical HTTP 400 cause investigation (PE-02) are closed as unrecoverable on December 26, 2026; the missing original evidence does not exist for recovery; nothing is to be reconstructed. The historical cause remains inferred, not confirmed; recorded historical hashes and evidence classifications are retained.
@@ -547,6 +553,7 @@ Status annotation (2026-12-26): Robert, 3:47 PM Central: “Yes. Assign every it
 | 2026-12-15 | Stabilize Windows preflight and provider budget tests. | PR #93; merge 2026-12-15T23:05:25Z UTC, main `18fc4c7c75d7cad71fa210494c5efb2197288413` |
 | 2026-12-15 | Prove History Worker evidence labeling and same-ledger replay. | PR #94; merge 2026-12-15T23:52:19Z UTC, main `45eaa0309aa9d2937886bceeb1576d2ed284d67b` |
 | 2026-12-24 | Owner closed the trial; December 17 measurement withdrawn; first agent Sprint approved, held for cleanup. | Section 6, owner direction below |
+| 2026-12-26 | Cleanup merged and Sprint 0 closed. First agent Sprint released. | PR #95, main `108efe7798573624ac27a1aa776862e7f4ec02cd` |
 
 ## 8. Future add-ons (ideas only)
 
