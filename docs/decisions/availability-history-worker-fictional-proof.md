@@ -2,6 +2,8 @@
 
 Upon owner merge of the Availability History Worker pull request, the proof is PARTIALLY VERIFIED (fictional only). B-PRODUCTION NOT CLEARED.
 
+2026-12-26 synchronization: PR #87, merged 2026-12-14 Central (2026-12-15T00:10:43Z UTC), main `2aed8cf250f7b385b2aca111f0d4ebebf7e8373f`.
+
 ## Owner authorization
 
 Claude relayed these exact words from Robert for Monday, December 14, 2026, Central time. The Chair confirmed that the authorization covers both the Mixed-Row Counter and this build.
@@ -24,5 +26,11 @@ The History Worker uses the same restricted production environment and socket gu
 - D1. The manifest response-received time is the declared evidence time. Core records intake time separately. Filesystem times are not used as evidence time.
 - D4. Closed for the current Workers with no Core change. The existing limit is 16 references, with at most seven weekly captures in a History Worker bundle. Each artifact is limited to 1 MiB. A real capture history can contain hundreds of weekly captures. Choosing a production sample or adding dataset support requires separate review.
 - The independent validator checks the exact top-level output key and type. Independent runtime validation of nested output remains open.
+
+2026-12-26 synchronization: PR #88, merged 2026-12-14 Central (2026-12-15T00:54:00Z UTC), main `0c380f49f652a65a657c5a0e9647be0f1a915cba`. Nested structural validation closed within the fictional scope.
 - An accepted designation and `Probable` for the same player in the same capture reports `UNRESOLVED_CONFLICT` through this Worker. Rule R-14 in the approved rule bundle changes that behavior.
+
+2026-12-26 synchronization: PR #88, merged 2026-12-14 Central (2026-12-15T00:54:00Z UTC), main `0c380f49f652a65a657c5a0e9647be0f1a915cba`. Rule R-14 supplier-assigned Probable behavior published.
 - This fictional proof uses no real data, credentials, or provider dispatch. The rule-bundle assignment remains on hold pending independent review of this pull request.
+
+2026-12-26 synchronization: PR #88, merged 2026-12-14 Central (2026-12-15T00:54:00Z UTC), main `0c380f49f652a65a657c5a0e9647be0f1a915cba`. The rule bundle was subsequently released and merged.

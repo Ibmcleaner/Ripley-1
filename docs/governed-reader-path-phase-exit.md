@@ -161,6 +161,8 @@ One deviation from the Sprint 2 implementation contract is known. It is recorded
 4. What it does not do. It creates no authority, corrupts no evidence, bypasses no review or approval, and restores no consumed authority. It does not affect the isolation between the two approval routes, which rests on the explicit status comparison.
 5. Classification: FUTURE HARDENING. It is not a blocking defect, it violates no exit-gate condition and no Sprint 2 acceptance criterion, and it is not scheduled.
 
+2026-12-24 owner authorization (“appprove all”, 1:59 PM Central) supersedes the no-correction disposition for this bounded item only. 2026-12-26 cleanup adds refusal-only handling and regression for 16 malformed record shapes on memory and SQLite: ValueError, no records written, no state changes. Closure subject to independent review and owner merge; no accepted path, format or state changes.
+
 ## 10. What this phase deliberately did not prove
 
 - That a model can be run on this path. No model, provider, network or tool was used. The reader is deterministic and first-party.
