@@ -1,12 +1,12 @@
-# Scoped agent loop authority
+# ADR-019 — Scoped agent loop authority
 
-DRAFT - NOT APPROVED
+Approved by Robert on 2026-12-26 at 6:08 PM Central. His reply “aproved” covered this decision (Approval 1) and the shared contract design (Approval 2) as merged in PR #96. Each live evaluation still requires separate owner authorization.
 
 ## Context
 
 The fictional Collector, independent Reviewer and Manager need a bounded way to evaluate recorded cases with a live model. The existing passive reasoning envelope and the frozen provider pilot confer no such authority. Part A uses recorded responses only.
 
-## Proposed decision
+## Decision
 
 Grant paid authority exclusively to the agent-loop broker for an explicitly authorized owner-local fictional evaluation. Robert approved the [grading standard](../agent-loop.md#owner-approved-grading-standard) on 2026-12-26 at 5:20 PM Central. Require merged Part B and separate owner authorization before the first call. This decision does not modify ADR-010, ADR-015, any frozen pilot prompt, dispatch budget or approval. ADR-015 retains zero paid authority. Provider Workers continue to reject capture references.
 
