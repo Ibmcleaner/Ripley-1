@@ -9,6 +9,7 @@ from io import StringIO
 from ripley.core import (ENVELOPE_VERSION, TERMINATION_GRACE_SECONDS, WATCHDOG_MARGIN_SECONDS,
                          MockWorker, canonical_json, decode_protocol_object, freeze)
 from ripley.synthetic import InventoryAdapter
+from ripley.agent_workers import ROLES
 from ripley.nfl_availability import NflAvailabilityAdapter
 from ripley.workers import spec_for
 from ripley.reader import LineReaderWorker, ReaderAdapter, evidence_is_valid
@@ -24,6 +25,8 @@ ADAPTERS = {'synthetic-inventory': InventoryAdapter, 'nfl-availability': NflAvai
             'source-reading': ReaderAdapter,
             CapturedAvailabilityAdapter.domain_id: CapturedAvailabilityAdapter,
             CapturedAvailabilityHistoryAdapter.domain_id: CapturedAvailabilityHistoryAdapter}
+WORKERS.update({worker.identity: worker for worker in ROLES.values()})
+ADAPTERS.update({worker.adapter.domain_id: worker.adapter for worker in ROLES.values()})
 if os.environ.get('RIPLEY_ENABLE_TEST_WORKERS') == '1':
     from ripley.synthetic import TestBehaviorWorker
     WORKERS['test-behavior-worker'] = TestBehaviorWorker
