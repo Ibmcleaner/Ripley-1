@@ -1,6 +1,6 @@
-# Shared evidence contract proposal (PB-1-02)
+# Shared evidence contract (PB-1-02)
 
-Design only. Claude review and Robert approval required. No migration or change to an accepted Worker is authorized here.
+Design only. Robert’s reply “aproved” on 2026-12-26 at 6:08 PM Central covered this design (Approval 2) and ADR-019 (Approval 1) as merged in PR #96. No migration or change to an accepted Worker is authorized here.
 
 ## One identity and one clock model
 

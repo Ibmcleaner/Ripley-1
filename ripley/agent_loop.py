@@ -1,4 +1,4 @@
-"""Offline coordinator. Single writer per ledger. No model or provider transport."""
+"""Single-writer coordinator. Recorded by default. No provider transport here."""
 from dataclasses import dataclass, field
 from time import monotonic_ns
 
@@ -40,6 +40,7 @@ class State:
     key: str
     packages: tuple
     cap_units: int
+    stage_source: object = None
     used_units: int = 0
     index: int = 0
     slot: object = None
@@ -128,11 +129,19 @@ def _invoke(s, role, context):
     start = monotonic_ns()
     run, output, reason = None, None, 'COST_CAP_REACHED'
     reserved = 0
-    if s.used_units < s.cap_units:
+    response = None
+    accounting = dict(cost_reserved=0, accounting='synthetic')
+    if s.stage_source is not None:
+        response, metadata = s.stage_source.propose(role, s, context, refs)
+        common.update(metadata)
+        reason = common.get('refusal', 'EXECUTION_FAILED')
+        accounting = {}
+    elif s.used_units < s.cap_units:
         # Synthetic fixture units only. This does not implement paid accounting.
         s.used_units += 1
         reserved = 1
         response = protocol.recording(role, s.package['responses'].get(role))
+    if response is not None:
         inputs = {'target': s.target, 'primary': s.slot.data['primary'],
                   'slot': link(s.slot), 'dataset': link(dataset),
                   'context': context, 'recording': response}
@@ -149,7 +158,7 @@ def _invoke(s, role, context):
              context_hash=content_hash(context), duration_ns=monotonic_ns() - start,
              reserved_units=reserved, remaining_units=s.cap_units - s.used_units,
              used_units=s.used_units, cap_units=s.cap_units,
-             cost_reserved=0, accounting='synthetic',
+             **accounting,
              outcome=run['outcome'] if run else 'refused'))
     s.stages[role] = stage
     return output
@@ -227,12 +236,16 @@ GRAPH = {'reserve': (_reserve, ('collect', 'done')),
 
 def run_item(engine, protocol, target, packages, *, synthetic_units=6):
     """One request and at most one alternate. Callers supply no stage functions."""
+    return _execute(engine, protocol, target, packages, synthetic_units, None)
+
+
+def _execute(engine, protocol, target, packages, synthetic_units, stage_source):
     protocol.check_target(target)
     if (not isinstance(packages, (list, tuple)) or not 1 <= len(packages) <= 2
             or type(synthetic_units) is not int or synthetic_units < 0):
         raise ValueError('INVALID_LOOP_INPUT')
     target = freeze(dict(target, cutoff=protocol.instant(target['cutoff']).isoformat()))
-    s = State(engine, protocol, target, content_hash(target), freeze(packages), synthetic_units)
+    s = State(engine, protocol, target, content_hash(target), freeze(packages), synthetic_units, stage_source)
     while s.step != 'done':
         step, allowed = GRAPH[s.step]
         following = step(s)
@@ -258,6 +271,9 @@ def health(ledger, item):
                 reserved_units=data['reserved_units'], remaining_units=data['remaining_units'],
                 used_units=data['used_units'], cap_units=data['cap_units'],
                 cost_reserved=data['cost_reserved'], accounting=data['accounting']))
+            if 'mode' in data:
+                events[-1].update(mode=data['mode'], monthly_used=data.get('monthly_used'),
+                                  monthly_cap=data.get('monthly_cap'), month=data.get('month'))
         elif r.kind == 'agent_slot':
             events.append(dict(attempt=data['ordinal'], retries=data['ordinal'] - 1,
                                remaining=2 - data['ordinal']))

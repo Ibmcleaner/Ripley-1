@@ -1,6 +1,6 @@
 # Ripley One — Project State and Handoff
 
-Last updated: 2026-12-26, Sprint 1 Part A on the PR #95 baseline (main 108efe7798573624ac27a1aa776862e7f4ec02cd). Sprint 0 closed by owner ruling at 5:14 PM Central.
+Last updated: 2026-12-26, Sprint 1 Part B on the PR #96 baseline (main 7118a1cd270672addcd4cabefcbe0fd15f652709). Sprint 0 closed by owner ruling at 5:14 PM Central.
 Owner: Robert Legorreta, Cyrus Forge Systems, LLC.
 
 Read this file first in any new chat. It is the entry point, not the full record. Where this file and a detailed record disagree, the detailed record (ADR, pilot record, FI record) is correct and this file needs fixing.
@@ -46,9 +46,9 @@ This section is direction, not an accepted design.
 - Orchestration and state are native to Ripley. No LangGraph, CrewAI, BeeAI, Microsoft Agent Framework or AutoGen in the control plane. Reopen only on evidence, and then only bounded inside a Worker. (Owner decision, 2026-11-17.)
 - Agents are defined by responsibility before count. There is no fixed number of agents.
 - Hard spending limits must not depend solely on an LLM agent.
-- The first bounded design has owner authority for fictional evidence. Paid execution requires a separate approved ADR and owner authorization.
+- The first bounded design has owner authority for fictional evidence. ADR-019 limits paid evaluation to the broker and requires fresh owner authorization for each run.
 
-The owner released Sprint 1 on 2026-12-26 after cleanup. See the [offline loop](agent-loop.md), [shared contract proposal](shared-evidence-contract.md) and [draft ADR](decisions/agent-loop-adr.md).
+The owner released Sprint 1 on 2026-12-26 after cleanup. See the [agent loop](agent-loop.md), [shared contract design](shared-evidence-contract.md) and [ADR-019](decisions/agent-loop-adr.md).
 
 Owner direction, 2026-11-20 (record direction, defer implementation): the first future agent capability to evaluate is a bounded source-reader / extraction Worker: captured artifact -> proposed structured observations -> deterministic validation -> human or independent review. This is direction only. No agent has been implemented and no agent ADR has been accepted. Any agent implementation requires a future ADR and an owner decision. Capture, hashing, validation, budgets, state transitions and approval remain deterministic controls.
 
@@ -132,11 +132,13 @@ From the checkout root, run `python -B .github/scripts/closeout_check.py`. The f
 - /ship separation of duties (owner rule, controlling since 2026-11-24). A Claude Code session that executes /ship is the pull request steward. The steward session never supplies the final independent architecture-review verdict on that pull request, even when it produced zero commits. ChatGPT independently reviews every /ship-created or pushed commit and explicitly confirms zero commits when applicable. A separate Claude architecture and review session reviews the exact final head. Any later head change invalidates that verdict. Robert merges only after the correct verdict is in the owner handoff. An out-of-scope /ship commit stops the work: its SHA and diff are recorded, nothing is repaired or reverted automatically, and any cleanup needs an explicitly approved scope. Pilot #1 ran on PR #56; the owner decided to keep the pilot.
 - Windows gate acceptance rule (owner decisions of 2026-11-24, in force since PR #57). With the pinned provider SDK installed, the CI runner is run in configured mode with the four owner-approved expected-skip identities listed in docs/ci.md. The gate is met only by exit status 0 and CI RESULT: PASSED (4 expected skips), with no missing, unexpected or duplicate skip. The approved set changes only by owner decision, never from what a run skipped. The Windows gate is owner evidence, not merge authority.
 
-## 6. Current state through Sprint 1 Part A
+## 6. Current state through Sprint 1 Part B
 
-PR #95 completed cleanup. Sprint 1 is PARTIALLY VERIFIED on fictional evidence. Part A adds recorded Collector, Reviewer and Manager decisions, a deterministic observation gate, bounded source attempts, ledger diagnostics and same-ledger replay. Core approvals stay pending. No live path is included. All ten Sprint 1 items remain active in [the register](open-items.md).
+PR #95 completed cleanup. Sprint 1 is PARTIALLY VERIFIED on fictional evidence. Part A adds recorded Collector, Reviewer and Manager decisions, a deterministic observation gate, bounded source attempts, ledger diagnostics and same-ledger replay. Core approvals stay pending. PR #96 merged on December 26 at 6:07 PM Central after the owner Windows gate passed on 85197ab (797 tests with four expected skips). At 6:08 PM Central Robert replied “aproved” to both ADR-019 and the shared contract design. This authorizes neither a migration nor a live call.
 
-Part B requires green Part A Linux and owner Windows checks. The scoped ADR and shared design require independent review and owner approval. Robert approved the [grading standard](agent-loop.md#owner-approved-grading-standard) on 2026-12-26 at 5:20 PM Central. A live run still requires the merged broker and cost gate and separate owner authority. The merge order for each proposal is independent review of the exact head, owner Windows gate at that head, final independent approval, then owner merge. B-PRODUCTION NOT CLEARED.
+Part B adds the owner-local broker, reserve-only cost gate and grader. The [register](open-items.md) retains AG-01 for Sprint acceptance and PE-08 for the graded evaluation. PB-1-02 closed by design approval. AG-06 is covered by the reviewed Part A measurement cases. Part B covers AG-02 through AG-05 through separation of authority and budget tests, PE-04A through pre-transport refusal, and PB-1-01 through stage and reservation diagnostics. These engineering checks use fictional simulations only. AG-07 stays in Sprint 2 before real-data use.
+
+Robert approved the [grading standard](agent-loop.md#owner-approved-grading-standard) on 2026-12-26 at 5:20 PM Central. After Part B merges, report the full worst-case reservation and submit the run block for independent review before requesting separate owner authority. The merge order for each proposal is independent review of the exact head, owner Windows gate at that head, final independent approval, then owner merge. B-PRODUCTION NOT CLEARED.
 
 Completed:
 - Phases 1 to 5 merged.
@@ -601,7 +603,7 @@ Infrastructure candidates raised for Sprint 7 and later:
 |---|---|
 | The standard every engine inherits | docs/architecture/cyrus-engineering-doctrine.md |
 | Architecture and contracts | docs/architecture/phase-1.md, docs/architecture/contracts.md |
-| Decisions (ADR-001 to ADR-018) | docs/decisions/ |
+| Decisions (ADR-001 to ADR-019) | docs/decisions/ |
 | Owner authorizations for live actions | docs/decisions/phase-6d-*.md |
 | Phase write-ups | docs/phase-2-skeleton.md through docs/phase-6-provider-worker.md |
 | Live pilot and preflight records | docs/pilot/ |
