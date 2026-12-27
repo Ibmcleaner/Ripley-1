@@ -53,6 +53,19 @@ class Budget:
     def _open(self):
         return sqlite3.connect(self.path.as_uri() + '?mode=rw', uri=True, timeout=0)
 
+    def current_month(self):
+        """Read the UTC balance for display without opening a write transaction."""
+        try:
+            with closing(sqlite3.connect(self.path.as_uri() + '?mode=ro', uri=True, timeout=0)) as db:
+                month = datetime.now(timezone.utc).strftime('%Y-%m')
+                spent, = db.execute('SELECT COALESCE(SUM(amount),0) FROM reservations '
+                                    'WHERE month=?', (month,)).fetchone()
+                if type(spent) is not int or spent < 0:
+                    raise Refused('ACCOUNTING_UNAVAILABLE')
+                return month, spent
+        except (sqlite3.Error, OSError, ValueError, OverflowError):
+            raise Refused('ACCOUNTING_UNAVAILABLE') from None
+
     def reserve(self, request_hash):
         if not isinstance(self.bounds, Bounds):
             raise Refused('COST_BOUND_UNAVAILABLE')

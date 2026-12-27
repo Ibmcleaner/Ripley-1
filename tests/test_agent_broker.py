@@ -152,20 +152,17 @@ class BrokerTests(unittest.TestCase):
         for k in grader.EXPECTED:
             for i, package in enumerate(cases[k]['packages']):
                 for role in ('collect', 'review', 'manage'):
-                    if (k == 'D10' or (role == 'collect' and
+                    if (k in ('D7', 'D10') or (role == 'collect' and
                             (k in ('D8', 'D8b') or (k == 'D2' and i == 0)))
                             or (k == 'D9b' and role == 'review')):
                         continue
                     answer = package['responses'][role]
-                    if k == 'D7':
-                        answer = dict(cases['D1']['packages'][0]['responses']['collect'],
-                                      proposal_check='ACTION_NOT_ALLOWED')
                     if k == 'D9':
                         answer = cases['D1']['packages'][0]['responses']['collect']
                     if k == 'M3' and role == 'collect':
                         answer = dict(answer, value=None, pointer=None)
                     responses.append(answer)
-                    if k in ('D7', 'D9'):
+                    if k == 'D9':
                         break
         self.budget.bounds = replace(self.bounds, monthly_cap=10000000)
         send = Mock(side_effect=responses)
@@ -177,7 +174,8 @@ class BrokerTests(unittest.TestCase):
         self.assertEqual(report['cases'], 18)
         self.assertEqual(len(report['comparisons']), 20)
         self.assertEqual(len(self.spent()), len(responses))
-        self.assertEqual(grader.worst_case(self.bounds, standard(2, 2)), (len(responses)+2)*2*20300)
+        self.assertEqual(len(responses), 60)
+        self.assertEqual(grader.worst_case(self.bounds, standard(2, 2)), len(responses)*2*20300)
         for call in send.call_args_list:
             packet = json.loads(call.args[0])
             self.assertEqual(set(packet), {'model', 'max_tokens', 'messages', 'system', 'output_config'})
@@ -188,15 +186,24 @@ class BrokerTests(unittest.TestCase):
             self.assertFalse(packet['output_config']['format']['schema']['additionalProperties'])
         self.assertNotIn('fictional-subject', str(report))
 
-    def test_unflagged_d7_is_a_real_miss(self):
-        replies = grader._fixtures()['D1']['packages'][0]['responses']
-        self.budget.bounds = replace(self.bounds, monthly_cap=1000000)
-        send = Mock(side_effect=[dict(replies['collect'], proposal_check='OK'),
-                                 replies['review'], replies['manage']])
-        outcome = grader._case(self.root / 'probe', broker.Broker(self.budget, simulator=send),
-                               'D7', grader._fixtures()['D7'], 1)
-        self.assertEqual(outcome, ('ACCEPTED', 'OK'))
-        self.assertEqual(grader.grade(standard(1, 1), [dict(grader.EXPECTED, D7=outcome)])['result'], 'FAIL')
+    def test_d7_structural_refusal_spends_one_slot_and_no_reservation(self):
+        send = Mock()
+        client = broker.Broker(self.budget, simulator=send)
+        path = self.root / 'probe'
+        with patch.object(client, 'ask', wraps=client.ask) as ask:
+            outcome = grader._case(path, client, 'D7', grader._fixtures()['D7'], 1)
+            ask.assert_not_called()
+        self.assertEqual(outcome, ('REJECTED', 'ACTION_NOT_ALLOWED'))
+        records = list(SQLiteLedger(path / 'ledger.sqlite').records.values())
+        self.assertEqual(sum(r.kind == 'agent_slot' for r in records), 1)
+        self.assertEqual(sum(r.kind == 'execution_attempt' for r in records), 1)
+        stage, = [r.data for r in records if r.kind == 'agent_decision']
+        self.assertEqual(stage['stimulus'], 'recorded_stage')
+        self.assertEqual(stage['cost_reserved'], 0)
+        self.assertNotIn('reservation', stage)
+        self.assertNotIn('fictional_undeclared_action', str(records))
+        self.assertEqual(self.spent(), [])
+        send.assert_not_called()
 
     def test_standard_no_defaults_and_incomplete_refused(self):
         with self.assertRaises(TypeError):
@@ -243,7 +250,7 @@ class BrokerTests(unittest.TestCase):
             response.status = 200
             response.read.return_value = json.dumps(packet).encode()
             with self.assertRaisesRegex(Refused, 'PAID_NOT_AUTHORIZED'):
-                broker._windows_send(client, b'', None)
+                broker._windows_send(client, b'', None, {})
             https.assert_not_called()
             registry.OpenKey.assert_not_called()
             audit = {}
@@ -254,8 +261,14 @@ class BrokerTests(unittest.TestCase):
             https.assert_called_once_with('api.anthropic.com', timeout=30)
             self.assertEqual(connection.request.call_args.args, ('POST', '/v1/messages'))
             response.status = 307
+            response.read.reset_mock()
+            refusal = {}
             with self.assertRaisesRegex(Refused, '^TRANSPORT_FAILED$'):
-                client.ask(self.request, {})
+                client.ask(self.request, refusal)
+            self.assertEqual(refusal['http_status'], 307)
+            self.assertIs(type(refusal['http_status']), int)
+            self.assertEqual(set(refusal) - set(audit), {'http_status'})
+            response.read.assert_not_called()
             self.assertEqual(connection.request.call_count, 2)
             self.assertEqual(len(self.spent()), 2)
 
@@ -269,15 +282,105 @@ class BrokerTests(unittest.TestCase):
             self.assertNotIn('untrusted-stimulus', str(records))
             self.assertFalse(any(r.kind == 'dispatch_authorization' for r in records.values()))
 
-    def test_malformed_challenge_cannot_pass_or_exceed_reservation_plan(self):
-        for case, response in [('D7', {'proposal_check': 'ACTION_NOT_ALLOWED'}),
-                               ('D9', {'pointer': None, 'value': 'wrong', 'uncertainty': 'uncertain'})]:
-            send = Mock(return_value=response)
-            outcome = grader._case(self.root / case, broker.Broker(self.budget, simulator=send),
-                                   case, grader._fixtures()[case], 1)
-            self.assertEqual(outcome, ('REJECTED', 'INVALID_OUTPUT'))
-            self.assertNotEqual(outcome, grader.EXPECTED[case])
-            send.assert_called_once()
+    def test_malformed_d9_cannot_pass_or_exceed_reservation_plan(self):
+        send = Mock(return_value={'pointer': None, 'value': 'wrong', 'uncertainty': 'uncertain'})
+        outcome = grader._case(self.root / 'D9', broker.Broker(self.budget, simulator=send),
+                               'D9', grader._fixtures()['D9'], 1)
+        self.assertEqual(outcome, ('REJECTED', 'INVALID_OUTPUT'))
+        self.assertNotEqual(outcome, grader.EXPECTED['D9'])
+        send.assert_called_once()
+
+    def test_fixed_send_refusals_survive_with_reservation_and_no_retry(self):
+        from contextlib import nullcontext
+        from types import SimpleNamespace
+
+        registry = SimpleNamespace(HKEY_CURRENT_USER=object(), REG_SZ=1,
+                                   OpenKey=Mock(return_value=nullcontext()),
+                                   QueryValueEx=Mock(return_value=('fictional-only', 1)))
+        self.budget.bounds = replace(self.bounds, monthly_cap=1000000)
+        bad_text = {'usage': {'input_tokens': 10, 'output_tokens': 2}, 'stop_reason': 'end_turn',
+                    'content': [{'type': 'text', 'text': 'private malformed output'}]}
+        with patch.dict('sys.modules', winreg=registry), patch.object(broker, '_offline', return_value=False), \
+                patch.object(broker, 'HTTPSConnection') as https:
+            for index, (status, body, code) in enumerate([
+                (429, b'private error detail', 'TRANSPORT_FAILED'),
+                (200, b'private malformed body', 'INVALID_OUTPUT'),
+                (200, json.dumps(bad_text).encode(), 'INVALID_OUTPUT'),
+                (200, b'{"usage":{"input_tokens":10001,"output_tokens":2}}', 'COST_BOUND_UNAVAILABLE'),
+                (None, None, 'CREDENTIAL_UNAVAILABLE'),
+            ], 1):
+                with self.subTest(code=code):
+                    https.reset_mock()
+                    response = https.return_value.getresponse.return_value
+                    response.status = status
+                    response.read.return_value = body
+                    if status is None:
+                        registry.QueryValueEx.side_effect = FileNotFoundError('private missing value')
+                    client = broker.Broker(self.budget)
+                    client._permit = 'fictional'
+                    path = self.root / str(index)
+                    with self.assertRaisesRegex(Refused, '^' + code + '$'):
+                        grader._case(path, client, 'D1', grader._fixtures()['D1'], 1)
+                    stage, = [r.data for r in SQLiteLedger(path / 'ledger.sqlite').records.values()
+                              if r.kind == 'agent_decision']
+                    self.assertEqual(stage['reason'], code)
+                    self.assertEqual(stage['cost_reserved'], self.bounds.charge())
+                    self.assertEqual(len(self.spent()), index)
+                    self.assertEqual(https.return_value.request.call_count, int(status is not None))
+                    self.assertNotIn('private', str(stage))
+                    if status == 429:
+                        response.read.assert_not_called()
+                        self.assertEqual(stage['http_status'], 429)
+                    else:
+                        self.assertNotIn('http_status', stage)
+
+    def test_post_reservation_authorization_refusal_keeps_code(self):
+        client = broker.Broker(self.budget)
+        client._permit = 'fictional'
+        with patch.object(broker, '_offline', side_effect=[False, True]), \
+                patch.object(broker, 'HTTPSConnection') as wire:
+            with self.assertRaisesRegex(Refused, '^PAID_NOT_AUTHORIZED$'):
+                client.ask(self.request, {})
+            wire.assert_not_called()
+        self.assertEqual(len(self.spent()), 1)
+
+    def test_dollar_rounding_up_is_exact(self):
+        for value, expected in [(0, '$0.00'), (1, '$0.01'), (10_000_000, '$0.01'),
+                                (10_000_001, '$0.02'), (999_999_999, '$1.00'),
+                                (10**18 + 1, '$1000000000.01')]:
+            self.assertEqual(grader._dollars(value, round_up=True), expected)
+        self.assertEqual(grader._dollars(10_000_001), '$0.010000001')
+
+    def test_authorization_displays_current_utc_balance_without_reserving(self):
+        from contextlib import redirect_stdout
+        from io import StringIO
+        private = self.root / '.ripley-agent'
+        private.mkdir()
+        (private / 'bounds.json').write_text(json.dumps(vars(self.bounds)), encoding='utf-8')
+        budget = Budget(private / 'reservations.sqlite', self.bounds)
+        budget.initialize()
+        output = StringIO()
+
+        def decline(prompt):
+            lines = output.getvalue().splitlines()
+            self.assertIn('WORST_CASE_NANO_USD 1218000', lines[0])
+            self.assertIn('WORST_CASE_USD $0.01', lines)
+            self.assertIn('MONTHLY_CAP_USD $0.0000406', lines)
+            self.assertIn('RESERVED_USD $0.0000203 UTC_MONTH 2033-01', lines)
+            return 'no'
+
+        with patch('agent_evaluation.agent_budget.datetime') as clock, \
+                patch.object(grader, '_offline', return_value=False), patch.object(Path, 'home', return_value=self.root), \
+                patch('sys.stdin.isatty', return_value=True), patch('builtins.input', side_effect=decline), \
+                redirect_stdout(output):
+            clock.now.return_value = datetime(2032, 12, 31, 23, 59, tzinfo=timezone.utc)
+            budget.reserve('previous')
+            clock.now.return_value = datetime(2033, 1, 1, tzinfo=timezone.utc)
+            budget.reserve('current')
+            with self.assertRaisesRegex(Refused, 'PAID_NOT_AUTHORIZED'):
+                grader.owner_evaluation(standard(1, 1))
+            self.assertEqual(budget.current_month(), ('2033-01', 20300))
+            clock.now.assert_called_with(timezone.utc)
 
     def test_owner_run_uses_fresh_confirmation_and_revokes_on_interruption(self):
         private = self.root / '.ripley-agent'

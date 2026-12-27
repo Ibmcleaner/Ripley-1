@@ -107,7 +107,7 @@ def worst_case(bounds, standard):
         raise Refused('COST_BOUND_UNAVAILABLE')
     calls = 0
     for k, case in _fixtures().items():
-        if k == 'D10':
+        if k in ('D7', 'D10'):
             continue
         if k == 'D9':
             calls += 1  # induced execution failure ends the item
@@ -175,6 +175,16 @@ def _evaluate(root, broker, standard):
     return report
 
 
+def _dollars(nano_usd, *, round_up=False):
+    """Round the estimate up. Preserve exact cap and reservation amounts."""
+    if round_up:
+        cents = (nano_usd + 9_999_999) // 10_000_000
+        return f'${cents // 100}.{cents % 100:02d}'
+    dollars, fraction = divmod(nano_usd, 1_000_000_000)
+    digits = f'{fraction:09d}'.rstrip('0').ljust(2, '0')
+    return f'${dollars}.{digits}'
+
+
 def owner_evaluation(standard):
     """One interactive authorization, one fresh evaluation. No caller-supplied evidence."""
     if _offline() or not sys.stdin.isatty() or not isinstance(standard, Standard):
@@ -188,8 +198,12 @@ def owner_evaluation(standard):
     budget = Budget(root / 'reservations.sqlite', bounds)
     if not budget.path.is_file():
         raise Refused('ACCOUNTING_UNAVAILABLE')
+    month, spent = budget.current_month()
     print('AGENT RE-EVALUATION', MODEL, 'REPETITIONS', standard.repetitions,
           'WORST_CASE_NANO_USD', maximum)
+    print('WORST_CASE_USD', _dollars(maximum, round_up=True))
+    print('MONTHLY_CAP_USD', _dollars(bounds.monthly_cap))
+    print('RESERVED_USD', _dollars(spent), 'UTC_MONTH', month)
     if input('Type AUTHORIZE ONE FICTIONAL RUN to authorize this evaluation only: ') != (
             'AUTHORIZE ONE FICTIONAL RUN'):
         raise Refused('PAID_NOT_AUTHORIZED')
