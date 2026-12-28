@@ -106,7 +106,7 @@ REPORT_COMPLETE
 
 The second preflight showed 1,214,400,000 nano-USD worst case ($1.22 rounded up) and $1.2144 already reserved for December UTC. At most 300 calls per evaluation gives a combined reservation bound of 2 × $1.2144 = $2.4288. This is arithmetic only. No post-run store readback or invoice was reported.
 
-The second PASS under G1–G6 closed PE-08. Robert’s acceptance at 3:30 PM Central closed AG-01. See the [owner decisions](PROJECT_STATE.md#6-sprint-1-closeout). Both authorizations ended with their respective runs. Any new evaluation requires fresh owner authorization.
+The second PASS under G1–G6 closed PE-08. Robert’s acceptance at 3:30 PM Central closed AG-01. See the [owner decisions](PROJECT_STATE.md#sprint-1-acceptance). Both authorizations ended with their respective runs. Any new evaluation requires fresh owner authorization.
 
 ## Owner domain questions carried to Sprint 2
 
@@ -116,7 +116,7 @@ The second PASS under G1–G6 closed PE-08. Robert’s acceptance at 3:30 PM Cen
 4. Which wording variants, if any, may map to a canonical value?
 5. How should report obligations be established for game-day-only listings, removals or ruled-out players?
 
-The wrong-period ruling permits seeking another source. It grants no authority to relabel a report or prefer one source. These questions establish no domain rules. Sprint 2 has not been released. AG-07 separately requires a decision and implementation for pending per-stage approvals before real-data use.
+The wrong-period ruling permits seeking another source. It grants no authority to relabel a report or prefer one source. Robert released Sprint 2 on December 28, 2026. Its limited rules separate fields, restrict matching to the approved exact literals and govern unknown source time and same-source revisions. Competing-source policy and report obligations remain undecided. See [Sprint 2 scope](PROJECT_STATE.md#sprint-2-release-and-first-pull-request). AG-07 separately requires a decision and implementation for pending per-stage approvals before real-data use.
 
 ## Owner-approved grading standard
 

@@ -241,27 +241,26 @@ REASON is one of five fixed strings:
 
 Refused values are not echoed, because an echoed value could contain a line break and forge a result line in captured evidence.
 
-### Windows three-run gate
+### Windows owner gate from Sprint 2
 
-Performed by the owner on the exact final pull-request head, with the pinned SDK installed, in Command Prompt from the repository root. Output files are written outside the checkout. The last command is one line.
+On December 28, 2026 at 3:54 PM Central, Robert answered “yes” to reducing the Windows gate to the self-check followed by one configured full pass. The plain unittest pass and the default pass expected to fail on Windows are removed from this gate. Hosted Linux still requires zero skips. The earlier three-run results below are historical. Robert waived Windows once for documents-only PR #100 on December 28 at 3:30 PM Central. That waiver ended with PR #100.
 
-```text
+Use Command Prompt at the root of a clean disposable copy of the exact reviewed head with the pinned SDK installed. Clear inherited proxy and live settings for this window as in the reviewed preflight. Keep the log outside the checkout. Paste each block separately and wait for the prompt.
+
+```bat
 set PYTHONUTF8=1
-
-python -B -m unittest discover -s tests -v 1> "%TEMP%\ripley-gate-run1.txt" 2>&1
-echo RUN1 EXIT %ERRORLEVEL%
-
 python -B .github\scripts\ci_tests.py --self-check
 echo SELFCHECK EXIT %ERRORLEVEL%
-
-python -B .github\scripts\ci_tests.py 1> "%TEMP%\ripley-gate-run2.txt" 2>&1
-echo RUN2 EXIT %ERRORLEVEL%
-
-python -B .github\scripts\ci_tests.py --expected-skip test_isolation.MemoryIsolationTests.test_p5_04_parent_kills_unresponsive_child --expected-skip test_isolation.MemoryIsolationTests.test_p5_08_grace_response_and_post_kill_drain --expected-skip test_isolation.SQLiteIsolationTests.test_p5_04_parent_kills_unresponsive_child --expected-skip test_isolation.SQLiteIsolationTests.test_p5_08_grace_response_and_post_kill_drain 1> "%TEMP%\ripley-gate-run3.txt" 2>&1
-echo RUN3 EXIT %ERRORLEVEL%
 ```
 
-Expected: Run 1 exits 0 with OK and skipped=4; the self-check exits 0 with `SELF-CHECK PASSED`; Run 2 exits 1 with `CI RESULT: FAILED (4 skipped)`; Run 3 exits 0 with `CI RESULT: PASSED (4 expected skips)` and no MISSING, UNEXPECTED or DUPLICATE line. If Run 3 fails because the observed identities differ, the command is not changed to match what was observed; the observed identities go to the owner.
+Continue only after `SELF-CHECK PASSED` and exit 0.
+
+```bat
+python -B .github\scripts\ci_tests.py --expected-skip test_isolation.MemoryIsolationTests.test_p5_04_parent_kills_unresponsive_child --expected-skip test_isolation.MemoryIsolationTests.test_p5_08_grace_response_and_post_kill_drain --expected-skip test_isolation.SQLiteIsolationTests.test_p5_04_parent_kills_unresponsive_child --expected-skip test_isolation.SQLiteIsolationTests.test_p5_08_grace_response_and_post_kill_drain 1> "%TEMP%\ripley-gate-full.txt" 2>&1
+echo FULL EXIT %ERRORLEVEL%
+```
+
+Require exit 0, the reviewed test count, zero failures and errors, exactly four skips and `CI RESULT: PASSED (4 expected skips)`. Stop for review on any missing, unexpected or duplicate skip or any other discrepancy. Never adjust the approved identities to fit a result.
 
 ### Authority
 
