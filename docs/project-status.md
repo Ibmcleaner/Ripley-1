@@ -1,14 +1,19 @@
 # Project status and known limitations
 
-Updated 2026-12-28 for Sprint 1 Addition 4 on PR #98 main `b80935c0a512c3fc204048859a42a66d7f4b86fc`. The historical handoff began 2026-11-04. See [project state](PROJECT_STATE.md) for owner direction and [the register](open-items.md) for the remaining gates.
+Sprint 1 CLOSED by owner acceptance on 2026-12-28 at 3:30 PM Central. PR #100 records the closeout against PR #99 main `2ee0cf703faf971b94134e300cadffd8262c3bcb`. See [project state](PROJECT_STATE.md) and [the register](open-items.md).
+
+At 3:28 PM Central on December 28, Claude asked Robert whether he accepted Sprint 1 for demonstrating one complete governed agent loop on fictional evidence offline and then live under the cost cap, and whether the closing PR could merge without an owner Windows run if Claude confirmed that only documents changed. Robert replied “yes to both” at 3:30 PM Central. The waiver applies only to this documents-only closeout. Claude reviews the exact head before Robert merges.
+
+PARTIALLY VERIFIED. All Sprint 1 evidence was fictional. B-PRODUCTION NOT CLEARED. Sprint 2 (real public data) has not been released. Before the loop runs on real data, AG-07 requires a decision and implementation for handling per-stage approvals left pending owner approval.
 
 ## Milestones
 
 | Milestone | Status and evidence basis |
 |---|---|
-| Sprint 1 Addition 4 | PARTIALLY VERIFIED. [M1 correction](agent-loop.md#first-live-evaluation-and-wrong-period-ruling) permits a request for an alternate on a wrong game, period or subject. M1b and M1c are offline only. AG-01 and PE-08 stay OPEN. A second evaluation requires fresh owner GO. B-PRODUCTION NOT CLEARED. |
+| Sprint 1 closeout · PR #100 | The [second owner-local live evaluation](agent-loop.md#second-live-evaluation-and-sprint-1-closure) passed G1–G6. Across 18 fictional cases repeated five times, Robert reported 90 grades, 100 comparisons and zero misses, inconsistencies or false acceptances. PE-08 and AG-01 closed. Zero Sprint 1 items remain. |
+| Sprint 1 Addition 4 | PR #99 merged the [M1 correction](agent-loop.md#first-live-evaluation-and-wrong-period-ruling). A wrong game, period or subject permits a request for a distinct alternate. M1b and M1c remain offline only. |
 | Sprint 1 Part B | PRs #97 and #98 merged. First owner-local live evaluation verified broker compatibility on fictional inputs. M1 missed five times, 17 cases matched five times each, zero false acceptances. Overall FAIL. |
-| Sprint 1 Part A | PR #96 merged after the owner Windows gate passed. Three registered Workers, deterministic disposition, bounded alternate, health and replay. Robert approved the [shared design](shared-evidence-contract.md) and [ADR-019](decisions/agent-loop-adr.md) on December 26 at 6:08 PM Central (“aproved”). |
+| Sprint 1 Part A | PR #96 merged after the owner Windows gate passed. Offline fictional tests demonstrated the Collector, Reviewer and Manager, deterministic disposition, bounded alternate, health and replay. Robert approved the [shared design](shared-evidence-contract.md) and [ADR-019](decisions/agent-loop-adr.md) on December 26 at 6:08 PM Central (“aproved”). |
 | Sprint 0 cleanup | PR #95 merged. Owner closed Sprint 0 on December 26 at 5:14 PM Central and released Sprint 1. |
 | Phase 0: Inventory & Salvage | COMPLETE, per owner; prior inventories are not re-audited or imported by this change |
 | Phase 1 architecture decisions | COMPLETE, per approved owner handoff following reported Copilot/Claude review |
