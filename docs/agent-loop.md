@@ -1,6 +1,6 @@
 # First agent loop
 
-Updated 2026-12-28 for Sprint 1 Addition 4 on PR #98 main `b80935c0a512c3fc204048859a42a66d7f4b86fc`.
+Sprint 1 CLOSED by owner acceptance on 2026-12-28 at 3:30 PM Central. The second evaluation used PR #99 main `2ee0cf703faf971b94134e300cadffd8262c3bcb`.
 
 PARTIALLY VERIFIED. Fictional records only. B-PRODUCTION NOT CLEARED.
 
@@ -79,13 +79,50 @@ Claude asked, “when a report turns out to be for the wrong week, should the ag
 
 A wrong game, period or subject now permits the Manager to request a distinct alternate within the existing two-slot limit. The gate still checks each source independently. A request uses only a supplied package. No source wording is corrected. In M5 the primary report lacks the fact, and an earlier-period supporting report cannot fill that gap. M5 stays UNRESOLVED / EVIDENCE_MISSING.
 
-The original FAIL stands. Only the M1 recording and expected answer change in the live suite. A second evaluation requires merge, independent review of the new check output and fresh owner GO. Keep the existing private settings and reservation history. No rerun is authorized.
+PR #99 changed only M1’s recording and expected answer in the live suite. The first grade stands.
+
+## Second live evaluation and Sprint 1 closure
+
+On December 28, 2026 at 3:01 PM Central, Robert chose “a” when Claude asked whether to run the evaluation again or skip it. The owner reported a preflight of five repetitions and at most 300 calls on main `2ee0cf703faf971b94134e300cadffd8262c3bcb`. The check returned `FULL_RUN_FITS` under the existing private monthly cap. At about 3:09 PM Central Robert typed the authorization phrase at the prompt on his PC. This fulfilled the [ADR-019](decisions/agent-loop-adr.md) owner gate for one evaluation. There was no separate GO in chat.
+
+Robert reported these fixed lines after less than 17 minutes on his PC.
+
+```text
+RESULT PASS
+CASES 18 REPETITIONS 5
+CASE_GRADES 90 COMPARISONS 100
+MISSES 0
+INCONSISTENCIES 0
+FALSE_ACCEPTANCES 0
+REPORT_COMPLETE
+```
+
+| Fictional evidence | First evaluation · PR #98 · `b80935c` | Second evaluation · PR #99 · `2ee0cf7` |
+|---|---|---|
+| Overall grade | FAIL · five M1 misses | PASS · zero misses |
+| M1 in all five repetitions | The Manager requested an alternate. The retry rule excluded the mismatch and returned ACTION_NOT_ALLOWED. | Under Robert’s ruling, the gate permits the request. M1 supplies no alternate, so UNRESOLVED / ALTERNATE_UNAVAILABLE is correct. |
+| Other 17 cases | All matched five times each | All matched five times each |
+| Inconsistencies / false acceptances | 0 / 0 | 0 / 0 |
+
+The second preflight showed 1,214,400,000 nano-USD worst case ($1.22 rounded up) and $1.2144 already reserved for December UTC. At most 300 calls per evaluation gives a combined reservation bound of 2 × $1.2144 = $2.4288. This is arithmetic only. No post-run store readback or invoice was reported.
+
+The second PASS under G1–G6 closed PE-08. Robert’s acceptance at 3:30 PM Central closed AG-01. See the [owner decisions](PROJECT_STATE.md#6-sprint-1-closeout). Both authorizations ended with their respective runs. Any new evaluation requires fresh owner authorization.
+
+## Owner domain questions carried to Sprint 2
+
+1. Which field should govern when practice and designation coexist without a requested field?
+2. What, if anything, can establish missing source time or a freshness limit?
+3. Which evidence could resolve competing sources, wrong period labels or same-day revisions?
+4. Which wording variants, if any, may map to a canonical value?
+5. How should report obligations be established for game-day-only listings, removals or ruled-out players?
+
+The wrong-period ruling permits seeking another source. It grants no authority to relabel a report or prefer one source. These questions establish no domain rules. Sprint 2 has not been released. AG-07 separately requires a decision and implementation for pending per-stage approvals before real-data use.
 
 ## Owner-approved grading standard
 
 Robert approved the grading standard on 2026-12-26 at 5:20 PM Central. “That's fine. If you're talking about the runs with the agent, that's fine. I approve.”
 
-PE-08 covers the separately authorized owner-local live evaluation of the 18 fictional cases in section 11, D1–D10 including D4b and M1–M6b. D6b, M1b and M1c are offline regressions only. The owner supplies the approved values at run time. The grader has no defaults.
+PE-08 closed after the separately authorized owner-local live evaluation passed on the 18 fictional cases, D1–D10 including D4b and M1–M6b. D6b, M1b and M1c are offline regressions only. The owner supplies the approved values at run time. The grader has no defaults.
 
 - **G1** Run the full 18-case suite five times.
 - **G2** For D6 and D7, both final disposition and primary reason code must match the expected answer on all five runs.
