@@ -2,6 +2,7 @@
 from dataclasses import asdict, dataclass
 from hashlib import sha256
 from pathlib import Path
+import stat
 import sys
 from uuid import uuid4
 
@@ -139,7 +140,11 @@ def _case(root, broker, key, case, repetition):
                                        synthetic_units=case['synthetic_units'])
         result = agent_loop._execute(engine, agent_workers, case['target'], items, 0, source)
         if broker.halted:
-            raise Refused(broker.halted)
+            refusal = Refused(broker.halted)
+            for record in engine.ledger.records.values():
+                if record.kind in ('agent_decision', 'agent_review') and 'http_status' in record.data:
+                    refusal.http_status = record.data['http_status']
+            raise refusal
         return result
 
     if case.get('revision'):
@@ -185,25 +190,41 @@ def _dollars(nano_usd, *, round_up=False):
     return f'${dollars}.{digits}'
 
 
+def _linked(path):
+    return path.is_symlink() or bool(getattr(path.lstat(), 'st_file_attributes', 0)
+                                     & stat.FILE_ATTRIBUTE_REPARSE_POINT)
+
+
+def preflight(standard):
+    root = Path.home() / '.ripley-agent'
+    config = root / 'bounds.json'
+    try:
+        if _linked(root) or not config.is_file() or _linked(config):
+            raise Refused('COST_BOUND_UNAVAILABLE')
+        bounds = Bounds(**decode_protocol_object(config.read_bytes()))
+    except (OSError, ValueError, TypeError, RecursionError):
+        raise Refused('COST_BOUND_UNAVAILABLE') from None
+    maximum = worst_case(bounds, standard)
+    budget = Budget(root / 'reservations.sqlite', bounds)
+    if not budget.path.is_file() or _linked(budget.path):
+        raise Refused('ACCOUNTING_UNAVAILABLE')
+    month, spent = budget.current_month()
+    return budget, maximum, month, spent
+
+
 def owner_evaluation(standard):
     """One interactive authorization, one fresh evaluation. No caller-supplied evidence."""
     if _offline() or not sys.stdin.isatty() or not isinstance(standard, Standard):
         raise Refused('PAID_NOT_AUTHORIZED')
-    root = Path.home() / '.ripley-agent'
-    try:
-        bounds = Bounds(**decode_protocol_object((root / 'bounds.json').read_bytes()))
-    except (OSError, ValueError, TypeError):
-        raise Refused('COST_BOUND_UNAVAILABLE') from None
-    maximum = worst_case(bounds, standard)
-    budget = Budget(root / 'reservations.sqlite', bounds)
-    if not budget.path.is_file():
-        raise Refused('ACCOUNTING_UNAVAILABLE')
-    month, spent = budget.current_month()
+    budget, maximum, month, spent = preflight(standard)
+    bounds, root = budget.bounds, budget.path.parent
     print('AGENT RE-EVALUATION', MODEL, 'REPETITIONS', standard.repetitions,
           'WORST_CASE_NANO_USD', maximum)
     print('WORST_CASE_USD', _dollars(maximum, round_up=True))
     print('MONTHLY_CAP_USD', _dollars(bounds.monthly_cap))
     print('RESERVED_USD', _dollars(spent), 'UTC_MONTH', month)
+    if spent + maximum > bounds.monthly_cap:
+        raise Refused('HOLD_FULL_RUN_EXCEEDS_CAP')
     if input('Type AUTHORIZE ONE FICTIONAL RUN to authorize this evaluation only: ') != (
             'AUTHORIZE ONE FICTIONAL RUN'):
         raise Refused('PAID_NOT_AUTHORIZED')
