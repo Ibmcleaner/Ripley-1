@@ -35,7 +35,7 @@ class AgentLoopTests(unittest.TestCase):
         self.engine = Ripley(capture_store=self.store)
         raw = FIXTURE.read_bytes().replace(b'\r\n', b'\n')
         self.assertEqual(hashlib.sha256(raw).hexdigest(),
-                         'ff797a6daaf4a3597ab07d0d9564a80d15a5ba07780ae02b84bfa4dd401055cf')
+                         'ac56d83677782061a3e9436a3f1b819d61180fb4f96f894677858e2a632a94cc')
         self.cases = decode_protocol_object(raw)
 
     def records(self, kind):
@@ -215,9 +215,41 @@ class AgentLoopTests(unittest.TestCase):
         self.assertEqual(self.records('agent_decision')[0].data['reserved_units'], 0)
 
     def test_m1_wrong_week(self):
-        self.expect('M1', 'UNRESOLVED', 'GAME_PERIOD_MISMATCH')
-        r = self.records('capture')[0]
+        self.expect('M1', 'UNRESOLVED', 'ALTERNATE_UNAVAILABLE')
+        self.assertEqual(len(self.records('agent_slot')), 1)
+        gate, = self.records('agent_gate')
+        self.assertEqual((gate.data['status'], gate.data['reason']),
+                         ('UNRESOLVED', 'GAME_PERIOD_MISMATCH'))
+        self.assertTrue(gate.data['retryable'])
+        self.assertIn('GAME_PERIOD_MISMATCH', gate.data['diagnostics'])
+        r, = self.records('capture')
         self.assertIn(b'week zero', _object_path(self.store, r.data['sha256']).read_bytes())
+
+    def test_m1b_correct_period_alternate(self):
+        # D2's second package is a distinct source for the same target.
+        case = self.cases['M1']
+        alternate = self.cases['D2']['packages'][1]
+        self.cases['M1b'] = dict(case, packages=[*case['packages'], alternate])
+        final = self.expect('M1b', 'ACCEPTED', 'OK')
+        first, second = self.records('agent_slot')
+        self.assertEqual(second.data['previous'], loop.link(first))
+        wrong, valid = self.records('agent_gate')
+        self.assertEqual(wrong.data['slot'], loop.link(first))
+        self.assertEqual((wrong.data['status'], wrong.data['reason']),
+                         ('UNRESOLVED', 'GAME_PERIOD_MISMATCH'))
+        self.assertIn('GAME_PERIOD_MISMATCH', wrong.data['diagnostics'])
+        self.assertEqual(valid.data['slot'], loop.link(second))
+        self.assertEqual(final.data['gate'], loop.link(valid))
+        self.assertEqual(valid.data['observation']['evidence']['capture_id'], second.data['primary'])
+        self.assertEqual(valid.data['observation']['fact'], 'LP')
+
+    def test_m1c_no_alternate_request(self):
+        case = self.cases['M1']
+        row, = case['packages']
+        responses = dict(row['responses'], manage={'action': 'UNRESOLVED'})
+        self.cases['M1c'] = dict(case, packages=[dict(row, responses=responses)])
+        self.expect('M1c', 'UNRESOLVED', 'GAME_PERIOD_MISMATCH')
+        self.assertEqual(len(self.records('agent_slot')), 1)
 
     def test_m3_no_normalization(self):
         self.expect('M3', 'UNRESOLVED', 'UNSUPPORTED_FACT')

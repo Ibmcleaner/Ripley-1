@@ -317,4 +317,5 @@ def gate(target, docs, slot, claim, review):
     return dict(status=status, reason=reason, observation=observation,
                 fact_hash=content_hash(observation), diagnostics=list(dict.fromkeys(issues)),
                 retryable=reason in ('TIMESTAMP_MISSING', 'TIMESTAMP_INVALID', 'SOURCE_MISSING',
-                                     'EVIDENCE_MISMATCH', 'AFTER_CUTOFF', 'REVIEW_REJECTED'))
+                                     'EVIDENCE_MISMATCH', 'AFTER_CUTOFF', 'REVIEW_REJECTED',
+                                     'GAME_PERIOD_MISMATCH'))

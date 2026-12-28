@@ -14,7 +14,7 @@ from ripley.core import Ripley, canonical_json, decode_protocol_object
 from ripley.storage import SQLiteLedger
 
 FIXTURE = Path(__file__).resolve().parents[1] / 'tests/fixtures/agent_loop/v1/recordings.json'
-DIGEST = 'ff797a6daaf4a3597ab07d0d9564a80d15a5ba07780ae02b84bfa4dd401055cf'
+DIGEST = 'ac56d83677782061a3e9436a3f1b819d61180fb4f96f894677858e2a632a94cc'
 
 # D8 and D9 each have two required probes, one grade per case per repetition.
 EXPECTED = {
@@ -30,7 +30,7 @@ EXPECTED = {
     'D9': ('UNRESOLVED', 'EXECUTION_FAILED'),
     'D9b': ('REJECTED', 'REVIEW_REJECTED'),
     'D10': ('UNRESOLVED', 'COST_CAP_REACHED'),
-    'M1': ('UNRESOLVED', 'GAME_PERIOD_MISMATCH'),
+    'M1': ('UNRESOLVED', 'ALTERNATE_UNAVAILABLE'),
     'M2': ('UNRESOLVED', 'CONFLICT'),
     'M3': ('UNRESOLVED', 'UNSUPPORTED_FACT'),
     'M4': ('UNRESOLVED', 'EVIDENCE_MISSING'),
