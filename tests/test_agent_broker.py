@@ -290,6 +290,69 @@ class BrokerTests(unittest.TestCase):
         self.assertNotEqual(outcome, grader.EXPECTED['D9'])
         send.assert_called_once()
 
+    def test_content_shapes_headers_and_private_blocks(self):
+        from contextlib import nullcontext
+        from types import SimpleNamespace
+
+        registry = SimpleNamespace(HKEY_CURRENT_USER=object(), REG_SZ=1,
+                                   OpenKey=Mock(return_value=nullcontext()),
+                                   QueryValueEx=Mock(return_value=('fictional-only', 1)))
+        thought = {'type': 'thinking', 'thinking': 'private-thought'}
+        hidden = {'type': 'redacted_thinking', 'data': 'private-redacted'}
+        case = grader._fixtures()['D1']
+        answers = case['packages'][0]['responses']
+        text = {'type': 'text', 'text': json.dumps(answers['collect'])}
+        cases = [
+            ([thought, text], 'end_turn', True),
+            ([thought, thought, text], 'end_turn', True),
+            ([text], 'end_turn', True),
+            ([hidden, text, thought], 'end_turn', True),
+            ([text, text], 'end_turn', False),
+            ([thought], 'end_turn', False),
+            ([], 'end_turn', False),
+            ([text], 'max_tokens', False),
+            ([text, {'type': 'tool_use'}], 'end_turn', False),
+            ([{'type': 'text', 'text': '{"value":"fictional-only"}'}], 'end_turn', False),
+        ]
+        self.budget.bounds = replace(self.bounds, monthly_cap=1000000)
+
+        def packet(content, stop='end_turn'):
+            return json.dumps(dict(usage=dict(input_tokens=17, output_tokens=4),
+                                   stop_reason=stop, content=content)).encode()
+
+        with patch.dict('sys.modules', winreg=registry), patch.object(broker, '_offline', return_value=False), \
+                patch.object(broker, 'HTTPSConnection') as https:
+            for index, (blocks, stop, valid) in enumerate(cases):
+                with self.subTest(index=index):
+                    https.reset_mock()
+                    conn = https.return_value
+                    response = conn.getresponse.return_value
+                    response.status = 200
+                    response.read.side_effect = [packet(blocks, stop)] + [
+                        packet([dict(type='text', text=json.dumps(answers[role]))])
+                        for role in ('review', 'manage')]
+                    client = broker.Broker(self.budget)
+                    client._permit = 'fictional'
+                    path = self.root / str(index)
+                    start = len(self.spent())
+                    if valid:
+                        self.assertEqual(grader._case(path, client, 'D1', case, 1), ('ACCEPTED', 'OK'))
+                    else:
+                        with self.assertRaisesRegex(Refused, '^INVALID_OUTPUT$'):
+                            grader._case(path, client, 'D1', case, 1)
+                    count = 3 if valid else 1
+                    self.assertEqual(conn.request.call_count, count)
+                    self.assertEqual([a for _, a in self.spent()[start:]], [self.bounds.charge()] * count)
+                    for call in conn.request.call_args_list:
+                        self.assertEqual(call.kwargs['headers'], {
+                            'Authorization': 'Bearer fictional-only', 'anthropic-version': '2026-10-21',
+                            'content-type': 'application/json'})
+                        self.assertNotIn('thinking', json.loads(call.kwargs['body']))
+                        self.assertNotIn(b'private-', call.kwargs['body'])
+                    records = str(SQLiteLedger(path / 'ledger.sqlite').records)
+                    self.assertNotIn('private-', records)
+                    self.assertNotIn('fictional-only', records)
+
     def test_fixed_send_refusals_survive_with_reservation_and_no_retry(self):
         from contextlib import nullcontext
         from types import SimpleNamespace
@@ -319,8 +382,10 @@ class BrokerTests(unittest.TestCase):
                     client = broker.Broker(self.budget)
                     client._permit = 'fictional'
                     path = self.root / str(index)
-                    with self.assertRaisesRegex(Refused, '^' + code + '$'):
+                    with self.assertRaisesRegex(Refused, '^' + code + '$') as caught:
                         grader._case(path, client, 'D1', grader._fixtures()['D1'], 1)
+                    self.assertEqual(getattr(caught.exception, 'http_status', None),
+                                     status if status == 429 else None)
                     stage, = [r.data for r in SQLiteLedger(path / 'ledger.sqlite').records.values()
                               if r.kind == 'agent_decision']
                     self.assertEqual(stage['reason'], code)
@@ -354,6 +419,7 @@ class BrokerTests(unittest.TestCase):
     def test_authorization_displays_current_utc_balance_without_reserving(self):
         from contextlib import redirect_stdout
         from io import StringIO
+        self.bounds = replace(self.bounds, monthly_cap=1238300)  # One full run plus one reservation
         private = self.root / '.ripley-agent'
         private.mkdir()
         (private / 'bounds.json').write_text(json.dumps(vars(self.bounds)), encoding='utf-8')
@@ -365,7 +431,7 @@ class BrokerTests(unittest.TestCase):
             lines = output.getvalue().splitlines()
             self.assertIn('WORST_CASE_NANO_USD 1218000', lines[0])
             self.assertIn('WORST_CASE_USD $0.01', lines)
-            self.assertIn('MONTHLY_CAP_USD $0.0000406', lines)
+            self.assertIn('MONTHLY_CAP_USD $0.0012383', lines)
             self.assertIn('RESERVED_USD $0.0000203 UTC_MONTH 2033-01', lines)
             return 'no'
 
@@ -383,6 +449,7 @@ class BrokerTests(unittest.TestCase):
             clock.now.assert_called_with(timezone.utc)
 
     def test_owner_run_uses_fresh_confirmation_and_revokes_on_interruption(self):
+        self.bounds = replace(self.bounds, monthly_cap=1238300)  # One full run plus one reservation
         private = self.root / '.ripley-agent'
         private.mkdir()
         (private / 'bounds.json').write_text(json.dumps(vars(self.bounds)), encoding='utf-8')

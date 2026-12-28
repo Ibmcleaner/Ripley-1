@@ -80,7 +80,8 @@ def _windows_send(broker, body, token, audit):
     with closing(HTTPSConnection('api.anthropic.com', timeout=30)) as connection:
         connection.set_debuglevel(0)
         connection.request('POST', '/v1/messages', body=body, headers={
-            'x-api-key': secret, 'anthropic-version': '2023-06-01', 'content-type': 'application/json'})
+            'Authorization': 'Bearer ' + secret, 'anthropic-version': '2026-10-21',
+            'content-type': 'application/json'})
         response = connection.getresponse()
         if response.status != 200:
             if type(response.status) is int:
@@ -98,11 +99,18 @@ def _windows_send(broker, body, token, audit):
             if (tokens[0] > broker.budget.bounds.max_input
                     or tokens[1] > broker.budget.bounds.max_output):
                 raise Refused('COST_BOUND_UNAVAILABLE')
-            block, = packet['content']
-            if (packet['stop_reason'] != 'end_turn' or block['type'] != 'text'
-                    or type(block['text']) is not str or secret in block['text']):
+            if packet['stop_reason'] != 'end_turn' or type(packet['content']) is not list:
                 raise Refused('INVALID_OUTPUT')
-            return decode_protocol_object(block['text'].strip().encode('utf-8'))
+            text = None
+            for block in packet['content']:
+                if block['type'] in ('thinking', 'redacted_thinking'):
+                    continue
+                if block['type'] != 'text' or text is not None or type(block['text']) is not str:
+                    raise Refused('INVALID_OUTPUT')
+                text = block['text']
+            if text is None or secret in text:
+                raise Refused('INVALID_OUTPUT')
+            return decode_protocol_object(text.strip().encode('utf-8'))
         except (KeyError, TypeError, ValueError, RecursionError):
             raise Refused('INVALID_OUTPUT') from None
 
