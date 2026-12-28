@@ -1,12 +1,13 @@
 # Project status and known limitations
 
-Updated 2026-12-26 for Sprint 1 Part B on PR #96 main `7118a1cd270672addcd4cabefcbe0fd15f652709`. The historical handoff began 2026-11-04. See [project state](PROJECT_STATE.md) for owner direction and [the register](open-items.md) for the remaining gates.
+Updated 2026-12-28 for Sprint 1 Addition 4 on PR #98 main `b80935c0a512c3fc204048859a42a66d7f4b86fc`. The historical handoff began 2026-11-04. See [project state](PROJECT_STATE.md) for owner direction and [the register](open-items.md) for the remaining gates.
 
 ## Milestones
 
 | Milestone | Status and evidence basis |
 |---|---|
-| Sprint 1 Part B | PARTIALLY VERIFIED. Broker, durable reserve-only gate, grader and replay tested with fictional simulations. Separate live authorization, grading and Sprint acceptance are outstanding. B-PRODUCTION NOT CLEARED. |
+| Sprint 1 Addition 4 | PARTIALLY VERIFIED. [M1 correction](agent-loop.md#first-live-evaluation-and-wrong-period-ruling) permits a request for an alternate on a wrong game, period or subject. M1b and M1c are offline only. AG-01 and PE-08 stay OPEN. A second evaluation requires fresh owner GO. B-PRODUCTION NOT CLEARED. |
+| Sprint 1 Part B | PRs #97 and #98 merged. First owner-local live evaluation verified broker compatibility on fictional inputs. M1 missed five times, 17 cases matched five times each, zero false acceptances. Overall FAIL. |
 | Sprint 1 Part A | PR #96 merged after the owner Windows gate passed. Three registered Workers, deterministic disposition, bounded alternate, health and replay. Robert approved the [shared design](shared-evidence-contract.md) and [ADR-019](decisions/agent-loop-adr.md) on December 26 at 6:08 PM Central (“aproved”). |
 | Sprint 0 cleanup | PR #95 merged. Owner closed Sprint 0 on December 26 at 5:14 PM Central and released Sprint 1. |
 | Phase 0: Inventory & Salvage | COMPLETE, per owner; prior inventories are not re-audited or imported by this change |

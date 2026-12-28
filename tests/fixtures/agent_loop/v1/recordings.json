@@ -663,7 +663,7 @@
             "value": "LP"
           },
           "manage": {
-            "action": "UNRESOLVED"
+            "action": "REQUEST_ALTERNATE"
           },
           "review": {
             "reason": "GAME_PERIOD_MISMATCH",

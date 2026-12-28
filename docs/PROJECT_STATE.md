@@ -1,6 +1,6 @@
 # Ripley One — Project State and Handoff
 
-Last updated: 2026-12-28, Sprint 1 Addition 3 on the PR #97 baseline (main 7c7660655e34a869ac3f9fb1731aed8aae2b91e2). Sprint 0 closed by owner ruling at 5:14 PM Central.
+Last updated: 2026-12-28, Sprint 1 Addition 4 on the PR #98 baseline (main b80935c0a512c3fc204048859a42a66d7f4b86fc). Sprint 0 closed by owner ruling at 5:14 PM Central.
 Owner: Robert Legorreta, Cyrus Forge Systems, LLC.
 
 Read this file first in any new chat. It is the entry point, not the full record. Where this file and a detailed record disagree, the detailed record (ADR, pilot record, FI record) is correct and this file needs fixing.
@@ -132,13 +132,15 @@ From the checkout root, run `python -B .github/scripts/closeout_check.py`. The f
 - /ship separation of duties (owner rule, controlling since 2026-11-24). A Claude Code session that executes /ship is the pull request steward. The steward session never supplies the final independent architecture-review verdict on that pull request, even when it produced zero commits. ChatGPT independently reviews every /ship-created or pushed commit and explicitly confirms zero commits when applicable. A separate Claude architecture and review session reviews the exact final head. Any later head change invalidates that verdict. Robert merges only after the correct verdict is in the owner handoff. An out-of-scope /ship commit stops the work: its SHA and diff are recorded, nothing is repaired or reverted automatically, and any cleanup needs an explicitly approved scope. Pilot #1 ran on PR #56; the owner decided to keep the pilot.
 - Windows gate acceptance rule (owner decisions of 2026-11-24, in force since PR #57). With the pinned provider SDK installed, the CI runner is run in configured mode with the four owner-approved expected-skip identities listed in docs/ci.md. The gate is met only by exit status 0 and CI RESULT: PASSED (4 expected skips), with no missing, unexpected or duplicate skip. The approved set changes only by owner decision, never from what a run skipped. The Windows gate is owner evidence, not merge authority.
 
-## 6. Current state through Sprint 1 Addition 3
+## 6. Current state through Sprint 1 Addition 4
 
 PR #95 completed cleanup. Sprint 1 is PARTIALLY VERIFIED on fictional evidence. Part A adds recorded Collector, Reviewer and Manager decisions, a deterministic observation gate, bounded source attempts, ledger diagnostics and same-ledger replay. Core approvals stay pending. PR #96 merged on December 26 at 6:07 PM Central after the owner Windows gate passed on 85197ab (797 tests with four expected skips). At 6:08 PM Central Robert replied “aproved” to both ADR-019 and the shared contract design. This authorizes neither a migration nor a live call.
 
-Part B adds the owner-local broker, reserve-only cost gate and grader. The [register](open-items.md) retains AG-01 for Sprint acceptance and PE-08 for the graded evaluation. PB-1-02 closed by design approval. AG-06 is covered by the reviewed Part A measurement cases. Part B covers AG-02 through AG-05 through separation of authority and budget tests, PE-04A through pre-transport refusal, and PB-1-01 through stage and reservation diagnostics. These engineering checks use fictional simulations only. AG-07 stays in Sprint 2 before real-data use.
+Part B adds the owner-local broker, reserve-only cost gate and grader. The [register](open-items.md) retains AG-01 for Sprint acceptance and PE-08 for the graded evaluation. PB-1-02 closed by design approval. AG-06 is covered by the reviewed Part A measurement cases. Part B covers AG-02 through AG-05 through separation of authority and budget tests, PE-04A through pre-transport refusal, and PB-1-01 through stage and reservation diagnostics. The offline checks use fictional simulations. The owner also tested the broker with a live model on fictional inputs. AG-07 stays in Sprint 2 before real-data use.
 
-Robert approved the [grading standard](agent-loop.md#owner-approved-grading-standard) on 2026-12-26 at 5:20 PM Central. PR #97 merged after the Windows gate passed. Addition 3 corrects broker headers and reply handling and moves the owner console into the reviewed code. The December 26 run file is superseded. After this correction merges, submit the run instructions and full reservation for independent review. One call could exceed its reservation before the usage check stops the run. No live call is authorized. The merge order for each proposal is independent review of the exact head, owner Windows gate at that head, final independent approval, then owner merge. B-PRODUCTION NOT CLEARED.
+Robert approved the [grading standard](agent-loop.md#owner-approved-grading-standard) on 2026-12-26 at 5:20 PM Central. PR #97 merged after the Windows gate passed. PR #98 merged after the owner Windows gate passed on December 28. The first live evaluation verified request and reply handling but failed all five M1 repetitions. The other 17 cases matched every time. Robert chose to seek another source for a wrong-period report. [Addition 4](agent-loop.md#first-live-evaluation-and-wrong-period-ruling) permits that request and preserves the original diagnostic. AG-01 and PE-08 stay OPEN.
+
+After merge, retain the existing private store and settings, submit the check output for independent review and wait for fresh owner GO. No rerun is authorized. One call could exceed its reservation before the usage check stops the run. The merge order for each proposal is independent review of the exact head, owner Windows gate at that head, final independent approval, then owner merge. B-PRODUCTION NOT CLEARED.
 
 Completed:
 - Phases 1 to 5 merged.
@@ -557,6 +559,7 @@ Status annotation (2026-12-26): Robert, 3:47 PM Central: “Yes. Assign every it
 | 2026-12-24 | Owner closed the trial; December 17 measurement withdrawn; first agent Sprint approved, held for cleanup. | Section 6, owner direction below |
 | 2026-12-26 | Cleanup merged and Sprint 0 closed. First agent Sprint released. | PR #95, main `108efe7798573624ac27a1aa776862e7f4ec02cd` |
 | 2026-12-26 | First agent loop and owner-local broker merged. Live grading still due. | PR #96, main `7118a1cd270672addcd4cabefcbe0fd15f652709` and PR #97, main `7c7660655e34a869ac3f9fb1731aed8aae2b91e2` |
+| 2026-12-28 | PR #98 merged. First graded evaluation failed on M1. Owner chose to seek another source. | Main `b80935c0a512c3fc204048859a42a66d7f4b86fc`, [diagnostic and ruling](agent-loop.md#first-live-evaluation-and-wrong-period-ruling) |
 
 ## 8. Future add-ons (ideas only)
 
