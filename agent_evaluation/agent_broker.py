@@ -79,6 +79,9 @@ def _windows_send(broker, body, token, audit):
         raise Refused('CREDENTIAL_UNAVAILABLE')
     with closing(HTTPSConnection('api.anthropic.com', timeout=30)) as connection:
         connection.set_debuglevel(0)
+        if broker.before_send is not None:
+            broker.before_send()
+            audit['sent'] = True
         connection.request('POST', '/v1/messages', body=body, headers={
             'Authorization': 'Bearer ' + secret, 'anthropic-version': '2026-10-21',
             'content-type': 'application/json'})
@@ -123,6 +126,7 @@ class Broker:
         self._permit = None
         self._pending = None
         self.halted = None
+        self.before_send = None
 
     def ask(self, request, audit):
         if self.halted:
@@ -139,9 +143,14 @@ class Broker:
             raise Refused('COST_BOUND_UNAVAILABLE')
         digest = content_hash(request)
         audit.update(request_hash=digest, max_input=bounds.max_input, max_output=bounds.max_output)
+        if self.before_send is not None:
+            self.before_send()
         audit.update(self.budget.reserve(digest))
         try:
             if self.simulator is not None:
+                if self.before_send is not None:
+                    self.before_send()
+                    audit['sent'] = True
                 return self.simulator(body)
             self._pending = (audit['reservation'], body)
             return _windows_send(self, body, self._pending, audit)

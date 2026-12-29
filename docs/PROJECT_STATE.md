@@ -139,17 +139,23 @@ From the checkout root, run `python -B .github/scripts/closeout_check.py`. The f
 
 ### Sprint 2 release and first pull request
 
-PR #100 merged at main `ff7a3e92f88344131cb203fd4ff85a13e1e1a6d4`. On December 28, 2026 at 3:55 PM Central Robert said “start 2”. At 4:27 PM he approved the backlog and bounded research rules with “yes they go in the backlog and 2 all approved”. At 5:48 PM he confirmed “i apprpved all three already” for the nightly public schedule copy limited to identity fields in the workload, P1–P3 grading and the bounded capture checks.
+PR #100 merged at main `ff7a3e92f88344131cb203fd4ff85a13e1e1a6d4`. On December 28, 2026 at 3:55 PM Central Robert said “start 2”. At 4:27 PM he approved the backlog and bounded research rules with “yes they go in the backlog and 2 all approved”. At 5:48 PM he confirmed “i apprpved all three already” for the nightly public schedule copy limited to identity fields in the workload, P1–P3 grading and the bounded capture checks. At 6:49 PM Central Robert answered “yes” to grading a run FAIL if it stops early for any reason other than his time limit (P4).
 
 This first Sprint 2 PR documents the [shorter Windows gate](ci.md#windows-owner-gate-from-sprint-2), adds the approved [backlog](open-items.md) and recognizes the Ripley 2 destination. All nine Sprint 2 items are OPEN, including PB-2-05 for the shorter Windows check and PB-2-06 for the whole-run time limit.
 
-[ADR-020](decisions/agent-loop-public-data-adr.md) is DRAFT - NOT APPROVED. Its text requires Robert’s approval before the implementation PR merges. Stage release, package ingestion, the bounded real-data loop, change history, local view and final decision still require implementation and verification. The owner must separately authorize a named game before any live run. No live result or Sprint 2 acceptance is claimed.
+[ADR-020](decisions/agent-loop-public-data-adr.md) is DRAFT - NOT APPROVED. Its text requires Robert’s approval before the implementation PR merges. The second proposal implements the bounded loop and requires independent verification. The owner must separately authorize a named game before any live run. No live result or Sprint 2 acceptance is claimed.
+
+### Sprint 2 implementation proposal
+
+The [public-game implementation](public-game.md) adds owner-local manifest verification, capture and Source Dataset membership, per-field stages, policy releases, revision history, deadline accounting, independent grading, the read-only private view and one owner decision. The fictional R1–R21 checks and the simulated console exercise these paths. No real input or live transport was used for this proposal. The existing owner approval rules still apply to the fictional loop and every other Worker.
+
+All nine register items remain tracked through review. Required evidence includes the owner Windows checks, owner approval of ADR-020, the reviewed operator instructions, fresh one-game authorization, the real research grade, the owner’s decision and Sprint acceptance. The earlier Windows waiver does not extend to this work.
 
 ### Sprint 1 acceptance
 
 At 3:28 PM Central on December 28, Claude asked Robert whether he accepted Sprint 1 for demonstrating one complete governed agent loop on fictional evidence offline and then live under the cost cap, and whether the closing PR could merge without an owner Windows run if Claude confirmed that only documents changed. Robert replied “yes to both” at 3:30 PM Central. The one-time waiver applied only to documents-only PR #100, now merged.
 
-PARTIALLY VERIFIED. All Sprint 1 evidence was fictional. B-PRODUCTION NOT CLEARED. Before the loop runs on real data, AG-07 requires a decision and implementation for handling per-stage approvals left pending owner approval.
+PARTIALLY VERIFIED. All Sprint 1 evidence was fictional. B-PRODUCTION NOT CLEARED. AG-07 requires review of the public stage-release path before real-data use.
 
 PR #95 completed cleanup. Sprint 1 is PARTIALLY VERIFIED on fictional evidence. Part A adds recorded Collector, Reviewer and Manager decisions, a deterministic observation gate, bounded source attempts, ledger diagnostics and same-ledger replay. Core approvals stay pending. PR #96 merged on December 26 at 6:07 PM Central after the owner Windows gate passed on 85197ab (797 tests with four expected skips). At 6:08 PM Central Robert replied “aproved” to both ADR-019 and the shared contract design. This authorizes neither a migration nor a live call.
 

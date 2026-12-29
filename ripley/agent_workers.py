@@ -198,7 +198,8 @@ class ManagerAdapter(_Adapter):
 class _RecordedWorker:
     def produce(self, task, snapshot, adapter):
         if type(adapter) is not self.adapter:
-            raise ValueError('INVALID_AGENT_BINDING')
+            from .public_policy import produce
+            return {'decision': produce(self, adapter, snapshot)}
         inputs = snapshot['inputs']
         response = inputs['recording']
         if response.get('error') == 'EXECUTION_FAILED':

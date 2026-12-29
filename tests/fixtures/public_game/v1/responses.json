@@ -1,0 +1,6 @@
+{
+  "practice": {"value": "FP", "pointer": "/facts/practice", "uncertainty": "none stated"},
+  "designation": {"value": "Questionable", "pointer": "/facts/designation", "uncertainty": "none stated"},
+  "review": {"verdict": "ACCEPT", "reason": "OK"},
+  "manage": {"action": "COMPLETE"}
+}
