@@ -105,11 +105,12 @@ class SQLiteLedger(Ledger):
         if task.kind != 'task':
             raise ValueError('not a task')
         transitions = self._transitions(task_id)
-        return transitions[-1].data['to_state'] if transitions else task.data['state']
+        state = transitions[-1].data['to_state'] if transitions else task.data['state']
+        return self._stage_state(task, state)
 
     def transition(self, task_id, from_state, to_state, actor, reason):
         current = self.task_state(task_id)
-        if current != from_state:
+        if current == 'policy_released' or current != from_state:
             raise ValueError('stale task state')
         # Ordinary execution keeps the Phase 2 transition rules unchanged.
         interrupted = (self._opening and current in ('submitted', 'running', 'validated')

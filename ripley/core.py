@@ -184,17 +184,24 @@ class Ledger:
         task_id = self._task_index.get(task_key)
         return self._records[task_id] if task_id is not None else None
 
+    def _stage_state(self, task, state):
+        if state == 'validated' and task.data.get('domain_version') == 'public-injury-v1':
+            from .public_policy import stage_state
+            return stage_state(self, task)
+        return state
+
     def task_state(self, task_id):
         task = self._records[task_id]
         if task.kind != 'task':
             raise ValueError('not a task')
         transitions = [r for r in self._records.values()
                        if r.kind == 'task_transition' and r.data['task_id'] == task_id]
-        return transitions[-1].data['to_state'] if transitions else task.data['state']
+        state = transitions[-1].data['to_state'] if transitions else task.data['state']
+        return self._stage_state(task, state)
 
     def transition(self, task_id, from_state, to_state, actor, reason):
         current = self.task_state(task_id)
-        if current != from_state:
+        if current == 'policy_released' or current != from_state:
             raise ValueError('stale task state')
         if (to_state not in ALLOWED_TRANSITIONS[current] or
                 (current in ('submitted', 'validated') and to_state == 'blocked')):
@@ -542,6 +549,10 @@ class Ripley:
         spec = spec_for(worker.identity)
         if spec.kind == 'reader':
             raise ValueError('reader workers run only through run_reader')
+        policy_stage = False
+        if spec.kind == 'evidence-fed':
+            from .public_policy import bound
+            policy_stage = bound(self.ledger, adapter, worker, inputs, capture_references)
         provider = spec.kind == 'provider'
         evidence_fed = spec.kind == 'evidence-fed'
         if spec.paid_correction_allowed is False:
@@ -756,6 +767,11 @@ class Ripley:
                     evidence_data['hashes'].update({reference['capture_id']: reference['receipt_hash']
                         for reference in snapshot.data['capture_references']})
                 evidence = self.ledger.add('evidence', evidence_data)
+                if policy_stage:
+                    return self._run_return('awaiting_stage_release', task=task,
+                        snapshot=snapshot, attempt=attempt, result=result, validation=validation,
+                        review=review, evidence=evidence, results=results, validations=validations,
+                        reviews=reviews, corrections=corrections, capture_verification=capture_verification)
                 approval = self.ledger.add('approval', {'evidence_id': evidence.id,
                     'evidence_hash': evidence.content_hash, 'task_id': task.id,
                     'result_hash': result.content_hash,

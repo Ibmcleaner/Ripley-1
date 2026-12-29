@@ -116,7 +116,7 @@ The second PASS under G1–G6 closed PE-08. Robert’s acceptance at 3:30 PM Cen
 4. Which wording variants, if any, may map to a canonical value?
 5. How should report obligations be established for game-day-only listings, removals or ruled-out players?
 
-The wrong-period ruling permits seeking another source. It grants no authority to relabel a report or prefer one source. Robert released Sprint 2 on December 28, 2026. Its limited rules separate fields, restrict matching to the approved exact literals and govern unknown source time and same-source revisions. Competing-source policy and report obligations remain undecided. See [Sprint 2 scope](PROJECT_STATE.md#sprint-2-release-and-first-pull-request). AG-07 separately requires a decision and implementation for pending per-stage approvals before real-data use.
+The wrong-period ruling permits seeking another source. It grants no authority to relabel a report or prefer one source. Robert released Sprint 2 on December 28, 2026. Its limited rules separate fields, restrict matching to the approved exact literals and govern unknown source time and same-source revisions. Competing-source policy and report obligations remain undecided. See [Sprint 2 scope](PROJECT_STATE.md#sprint-2-release-and-first-pull-request). AG-07 is implemented in the [public-game proposal](public-game.md) and requires review before real-data use.
 
 ## Owner-approved grading standard
 

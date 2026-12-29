@@ -55,6 +55,9 @@ def _report(report, standard):
 
 def _execute(argv):
     action, *args = argv
+    if action.startswith('public-'):
+        from . import public_owner
+        return public_owner.execute(action, args)
     if action == 'setup' and len(args) == 6:
         _setup(args)
         return 0
