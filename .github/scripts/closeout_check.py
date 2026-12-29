@@ -12,7 +12,7 @@ SPRINTS = (
     'Sprint 0 - Cleanup', 'Sprint 1 - First agent loop',
     'Sprint 2 - Real public data', 'Sprint 3 - History',
     'Sprint 4 - Collectors', 'Sprint 5 - Projection',
-    'Sprint 6 - Launch preparation',
+    'Sprint 6 - Launch preparation', 'Ripley 2 - After first build',
 )
 LIMIT_SPRINT = 'None - accepted limit'
 STATE_LINES = (

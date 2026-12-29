@@ -85,6 +85,12 @@ class CloseoutCheckTests(unittest.TestCase):
             with self.subTest(tail=tail):
                 self.assertTrue(self.register(prefix + tail))
 
+    def test_ripley_2_destination_is_exact(self):
+        row = ('| F-01 | Fixture | Ripley 2 - After first build | Owner | Test | '
+               'DEFERRED | Owner, 2030-01-01, “Later.” |')
+        self.assertEqual(self.register(row), [])
+        self.assertTrue(self.register(row.replace('After first build', 'After build')))
+
     def test_register_requires_allowed_sprint_and_limits_only_exception(self):
         for sprint in CHECK.SPRINTS:
             with self.subTest(sprint=sprint):

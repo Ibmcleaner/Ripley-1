@@ -1,6 +1,8 @@
 # Ripley One — Project State and Handoff
 
-Sprint 1 CLOSED by owner acceptance on 2026-12-28 at 3:30 PM Central. Closeout baseline after PR #99 is main `2ee0cf703faf971b94134e300cadffd8262c3bcb`.
+Sprint 2 — Real public data · RELEASED 2026-12-28. PARTIALLY VERIFIED on fictional evidence only. B-PRODUCTION NOT CLEARED.
+
+Sprint 1 CLOSED by owner acceptance on 2026-12-28 at 3:30 PM Central. PR #100 merged on main at `ff7a3e92f88344131cb203fd4ff85a13e1e1a6d4`.
 Owner: Robert Legorreta, Cyrus Forge Systems, LLC.
 
 Read this file first in any new chat. It is the entry point, not the full record. Where this file and a detailed record disagree, the detailed record (ADR, pilot record, FI record) is correct and this file needs fixing.
@@ -130,13 +132,24 @@ From the checkout root, run `python -B .github/scripts/closeout_check.py`. The f
 - Evidence keeps its source. Results are attributed to whoever established them: independently reproduced by the reviewer, reported by the owner, reported by the implementer, or shown on a hosted run page. Tests the reviewer runs are the independent evidence. Hosted log lines the reviewer could not see are implementer-reported and are never relabeled as independently observed.
 - Claude Code /ship steward pilot (owner-approved 2026-11-24). Local Claude Code /ship is approved for a supervised PR-steward pilot on a Draft pull request that the owner designates. It is a workflow change only: it expands no architecture authority and no implementation scope, and it authorizes no approval and no merge. The former convention that Claude never pushes or repairs is narrowed only for this owner-authorized local steward role; Claude's architecture and review chat session remains read-only. ChatGPT remains the primary implementer. Before /ship runs: the implementation is already committed on the pull request branch, the Draft pull request exists, the working tree is clean, and the pre-Ship head SHA is recorded. Every commit created or pushed by /ship must be independently reviewed by ChatGPT before Claude's final exact-head verdict covers that head. /ship work stops and returns to the chaired process for any out-of-scope file, frozen-file change, weakened or removed test, or change to a schema, identity, persistence rule, governance rule or capability; a failing check is not permission to change whatever makes it pass. Robert retains final merge authority. Repository-wide Claude Ship automation, Claude Approvals, an approval-policy file, automatic approval and automatic merge are not authorized. On native Windows no continuing /ship watch is expected; the pilot records which components actually ran.
 - /ship separation of duties (owner rule, controlling since 2026-11-24). A Claude Code session that executes /ship is the pull request steward. The steward session never supplies the final independent architecture-review verdict on that pull request, even when it produced zero commits. ChatGPT independently reviews every /ship-created or pushed commit and explicitly confirms zero commits when applicable. A separate Claude architecture and review session reviews the exact final head. Any later head change invalidates that verdict. Robert merges only after the correct verdict is in the owner handoff. An out-of-scope /ship commit stops the work: its SHA and diff are recorded, nothing is repaired or reverted automatically, and any cleanup needs an explicitly approved scope. Pilot #1 ran on PR #56; the owner decided to keep the pilot.
+- From Sprint 2, run the self-check and one configured full Windows pass under [the revised gate](ci.md#windows-owner-gate-from-sprint-2). Both must pass. The PR #100 waiver was a one-time exception.
 - Windows gate acceptance rule (owner decisions of 2026-11-24, in force since PR #57). With the pinned provider SDK installed, the CI runner is run in configured mode with the four owner-approved expected-skip identities listed in docs/ci.md. The gate is met only by exit status 0 and CI RESULT: PASSED (4 expected skips), with no missing, unexpected or duplicate skip. The approved set changes only by owner decision, never from what a run skipped. The Windows gate is owner evidence, not merge authority.
 
-## 6. Sprint 1 closeout
+## 6. Current state and verification
 
-At 3:28 PM Central on December 28, Claude asked Robert whether he accepted Sprint 1 for demonstrating one complete governed agent loop on fictional evidence offline and then live under the cost cap, and whether the closing PR could merge without an owner Windows run if Claude confirmed that only documents changed. Robert replied “yes to both” at 3:30 PM Central. The waiver applies only to this documents-only closeout. Claude reviews the exact head before Robert merges.
+### Sprint 2 release and first pull request
 
-PARTIALLY VERIFIED. All Sprint 1 evidence was fictional. B-PRODUCTION NOT CLEARED. Sprint 2 (real public data) has not been released. Before the loop runs on real data, AG-07 requires a decision and implementation for handling per-stage approvals left pending owner approval.
+PR #100 merged at main `ff7a3e92f88344131cb203fd4ff85a13e1e1a6d4`. On December 28, 2026 at 3:55 PM Central Robert said “start 2”. At 4:27 PM he approved the backlog and bounded research rules with “yes they go in the backlog and 2 all approved”. At 5:48 PM he confirmed “i apprpved all three already” for the nightly public schedule copy limited to identity fields in the workload, P1–P3 grading and the bounded capture checks.
+
+This first Sprint 2 PR documents the [shorter Windows gate](ci.md#windows-owner-gate-from-sprint-2), adds the approved [backlog](open-items.md) and recognizes the Ripley 2 destination. All nine Sprint 2 items are OPEN, including PB-2-05 for the shorter Windows check and PB-2-06 for the whole-run time limit.
+
+[ADR-020](decisions/agent-loop-public-data-adr.md) is DRAFT - NOT APPROVED. Its text requires Robert’s approval before the implementation PR merges. Stage release, package ingestion, the bounded real-data loop, change history, local view and final decision still require implementation and verification. The owner must separately authorize a named game before any live run. No live result or Sprint 2 acceptance is claimed.
+
+### Sprint 1 acceptance
+
+At 3:28 PM Central on December 28, Claude asked Robert whether he accepted Sprint 1 for demonstrating one complete governed agent loop on fictional evidence offline and then live under the cost cap, and whether the closing PR could merge without an owner Windows run if Claude confirmed that only documents changed. Robert replied “yes to both” at 3:30 PM Central. The one-time waiver applied only to documents-only PR #100, now merged.
+
+PARTIALLY VERIFIED. All Sprint 1 evidence was fictional. B-PRODUCTION NOT CLEARED. Before the loop runs on real data, AG-07 requires a decision and implementation for handling per-stage approvals left pending owner approval.
 
 PR #95 completed cleanup. Sprint 1 is PARTIALLY VERIFIED on fictional evidence. Part A adds recorded Collector, Reviewer and Manager decisions, a deterministic observation gate, bounded source attempts, ledger diagnostics and same-ledger replay. Core approvals stay pending. PR #96 merged on December 26 at 6:07 PM Central after the owner Windows gate passed on 85197ab (797 tests with four expected skips). At 6:08 PM Central Robert replied “aproved” to both ADR-019 and the shared contract design. This authorizes neither a migration nor a live call.
 
@@ -144,7 +157,7 @@ Part B adds the owner-local broker, reserve-only cost gate and grader. The [regi
 
 Robert approved the [grading standard](agent-loop.md#owner-approved-grading-standard) on 2026-12-26 at 5:20 PM Central. PR #97 merged after the Windows gate passed. PR #98 merged after the owner Windows gate passed on December 28. The first live evaluation verified request and reply handling but failed all five M1 repetitions. The other 17 cases matched every time. Robert chose to seek another source for a wrong-period report. PR #99 merged the [M1 correction](agent-loop.md#first-live-evaluation-and-wrong-period-ruling) permitting that request and preserving the original diagnostic.
 
-The [second owner-local evaluation](agent-loop.md#second-live-evaluation-and-sprint-1-closure) on PR #99 main passed G1–G6 on 18 fictional cases repeated five times. The owner reported 90 grades, 100 comparisons, zero misses, zero inconsistencies and zero false acceptances. PR #100 records the closeout. Each live evaluation needs separate authorization. One call could exceed its reservation before the usage check stops the run.
+The [second owner-local evaluation](agent-loop.md#second-live-evaluation-and-sprint-1-closure) on PR #99 main passed G1–G6 on 18 fictional cases repeated five times. The owner reported 90 grades, 100 comparisons, zero misses, zero inconsistencies and zero false acceptances. PR #100 merged the closeout. Each live evaluation needs separate authorization. One call could exceed its reservation before the usage check stops the run.
 
 Completed:
 - Phases 1 to 5 merged.
@@ -566,6 +579,7 @@ Status annotation (2026-12-26): Robert, 3:47 PM Central: “Yes. Assign every it
 | 2026-12-28 | PR #98 merged. First graded evaluation failed on M1. Owner chose to seek another source. | Main `b80935c0a512c3fc204048859a42a66d7f4b86fc`, [diagnostic and ruling](agent-loop.md#first-live-evaluation-and-wrong-period-ruling) |
 | 2026-12-28 | PR #99 merged. Corrected fictional evaluation passed G1–G6. | Main `2ee0cf703faf971b94134e300cadffd8262c3bcb` |
 | 2026-12-28 | Robert accepted Sprint 1 and waived the Windows gate for this documents-only closeout. | PR #100, [results and questions](agent-loop.md#second-live-evaluation-and-sprint-1-closure) |
+| 2026-12-28 | Sprint 2 released. Owner approved the shorter Windows check, backlog, research scope and grading. | PR #100 main `ff7a3e92f88344131cb203fd4ff85a13e1e1a6d4` is the baseline. [Draft ADR-020](decisions/agent-loop-public-data-adr.md) requires separate approval. |
 
 ## 8. Future add-ons (ideas only)
 

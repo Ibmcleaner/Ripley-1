@@ -1,15 +1,19 @@
 # Project status and known limitations
 
-Sprint 1 CLOSED by owner acceptance on 2026-12-28 at 3:30 PM Central. PR #100 records the closeout against PR #99 main `2ee0cf703faf971b94134e300cadffd8262c3bcb`. See [project state](PROJECT_STATE.md) and [the register](open-items.md).
+Sprint 2 — Real public data · RELEASED 2026-12-28. PARTIALLY VERIFIED on fictional evidence only. B-PRODUCTION NOT CLEARED.
 
-At 3:28 PM Central on December 28, Claude asked Robert whether he accepted Sprint 1 for demonstrating one complete governed agent loop on fictional evidence offline and then live under the cost cap, and whether the closing PR could merge without an owner Windows run if Claude confirmed that only documents changed. Robert replied “yes to both” at 3:30 PM Central. The waiver applies only to this documents-only closeout. Claude reviews the exact head before Robert merges.
+Sprint 1 CLOSED by owner acceptance on 2026-12-28 at 3:30 PM Central. PR #100 merged the closeout against PR #99 main `2ee0cf703faf971b94134e300cadffd8262c3bcb`. See [project state](PROJECT_STATE.md) and [the register](open-items.md).
 
-PARTIALLY VERIFIED. All Sprint 1 evidence was fictional. B-PRODUCTION NOT CLEARED. Sprint 2 (real public data) has not been released. Before the loop runs on real data, AG-07 requires a decision and implementation for handling per-stage approvals left pending owner approval.
+At 3:28 PM Central on December 28, Claude asked Robert whether he accepted Sprint 1 for demonstrating one complete governed agent loop on fictional evidence offline and then live under the cost cap, and whether the closing PR could merge without an owner Windows run if Claude confirmed that only documents changed. Robert replied “yes to both” at 3:30 PM Central. The one-time waiver applied only to documents-only PR #100, now merged.
+
+PARTIALLY VERIFIED. All Sprint 1 evidence was fictional. B-PRODUCTION NOT CLEARED. Before the loop runs on real data, AG-07 requires a decision and implementation for handling per-stage approvals left pending owner approval.
 
 ## Milestones
 
 | Milestone | Status and evidence basis |
 |---|---|
+| Sprint 2 · first PR | Robert released Sprint 2 on PR #100 main `ff7a3e92f88344131cb203fd4ff85a13e1e1a6d4`. The [Windows gate](ci.md#windows-owner-gate-from-sprint-2) is now the self-check plus one configured pass. Thirteen backlog additions and the Ripley 2 destination are recorded. All nine Sprint 2 items are OPEN, including PB-2-05 and PB-2-06. |
+| Sprint 2 · authority | Schedule identity scope, P1–P3 and bounded capture checks are owner-approved. [ADR-020](decisions/agent-loop-public-data-adr.md) is DRAFT - NOT APPROVED. Implementation, verification, separate one-game authorization, owner-local run, grading and final owner decision are still required. |
 | Sprint 1 closeout · PR #100 | The [second owner-local live evaluation](agent-loop.md#second-live-evaluation-and-sprint-1-closure) passed G1–G6. Across 18 fictional cases repeated five times, Robert reported 90 grades, 100 comparisons and zero misses, inconsistencies or false acceptances. PE-08 and AG-01 closed. Zero Sprint 1 items remain. |
 | Sprint 1 Addition 4 | PR #99 merged the [M1 correction](agent-loop.md#first-live-evaluation-and-wrong-period-ruling). A wrong game, period or subject permits a request for a distinct alternate. M1b and M1c remain offline only. |
 | Sprint 1 Part B | PRs #97 and #98 merged. First owner-local live evaluation verified broker compatibility on fictional inputs. M1 missed five times, 17 cases matched five times each, zero false acceptances. Overall FAIL. |
