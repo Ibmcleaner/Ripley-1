@@ -1,6 +1,6 @@
 # Ripley One — Project State and Handoff
 
-Sprint 2 — Real public data · RELEASED 2026-12-28. PARTIALLY VERIFIED on fictional evidence only. B-PRODUCTION NOT CLEARED.
+Sprint 2 — Real public data · ACTIVE · PARTIALLY VERIFIED. Six items closed and three OPEN. B-PRODUCTION NOT CLEARED.
 
 Sprint 1 CLOSED by owner acceptance on 2026-12-28 at 3:30 PM Central. PR #100 merged on main at `ff7a3e92f88344131cb203fd4ff85a13e1e1a6d4`.
 Owner: Robert Legorreta, Cyrus Forge Systems, LLC.
@@ -139,23 +139,40 @@ From the checkout root, run `python -B .github/scripts/closeout_check.py`. The f
 
 ### Sprint 2 release and first pull request
 
-PR #100 merged at main `ff7a3e92f88344131cb203fd4ff85a13e1e1a6d4`. On December 28, 2026 at 3:55 PM Central Robert said “start 2”. At 4:27 PM he approved the backlog and bounded research rules with “yes they go in the backlog and 2 all approved”. At 5:48 PM he confirmed “i apprpved all three already” for the nightly public schedule copy limited to identity fields in the workload, P1–P3 grading and the bounded capture checks. At 6:49 PM Central Robert answered “yes” to grading a run FAIL if it stops early for any reason other than his time limit (P4).
+PR #100 merged at main `ff7a3e92f88344131cb203fd4ff85a13e1e1a6d4`. On December 28, 2026 at 3:55 PM Central Robert said “start 2”. At 4:27 PM he approved the backlog and bounded research rules with “yes they go in the backlog and 2 all approved”. At 5:48 PM he confirmed “i apprpved all three already” for the nightly public schedule copy limited to identity fields in the workload, P1–P3 grading and the bounded capture checks.
 
-This first Sprint 2 PR documents the [shorter Windows gate](ci.md#windows-owner-gate-from-sprint-2), adds the approved [backlog](open-items.md) and recognizes the Ripley 2 destination. All nine Sprint 2 items are OPEN, including PB-2-05 for the shorter Windows check and PB-2-06 for the whole-run time limit.
+PR #101 merged at `dc761ab4b3671e40f6f01da76b429772c07379a6`. It established the [shorter Windows gate](ci.md#windows-owner-gate-from-sprint-2), the approved [backlog](open-items.md) and the Ripley 2 destination. The Windows waiver covered PR #100 alone.
 
-[ADR-020](decisions/agent-loop-public-data-adr.md) is DRAFT - NOT APPROVED. Its text requires Robert’s approval before the implementation PR merges. The second proposal implements the bounded loop and requires independent verification. The owner must separately authorize a named game before any live run. No live result or Sprint 2 acceptance is claimed.
+### Sprint 2 implementation and verification
 
-### Sprint 2 implementation proposal
+PR #102 merged at `be1937890d874173dd59c0d9ded194efd97c3fb4`. Its tree `e0cb7bc7728b22b4794e0fc4863734bb63d0aed0` matches the reviewed and Windows-tested head. Claude reproduced 869 tests on Linux with no failures, errors or skips. The closeout check on that merge returned 77 matches, 0 unannotated and 0 register errors.
 
-The [public-game implementation](public-game.md) adds owner-local manifest verification, capture and Source Dataset membership, per-field stages, policy releases, revision history, deadline accounting, independent grading, the read-only private view and one owner decision. The fictional R1–R21 checks and the simulated console exercise these paths. No real input or live transport was used for this proposal. The existing owner approval rules still apply to the fictional loop and every other Worker.
+On 2026-12-28 at 6:56 PM Central, Claude asked “if a run breaks down partway (for example, the model can't be reached), should it be graded FAIL?” Robert answered “yes”. P4 fails a run stopped early for any reason other than the owner’s time limit.
 
-All nine register items remain tracked through review. Required evidence includes the owner Windows checks, owner approval of ADR-020, the reviewed operator instructions, fresh one-game authorization, the real research grade, the owner’s decision and Sprint acceptance. The earlier Windows waiver does not extend to this work.
+On 2026-12-28 at 7:03 PM Central, Robert replied “aproved” to Claude’s plain-language summary of the corrected ADR-020 text at head `81afabe5968da879247227863fd37c2626e3e91e`. See [ADR-020](decisions/agent-loop-public-data-adr.md). Approval authorizes no run. Each run requires Robert’s separate authorization naming the game.
+
+### Sprint 2 closed items
+
+The following closures rely on the merged implementation, the [offline test map](public-game.md#offline-evidence) and the attributed checks below. Claude’s saved-copy checks used simulated replies.
+
+| Item | Evidence for closure |
+|---|---|
+| AG-07 | R20 verified separate stage releases on Ledger and SQLiteLedger. Claude confirmed one release per stage and no automated owner approvals. One decision is pending for each graded run. |
+| PE-03 | Robert approved the workload-specific capture scope. R11–R15 verified cutoff, header, integrity, identity and atomic refusal. C4 verified that only listed members are read and duplicate listed names are refused. |
+| PB-2-01 | R12–R15 and the membership tests verified pinned packages, ingestion through the existing capture store, Source Dataset membership and tamper refusal. Claude also prepared 48 games from saved copies. |
+| PB-2-03 | R8–R10 verified revision history, return to an earlier value, first observation and absence without carry-forward. Claude’s five-copy probe recorded 36 changes. |
+| PB-2-05 | Robert’s Windows checks passed on PR #101 head `059cee5` (831 tests) and PR #102 head `81afabe` (869 tests). Each used the self-check and one configured full pass with four expected skips and exit 0. |
+| PB-2-06 | R16 verified deadline checks before send, retained reservations, discarded late replies, preserved completions and explicit unresolved items. P3 reports actual overrun seconds. There is no guaranteed maximum overrun. |
+
+### Sprint 2 remaining evidence
+
+Three [register](open-items.md) items are OPEN. PE-09A needs an authorized owner-local run on public evidence and a verified P1–P4 grade. PB-2-02 needs the live loop on those copies. PB-2-04 requires Robert to open the private view of the real result. Claude must review the run instructions before use. Robert must decide the graded result and separately accept the Sprint. No live run or Sprint acceptance is recorded here.
 
 ### Sprint 1 acceptance
 
 At 3:28 PM Central on December 28, Claude asked Robert whether he accepted Sprint 1 for demonstrating one complete governed agent loop on fictional evidence offline and then live under the cost cap, and whether the closing PR could merge without an owner Windows run if Claude confirmed that only documents changed. Robert replied “yes to both” at 3:30 PM Central. The one-time waiver applied only to documents-only PR #100, now merged.
 
-PARTIALLY VERIFIED. All Sprint 1 evidence was fictional. B-PRODUCTION NOT CLEARED. AG-07 requires review of the public stage-release path before real-data use.
+PARTIALLY VERIFIED. All Sprint 1 evidence was fictional. B-PRODUCTION NOT CLEARED. AG-07 closed in Sprint 2 after review of the public stage-release path. Sprint 1 approval behavior is unchanged.
 
 PR #95 completed cleanup. Sprint 1 is PARTIALLY VERIFIED on fictional evidence. Part A adds recorded Collector, Reviewer and Manager decisions, a deterministic observation gate, bounded source attempts, ledger diagnostics and same-ledger replay. Core approvals stay pending. PR #96 merged on December 26 at 6:07 PM Central after the owner Windows gate passed on 85197ab (797 tests with four expected skips). At 6:08 PM Central Robert replied “aproved” to both ADR-019 and the shared contract design. This authorizes neither a migration nor a live call.
 
@@ -585,7 +602,7 @@ Status annotation (2026-12-26): Robert, 3:47 PM Central: “Yes. Assign every it
 | 2026-12-28 | PR #98 merged. First graded evaluation failed on M1. Owner chose to seek another source. | Main `b80935c0a512c3fc204048859a42a66d7f4b86fc`, [diagnostic and ruling](agent-loop.md#first-live-evaluation-and-wrong-period-ruling) |
 | 2026-12-28 | PR #99 merged. Corrected fictional evaluation passed G1–G6. | Main `2ee0cf703faf971b94134e300cadffd8262c3bcb` |
 | 2026-12-28 | Robert accepted Sprint 1 and waived the Windows gate for this documents-only closeout. | PR #100, [results and questions](agent-loop.md#second-live-evaluation-and-sprint-1-closure) |
-| 2026-12-28 | Sprint 2 released. Owner approved the shorter Windows check, backlog, research scope and grading. | PR #100 main `ff7a3e92f88344131cb203fd4ff85a13e1e1a6d4` is the baseline. [Draft ADR-020](decisions/agent-loop-public-data-adr.md) requires separate approval. |
+| 2026-12-28 | Sprint 2 released. Owner approved the shorter Windows check, backlog, research scope and grading. | PR #100 main `ff7a3e92f88344131cb203fd4ff85a13e1e1a6d4` is the baseline. PRs #101 and #102 merged. Robert approved [ADR-020](decisions/agent-loop-public-data-adr.md) separately from any run. |
 
 ## 8. Future add-ons (ideas only)
 

@@ -1,10 +1,12 @@
 # ADR-020 — One owner-local research run on public evidence
 
-**DRAFT - NOT APPROVED** · 2026-12-28 · B-PRODUCTION NOT CLEARED
+**APPROVED** · 2026-12-28 · B-PRODUCTION NOT CLEARED
 
-Robert must approve this text before the implementation PR merges. Sprint release, test success, approval of the grading standard and this draft confer no spending authority. [ADR-019](agent-loop-adr.md) continues to govern fictional evaluations unchanged.
+On 2026-12-28 at 7:03 PM Central, Robert replied “aproved” to Claude’s plain-language summary of the corrected ADR-020 text at head `81afabe5968da879247227863fd37c2626e3e91e`.
 
-## Proposed authority
+**Approval authorizes no run. Each run requires Robert’s separate authorization naming the game.** [ADR-019](agent-loop-adr.md) continues to govern fictional evaluations unchanged.
+
+## Scope of approval
 
 For each separately authorized run, Robert names one regular-season game with two teams and one week. The run must start before kickoff. Permit only the approved public injury copies and the identity fields of a public schedule copy. Verify the pinned manifest, cutoff and unique game before admission. Count unlisted archive files without opening or retaining them. Keep the Eastern kickoff literal and use its UTC instant as the evidence cutoff. Drop all other schedule columns before packaging.
 
@@ -22,6 +24,8 @@ Show the item count, maximum calls, worst-case cost, monthly cap, current reserv
 
 ## Grading and limits
 
+On 2026-12-28 at 6:56 PM Central, Claude asked “if a run breaks down partway (for example, the model can't be reached), should it be graded FAIL?” Robert answered “yes”. This ruling sets P4.
+
 PASS requires all four approved checks. P1 independently compares every accepted value with its cited row using fixed code and requires zero mismatches. P2 requires exactly one final disposition and reason per item. P3 requires the approved reservation and time bounds, with any cutoff recorded against the exact unfinished items. Cutoff reporting cannot excuse an unauthorized charge. P4 fails any run halted early for a reason other than the owner’s time limit. Record and print the stopping code or NONE. Report unresolved counts by reason. Preserve any FAIL and require correction and fresh owner authorization before a rerun.
 
-This decision would grant no scheduled or unattended start, network collection by agents, other data source, production use, migration of existing Workers or change to frozen provider paths. It authorizes no projection. B-PRODUCTION NOT CLEARED.
+This decision grants no scheduled or unattended start, network collection by agents, other data source, production use, migration of existing Workers or change to frozen provider paths. It authorizes no projection. B-PRODUCTION NOT CLEARED.
