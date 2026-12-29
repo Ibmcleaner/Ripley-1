@@ -1,6 +1,8 @@
 # Sprint 2 · One public game
 
-**PARTIALLY VERIFIED** on fictional copies and recorded replies. **B-PRODUCTION NOT CLEARED.** The [ADR-020 draft](decisions/agent-loop-public-data-adr.md) requires Robert's approval before merge. This document does not release an owner run.
+**PARTIALLY VERIFIED. B-PRODUCTION NOT CLEARED.** Robert approved [ADR-020](decisions/agent-loop-public-data-adr.md) on 2026-12-28 at 7:03 PM Central. Approval authorizes no run. Each run requires Robert’s separate authorization naming the game.
+
+PR #102 passed offline tests and the owner Windows check. Claude also tested saved public copies with simulated replies. The live public-data grade, Robert’s inspection of the real result and his decision are still outstanding. See [verification evidence](PROJECT_STATE.md#sprint-2-closed-items).
 
 ## Evidence boundary
 

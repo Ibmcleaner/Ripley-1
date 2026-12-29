@@ -1,20 +1,21 @@
 # Project status and known limitations
 
-Sprint 2 — Real public data · RELEASED 2026-12-28. PARTIALLY VERIFIED on fictional evidence only. B-PRODUCTION NOT CLEARED.
+Sprint 2 — Real public data · ACTIVE · PARTIALLY VERIFIED. Six items closed and three OPEN. B-PRODUCTION NOT CLEARED.
 
 Sprint 1 CLOSED by owner acceptance on 2026-12-28 at 3:30 PM Central. PR #100 merged the closeout against PR #99 main `2ee0cf703faf971b94134e300cadffd8262c3bcb`. See [project state](PROJECT_STATE.md) and [the register](open-items.md).
 
 At 3:28 PM Central on December 28, Claude asked Robert whether he accepted Sprint 1 for demonstrating one complete governed agent loop on fictional evidence offline and then live under the cost cap, and whether the closing PR could merge without an owner Windows run if Claude confirmed that only documents changed. Robert replied “yes to both” at 3:30 PM Central. The one-time waiver applied only to documents-only PR #100, now merged.
 
-PARTIALLY VERIFIED. All Sprint 1 evidence was fictional. B-PRODUCTION NOT CLEARED. AG-07 requires review of the public stage-release path before real-data use.
+PARTIALLY VERIFIED. All Sprint 1 evidence was fictional. B-PRODUCTION NOT CLEARED. AG-07 closed in Sprint 2 after review of the public stage-release path. Sprint 1 approval behavior is unchanged.
 
 ## Milestones
 
 | Milestone | Status and evidence basis |
 |---|---|
-| Sprint 2 · second PR | [Public-game path](public-game.md) implemented and exercised offline on fictional copies with recorded responses. Policy release, deadline handling, view and run-level decision have no real-run evidence yet. PARTIALLY VERIFIED. |
-| Sprint 2 · first PR | Robert released Sprint 2 on PR #100 main `ff7a3e92f88344131cb203fd4ff85a13e1e1a6d4`. The [Windows gate](ci.md#windows-owner-gate-from-sprint-2) is now the self-check plus one configured pass. Thirteen backlog additions and the Ripley 2 destination are recorded. All nine Sprint 2 items are OPEN, including PB-2-05 and PB-2-06. |
-| Sprint 2 · authority | Schedule identity scope, P1–P4 and bounded capture checks are owner-approved. [ADR-020](decisions/agent-loop-public-data-adr.md) is DRAFT - NOT APPROVED. Independent review, owner Windows evidence, separate one-game authorization, owner-local run, grading and final owner decision are still required. |
+| Sprint 2 · current evidence | [Six items closed](PROJECT_STATE.md#sprint-2-closed-items). PE-09A and PB-2-02 require the authorized public-data run and grade. PB-2-04 requires Robert to open the real result in the private view. The owner decision and Sprint acceptance are outstanding. |
+| Sprint 2 · authority | Robert approved the bounded research scope, P1–P4 and [ADR-020](decisions/agent-loop-public-data-adr.md) on 2026-12-28. Approval authorizes no run. Each run requires Robert’s separate authorization naming the game. |
+| Sprint 2 · PR #102 | [Public-game implementation](public-game.md) merged at `be1937890d874173dd59c0d9ded194efd97c3fb4`. Claude reproduced 869 Linux tests with no skips and reported a saved-copy probe with simulated replies. Robert’s Windows check passed with 869 tests and four expected skips. |
+| Sprint 2 · PR #101 | [Shorter Windows gate](ci.md#windows-owner-gate-from-sprint-2) and backlog merged at `dc761ab4b3671e40f6f01da76b429772c07379a6`. Robert’s Windows check passed with 831 tests and four expected skips. |
 | Sprint 1 closeout · PR #100 | The [second owner-local live evaluation](agent-loop.md#second-live-evaluation-and-sprint-1-closure) passed G1–G6. Across 18 fictional cases repeated five times, Robert reported 90 grades, 100 comparisons and zero misses, inconsistencies or false acceptances. PE-08 and AG-01 closed. Zero Sprint 1 items remain. |
 | Sprint 1 Addition 4 | PR #99 merged the [M1 correction](agent-loop.md#first-live-evaluation-and-wrong-period-ruling). A wrong game, period or subject permits a request for a distinct alternate. M1b and M1c remain offline only. |
 | Sprint 1 Part B | PRs #97 and #98 merged. First owner-local live evaluation verified broker compatibility on fictional inputs. M1 missed five times, 17 cases matched five times each, zero false acceptances. Overall FAIL. |
