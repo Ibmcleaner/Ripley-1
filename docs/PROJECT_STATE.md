@@ -141,7 +141,7 @@ From the checkout root, run `python -B .github/scripts/closeout_check.py`. The f
 
 PR #100 merged at main `ff7a3e92f88344131cb203fd4ff85a13e1e1a6d4`. On December 28, 2026 at 3:55 PM Central Robert said “start 2”. At 4:27 PM he approved the backlog and bounded research rules with “yes they go in the backlog and 2 all approved”. At 5:48 PM he confirmed “i apprpved all three already” for the nightly public schedule copy limited to identity fields in the workload, P1–P3 grading and the bounded capture checks.
 
-This first Sprint 2 PR documents the [shorter Windows gate](ci.md#windows-owner-gate-from-sprint-2), adds the approved [backlog](open-items.md) and recognizes the Ripley 2 destination. All nine Sprint 2 obligations still require completion. The two new Sprint 2 entries retain their assigned DEFERRED state and count toward closure.
+This first Sprint 2 PR documents the [shorter Windows gate](ci.md#windows-owner-gate-from-sprint-2), adds the approved [backlog](open-items.md) and recognizes the Ripley 2 destination. All nine Sprint 2 items are OPEN, including PB-2-05 for the shorter Windows check and PB-2-06 for the whole-run time limit.
 
 [ADR-020](decisions/agent-loop-public-data-adr.md) is DRAFT - NOT APPROVED. Its text requires Robert’s approval before the implementation PR merges. Stage release, package ingestion, the bounded real-data loop, change history, local view and final decision still require implementation and verification. The owner must separately authorize a named game before any live run. No live result or Sprint 2 acceptance is claimed.
 
