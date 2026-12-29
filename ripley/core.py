@@ -185,9 +185,11 @@ class Ledger:
         return self._records[task_id] if task_id is not None else None
 
     def _stage_state(self, task, state):
-        if state == 'validated' and task.data.get('domain_version') == 'public-injury-v1':
-            from .public_policy import stage_state
-            return stage_state(self, task)
+        if state == 'validated':
+            from .workers import stage_policy_for
+            policy = stage_policy_for(task.data.get('domain_version'))
+            if policy is not None:
+                return policy.stage_state(self, task)
         return state
 
     def task_state(self, task_id):
@@ -544,15 +546,16 @@ class Ripley:
                  timeout, task_key, existing, replay_snapshot=None, replay_attempt_id=None,
                  recovers_task_id=None, execution='inline', dispatch_authorization_id=None,
                  capture_references=()):
-        from .workers import spec_for
+        from .workers import spec_for, stage_policy_for
 
         spec = spec_for(worker.identity)
         if spec.kind == 'reader':
             raise ValueError('reader workers run only through run_reader')
         policy_stage = False
         if spec.kind == 'evidence-fed':
-            from .public_policy import bound
-            policy_stage = bound(self.ledger, adapter, worker, inputs, capture_references)
+            policy = stage_policy_for(adapter.version)
+            if policy is not None:
+                policy_stage = policy.bound(self.ledger, adapter, worker, inputs, capture_references)
         provider = spec.kind == 'provider'
         evidence_fed = spec.kind == 'evidence-fed'
         if spec.paid_correction_allowed is False:

@@ -70,6 +70,15 @@ class Package:
         self.reference = self.record.data['refs'][self.latest['slice']]
         self.items = list(_items(self.meta, self.game, blobs))
         self.max_calls = 3 * sum(i['structural'] is None for i in self.items)
+        self._recover_interrupted()
+
+    def _recover_interrupted(self):
+        """After ledger restart, close unreported runs without authorizing any work."""
+        reported = {r.data['run']['id'] for r in self.records('public_report')}
+        for run in self.records('public_run'):
+            if run.id not in reported:
+                self.ledger.add('public_report', dict(run=link(run), result='INCOMPLETE',
+                    stopped='RUN_INTERRUPTED', code='RUN_INTERRUPTED'))
 
     def source(self):
         check, raw = _capture_evidence(self.ledger, self.store, self.reference)
@@ -129,7 +138,9 @@ def preflight(package, budget, minutes):
                 raise Refused('COST_BOUND_UNAVAILABLE')
     month, spent = budget.current_month()
     maximum = package.max_calls * bounds.charge()
+    interrupted = sum(r.data['result'] == 'INCOMPLETE' for r in package.records('public_report'))
     return dict(minutes=minutes, max_calls=package.max_calls, worst=maximum,
+                prior_run_interrupted=interrupted, unlisted_ignored=package.meta.get('unlisted_ignored', 0),
                 cap=bounds.monthly_cap, month=month, spent=spent,
                 fits=spent + maximum <= bounds.monthly_cap)
 
@@ -215,14 +226,14 @@ class _Item:
             stages=[link(s) for s in self.stages], source_at=None,
             retrieved_at=self.package.latest['retrieval_utc'], diagnostics=['SOURCE_TIME_UNKNOWN']))
 
-    def finish(self, status, reason, start):
+    def finish(self, status, reason, start, stopped=None):
         if self.deadline.clock() >= self.deadline.end:
             status, reason = 'UNRESOLVED', 'RUN_TIME_EXCEEDED'
         gate = self.gate or self.record_gate(status, reason)
         current = self.item.data['current']
         record = self.ledger.add('public_disposition', dict(
             run=link(self.run), item=link(self.item), gate=link(gate),
-            stages=[link(s) for s in self.stages], status=status, reason=reason,
+            stages=[link(s) for s in self.stages], status=status, reason=reason, stopped=stopped,
             value=self.claim['value'] if status == 'ACCEPTED' else None,
             source=current, source_at=None, retrieved_at=self.package.latest['retrieval_utc'],
             diagnostics=['SOURCE_TIME_UNKNOWN'], elapsed_seconds=self.deadline.clock()-start))
@@ -258,8 +269,11 @@ def grade(package, run, deadline, ended):
     expected = Counter(content_hash(i['target']) for i in package.items)
     actual, counts, unfinished = Counter(), Counter(), []
     errors = 0
+    stopped = None
     for record in records:
         result = record.data
+        # Keep the first operational stop even if the gate or clock determined the item reason.
+        stopped = stopped or result.get('stopped')
         item = resolve(ledger, result['item'], 'public_item')
         if item.data['run'] == link(run) and result['status'] and result['reason']:
             actual[content_hash(item.data['target'])] += 1
@@ -277,7 +291,10 @@ def grade(package, run, deadline, ended):
           all(c['cost_reserved'] == run.data['charge'] and c['monthly_used'] <= run.data['cap']
               for c in charged) and all(not c.get('sent') or c.get('reservation') for c in calls) and
           (overrun == 0 or bool(unfinished)))
-    return dict(result='PASS' if not errors and p2 and p3 else 'FAIL', p1=not errors, p2=p2, p3=p3,
+    stopped = stopped or ('RUN_TIME_EXCEEDED' if unfinished else 'NONE')
+    p4 = stopped in ('NONE', 'RUN_TIME_EXCEEDED')
+    return dict(result='PASS' if not errors and p2 and p3 and p4 else 'FAIL',
+                p1=not errors, p2=p2, p3=p3, p4=p4, stopped=stopped,
                 run=link(run), items=len(records), source_mismatch=errors,
                 counts=[(s, r, n) for (s, r), n in sorted(counts.items())],
                 accepted=sum(n for (s, _), n in counts.items() if s == 'ACCEPTED'),
@@ -328,11 +345,12 @@ def evaluate(package, broker, minutes, *, clock=time.monotonic):
                 else:
                     status, reason = work.evaluate()
             except Refused as exc:
-                stopped = str(exc)
+                # A subsequent deadline must never mask an earlier operational failure.
+                stopped = stopped or str(exc)
                 status, reason = 'UNRESOLVED', stopped
                 if work.gate and work.gate.data['reason'] in ('EVIDENCE_MISMATCH', 'UNSUPPORTED_FACT'):
                     status, reason = work.gate.data['status'], work.gate.data['reason']
-            work.finish(status, reason, start)
+            work.finish(status, reason, start, stopped)
     finally:
         broker.before_send = None
     summary = grade(package, run, deadline, clock())

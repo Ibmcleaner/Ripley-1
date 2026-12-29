@@ -48,3 +48,11 @@ def spec_for(identity):
         return WORKER_SPECS[identity]
     except KeyError:
         raise ValueError('no worker spec for identity') from None
+
+
+def stage_policy_for(domain_version):
+    """Closed registry. Only import a policy when its exact version is requested."""
+    if domain_version == 'public-injury-v1':
+        from . import public_policy
+        return public_policy
+    return None

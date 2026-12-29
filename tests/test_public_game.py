@@ -499,3 +499,124 @@ class PublicGameTests(unittest.TestCase):
             self.assertEqual(len(self.sent), 3)
             self.assertNotIn('imaginary', output.getvalue())
             self.assertEqual(len(self.reopen().records('public_report')), 1)
+
+    def test_c1_transport_and_execution_stops_fail_p4(self):
+        def fail(body):
+            raise OSError('private transport detail')
+        for cause in ('TRANSPORT_FAILED', 'EXECUTION_FAILED'):
+            p = self.package(table(row(position=cause)))
+            with patch.object(p.engine, 'run', return_value={'outcome': 'blocked_worker_failure'}):
+                results = self.execute(p, fail if cause == 'TRANSPORT_FAILED' else self.simulated)
+            report = self.report.data
+            self.assertEqual([report[k] for k in ('p1', 'p2', 'p3', 'p4')], [True, True, True, False])
+            self.assertEqual((report['result'], report['stopped'], report['calls']), ('FAIL', cause, 1))
+            reopened = self.reopen()
+            run, = reopened.records('public_run')
+            replay = loop.grade(reopened, run, loop.Deadline(1, lambda: 0), 1)
+            self.assertEqual((replay['result'], replay['stopped'], replay['p4']), ('FAIL', cause, False))
+            self.assertEqual([r['reason'] for r in results], [cause, cause])
+            with redirect_stdout(io.StringIO()) as output:
+                owner._report(report)
+            lines = output.getvalue().splitlines()
+            self.assertIn('RESULT FAIL', lines)
+            self.assertEqual([s for s in lines if s.startswith('STOPPED ')], ['STOPPED ' + cause])
+            self.assertIn('P4 FAIL', lines)
+            self.assertNotIn('private transport detail', output.getvalue())
+
+    def test_c1_normal_and_time_limit_stops(self):
+        p = self.package()
+        self.execute(p)
+        with redirect_stdout(io.StringIO()) as output:
+            owner._report(self.report.data)
+        self.assertIn('STOPPED NONE', output.getvalue().splitlines())
+        self.assertIn('P4 PASS', output.getvalue().splitlines())
+        def late(body):
+            self.clock = 301
+            return self.simulated(body)
+        self.execute(p, late)
+        data = self.report.data
+        self.assertEqual((data['stopped'], data['p4'], data['result']), ('RUN_TIME_EXCEEDED', True, 'PASS'))
+
+    def test_c2_fifth_call_interruption_recovered_once(self):
+        p = self.package()
+        def interrupt(body):
+            if len(self.sent) == 4:
+                raise KeyboardInterrupt
+            return self.simulated(body)
+        with self.assertRaises(KeyboardInterrupt):
+            self.execute(p, interrupt)
+        run, = p.records('public_run')
+        self.assertFalse(p.records('public_report'))
+        reserved = self.budget.current_month()[1]
+        self.assertEqual(reserved, 5*self.budget.bounds.charge())
+        args = [self.pin, 'imaginary', '5']
+        with patch.object(owner, '_location', return_value=self.private), \
+             patch.object(owner, '_budget', return_value=self.budget), \
+             patch.object(owner, 'datetime') as clock, patch('sys.stdin.isatty', return_value=True), \
+             patch.object(agent_broker, '_offline', return_value=False), \
+             patch('builtins.input', return_value='no') as prompt, redirect_stdout(io.StringIO()) as output:
+            clock.now.return_value = datetime(2026, 12, 20, tzinfo=timezone.utc)
+            for _ in range(2):
+                self.assertEqual(owner_run.main(['public-check', *args]), 0)
+            prompt.assert_not_called()
+            self.assertEqual(output.getvalue().splitlines().count('PRIOR_RUN_INTERRUPTED 1'), 2)
+            self.assertEqual(owner_run.main(['public-run', *args]), 1)
+            prompt.assert_called_once()
+        reopened = self.reopen()
+        report, = reopened.records('public_report')
+        self.assertEqual(report.data['run'], link(run))
+        self.assertEqual((report.data['result'], report.data['stopped']), ('INCOMPLETE', 'RUN_INTERRUPTED'))
+        self.assertEqual(len(reopened.records('public_run')), 1)
+        self.assertFalse(reopened.records('public_decision_pending'))
+        self.assertFalse(reopened.records('public_decision'))
+        self.assertEqual(self.budget.current_month()[1], reserved)
+        states = [reopened.ledger.task_state(t.id) for t in reopened.records('task')]
+        self.assertEqual(states, ['policy_released']*3 + ['blocked'])
+
+    def test_c3_core_and_storage_are_policy_neutral(self):
+        from ripley import core, storage, workers
+        for module in (core, storage):
+            source = Path(module.__file__).read_text(encoding='utf-8')
+            self.assertNotIn(policy.POLICY, source)
+            self.assertNotIn('public_policy', source)
+        self.assertIs(workers.stage_policy_for(policy.POLICY), policy)
+        self.assertIsNone(workers.stage_policy_for(policy.agents.CollectorAdapter.version))
+        self.assertIsNone(workers.stage_policy_for('unregistered'))
+
+    def test_c4_only_pinned_members_are_read(self):
+        self.pin = archive(self.archive, [table(row())])
+        with ZipFile(self.archive, 'a') as z:
+            z.writestr('bundle/injuries_2026_copy_2026-12-19_1000CT.csv', b'never_ingest')
+            z.writestr('other/extra.csv', b'never_ingest')
+            z.writestr('bundle/extra.csv', b'never_ingest')
+        opened = []
+        original = ZipFile.open
+        def traced(z, entry, *args, **kwargs):
+            opened.append(entry.filename)
+            return original(z, entry, *args, **kwargs)
+        with patch.object(ZipFile, 'open', traced):
+            self.folder = pkg.build(self.private, self.archive, self.pin, 'imaginary')
+        self.assertEqual(len(opened), 3)
+        self.assertFalse(any('extra.csv' in n or '12-19' in n for n in opened))
+        p = self.reopen()
+        self.assertEqual(len(p.meta['copies']), 1)
+        self.assertEqual(len(p.records('capture')), 3)
+        for path in self.folder.rglob('*'):
+            if path.is_file():
+                for marker in (b'never_ingest', b'extra.csv', b'2026-12-19_1000CT'):
+                    self.assertNotIn(marker, path.read_bytes())
+        with patch.object(owner, '_location', return_value=self.private), \
+             patch.object(owner, '_budget', return_value=self.budget), \
+             patch.object(owner, 'datetime') as clock, redirect_stdout(io.StringIO()) as output:
+            clock.now.return_value = datetime(2026, 12, 20, tzinfo=timezone.utc)
+            self.assertEqual(owner_run.main(['public-check', self.pin, 'imaginary', '5']), 0)
+        self.assertIn('UNLISTED_IGNORED 3', output.getvalue().splitlines())
+        self.assertIn('PRIOR_RUN_INTERRUPTED 0', output.getvalue().splitlines())
+
+    def test_c4_duplicate_listed_name_and_manifest_refused(self):
+        for name in ('injuries_2026_copy_2026-12-18_1000CT.csv', pkg.MANIFEST):
+            pin = archive(self.archive, [table(row())])
+            with ZipFile(self.archive, 'a') as z:
+                z.writestr('second/' + name, b'duplicate')
+            with self.assertRaisesRegex(Refused, 'DUPLICATE_MEMBER'):
+                pkg.build(self.private, self.archive, pin, 'imaginary')

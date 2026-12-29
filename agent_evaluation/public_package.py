@@ -81,15 +81,20 @@ def _read_archive(path, pin):
             if entry.is_dir():
                 continue
             name = PurePosixPath(entry.filename).name
-            if name in files:
-                raise Refused('DUPLICATE_MEMBER')
             total += entry.file_size
             if entry.file_size > DEFAULT_MAX_BYTES or total > LIMIT:
                 raise Refused('SIZE_LIMIT_EXCEEDED')
-            files[name] = entry
+            files.setdefault(name, []).append(entry)
+
+        def read_once(name):
+            entries = files.pop(name)
+            if len(entries) != 1:
+                raise Refused('DUPLICATE_MEMBER')
+            return archive.read(entries[0])
+
         if MANIFEST not in files:
             raise Refused('MANIFEST_MISSING')
-        data = archive.read(files.pop(MANIFEST))
+        data = read_once(MANIFEST)
         if digest(data) != pin:
             raise Refused('MANIFEST_MISMATCH')
         manifest = decode_protocol_object(data)
@@ -108,13 +113,12 @@ def _read_archive(path, pin):
             names.add(name)
             if name not in files:
                 raise Refused('MEMBER_MISSING')
-            raw = archive.read(files.pop(name))
+            raw = read_once(name)
             if len(raw) != member['bytes'] or digest(raw) != member['sha256']:
                 raise Refused('MEMBER_MISMATCH')
             members.append((when, member, raw))
-        if files:
-            raise Refused('UNLISTED_MEMBER')
-        return sorted(members, key=lambda x: x[0])
+        # Only inspect directory metadata for extras. Never open their contents.
+        return sorted(members, key=lambda x: x[0]), sum(map(len, files.values()))
 
 
 def _rows(raw, schedule=False):
@@ -166,7 +170,7 @@ def _slice(raw, game):
 
 
 def _prepare(archive, pin, key):
-    members = _read_archive(archive, pin)
+    members, ignored = _read_archive(archive, pin)
     schedules = [x for x in members if x[1]['kind'] == 'schedule']
     if not schedules:
         raise Refused('SCHEDULE_MISSING')
@@ -205,7 +209,8 @@ def _prepare(archive, pin, key):
         raise Refused('TOO_MANY_MEMBERS')
     meta = dict(schema='public-game/v1', pin=pin, schedule=schedule, schedule_row=number,
                 schedule_digest=digest(projection), cutoff=cutoff.isoformat(), copies=copies,
-                excluded=excluded, members={k: len(v) for k, v in objects.items()})
+                excluded=excluded, unlisted_ignored=ignored,
+                members={k: len(v) for k, v in objects.items()})
     manifest = canonical_json(meta)
     objects[digest(manifest)] = manifest
     if any(len(data) > MAX_ARTIFACT_BYTES for data in objects.values()):

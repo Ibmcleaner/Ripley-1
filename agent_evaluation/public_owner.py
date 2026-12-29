@@ -152,6 +152,7 @@ def view(package, report):
 
 def _report(data):
     print('RESULT', data['result'])
+    print('STOPPED', data['stopped'])
     print('ITEMS', data['items'])
     print('ACCEPTED', data['accepted'])
     for status, reason, number in data['counts']:
@@ -163,7 +164,7 @@ def _report(data):
     print('ELAPSED_MINUTES', round(data['elapsed_seconds'] / 60, 4))
     print('UNFINISHED', len(data['unfinished']))
     print('OVERRUN_SECONDS', data['overrun_seconds'])
-    for test in ('p1', 'p2', 'p3'):
+    for test in ('p1', 'p2', 'p3', 'p4'):
         print(test.upper(), 'PASS' if data[test] else 'FAIL')
     print('REPORT_COMPLETE')
 
@@ -210,6 +211,9 @@ def execute(action, args):
 def _execute_locked(root, action, args, pin, key):
     folder = root / content_hash([pin, key])
     if action == 'public-build':
+        if (folder / 'ledger.sqlite').is_file():
+            # Apply the same restart handling even on a repeated build request.
+            Package(folder, pin, key)
         public_package.build(root, _select(), pin, key)
         print('PACKAGE_VERIFIED')
         return 0
@@ -251,6 +255,8 @@ def _execute_locked(root, action, args, pin, key):
     budget = _budget()
     plan = preflight(package, budget, int(args[2]))
     print('ITEMS', len(package.items), 'MAX_CALLS', plan['max_calls'])
+    print('PRIOR_RUN_INTERRUPTED', plan['prior_run_interrupted'])
+    print('UNLISTED_IGNORED', plan['unlisted_ignored'])
     for key, label in [('worst', 'WORST_CASE_USD'), ('cap', 'MONTHLY_CAP_USD'), ('spent', 'RESERVED_USD')]:
         print(label, agent_grader._dollars(plan[key], round_up=key == 'worst'))
     print('UTC_MONTH', plan['month'], 'LIMIT_MINUTES', plan['minutes'])
